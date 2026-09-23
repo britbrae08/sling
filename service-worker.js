@@ -1,5 +1,6 @@
-const CACHE_NAME = 'faithwords-v39-landscapes';
+const CACHE_NAME = 'faithwords-v40-mobile-login';
 const APP_SHELL = [
+  './menu-v40.css',
   './landscapes-v39.js',
   './',
   './index.html',
@@ -37,7 +38,7 @@ const APP_SHELL = [
   './word-feedback-v10.js',
   './mix-animation-v11.js?v=35',
   './board-pan-v13.js?v=30',
-  './account-sync-v13.js?v=38',
+  './account-sync-v13.js?v=40',
   './next-level-v15.js?v=32',
   './hard-menu-v26.js?v=26',
   './hud-v33.js?v=35',

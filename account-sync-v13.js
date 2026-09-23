@@ -177,7 +177,7 @@
         client_id: CLIENT_ID,
         scope: SCOPE,
         prompt: 'select_account',
-        error_callback: () => finish(new Error('Google sign-in closed or could not open. Please try again.')),
+        error_callback: error => finish(new Error(error.type === 'popup_failed_to_open' ? 'Your browser blocked the Google window. Allow pop-ups and tap Sign in again.' : 'Google sign-in window closed before connecting. Please try again.')),
         callback: response => {
           finish(response.error || !response.access_token ? new Error(response.error_description || response.error || 'No sign-in token received.') : null, response);
         }
@@ -191,13 +191,23 @@
       setStatus('Google sign-in needs OAuth setup');
       return;
     }
+    if (!window.google?.accounts?.oauth2) {
+      button.disabled = true;
+      setStatus('Loading Google sign-in…');
+      try {
+        await Promise.race([loadGoogleIdentity(), new Promise((_, reject) => setTimeout(() => reject(new Error('Google could not load. Check your connection and try again.')), 15000))]);
+        setStatus('Google is ready. Tap Sign in to continue.');
+      } catch (error) { setStatus(error.message); }
+      button.disabled = false;
+      return;
+    }
 
     const attempt = ++session;
     sessionController = new AbortController();
     button.disabled = true;
     setStatus('Opening Google sign-in…');
     try {
-      await Promise.race([loadGoogleIdentity(), new Promise((_, reject) => setTimeout(() => reject(new Error('Google sign-in could not load.')), 15000))]);
+      // Open directly from the tap, without awaiting network/script loading.
       await requestAccessToken();
       if (attempt !== session) return;
       signedIn = true;
@@ -217,7 +227,7 @@
       accessToken = '';
       button.textContent = 'Sign in';
       button.classList.remove('connected');
-      setStatus('Google sign-in was not completed');
+      setStatus(error.message || 'Google sign-in was not completed. Please try again.');
     } finally {
       button.disabled = false;
     }
@@ -240,6 +250,7 @@
   }
 
   button.addEventListener('click', () => signedIn ? signOut() : signIn());
+  loadGoogleIdentity().catch(() => {});
 
   window.addEventListener('faithwords-progress-changed', () => {
     if (!signedIn) return;
