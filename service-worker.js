@@ -1,5 +1,6 @@
-const CACHE_NAME = 'faithwords-v38-account-status';
+const CACHE_NAME = 'faithwords-v39-landscapes';
 const APP_SHELL = [
+  './landscapes-v39.js',
   './',
   './index.html',
   './styles.css',
