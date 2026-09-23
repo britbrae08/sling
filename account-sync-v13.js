@@ -15,9 +15,16 @@
   let fileId = '';
   let signedIn = false;
   let saveTimer = null;
+  let session = 0;
+  let sessionController = new AbortController();
+
+  async function googleFetch(url, options = {}) {
+    const response = await fetch(url, { ...options, signal: AbortSignal.any([sessionController.signal, AbortSignal.timeout(15000)]) });
+    return response;
+  }
 
   function setStatus(text) {
-    status.textContent = text;
+    status.textContent = signedIn && !text.startsWith('Signed in') ? `Signed in with Google · ${text}` : text;
   }
 
   function currentProgress() {
@@ -58,7 +65,7 @@
   }
 
   async function getUserEmail() {
-    const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+    const response = await googleFetch('https://openidconnect.googleapis.com/v1/userinfo', {
       headers: authHeaders()
     });
     if (!response.ok) return '';
@@ -74,7 +81,7 @@
       orderBy: 'modifiedTime desc',
       pageSize: '1'
     });
-    const response = await fetch(`https://www.googleapis.com/drive/v3/files?${params}`, {
+    const response = await googleFetch(`https://www.googleapis.com/drive/v3/files?${params}`, {
       headers: authHeaders()
     });
     if (!response.ok) throw new Error('Could not read Google Drive progress.');
@@ -85,7 +92,7 @@
 
   async function readRemoteProgress() {
     if (!fileId && !(await findProgressFile())) return null;
-    const response = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+    const response = await googleFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
       headers: authHeaders()
     });
     if (!response.ok) throw new Error('Could not restore Google progress.');
@@ -108,7 +115,7 @@
       ''
     ].join('\r\n');
 
-    const response = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+    const response = await googleFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': `multipart/related; boundary=${boundary}` }),
       body
@@ -126,7 +133,7 @@
     if (!fileId) {
       await createRemoteProgress(snapshot);
     } else {
-      const response = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fileId)}?uploadType=media`, {
+      const response = await googleFetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fileId)}?uploadType=media`, {
         method: 'PATCH',
         headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(snapshot)
@@ -156,20 +163,26 @@
 
   function requestAccessToken() {
     return new Promise((resolve, reject) => {
+      let settled = false;
+      const finish = (error, response) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (error) return reject(error);
+        accessToken = response.access_token;
+        resolve();
+      };
+      const timer = setTimeout(() => finish(new Error('Google sign-in timed out. Please try again.')), 90000);
       tokenClient = window.google.accounts.oauth2.initTokenClient({
         client_id: CLIENT_ID,
         scope: SCOPE,
         prompt: 'select_account',
+        error_callback: () => finish(new Error('Google sign-in closed or could not open. Please try again.')),
         callback: response => {
-          if (response.error) {
-            reject(new Error(response.error_description || response.error));
-            return;
-          }
-          accessToken = response.access_token || '';
-          resolve();
+          finish(response.error || !response.access_token ? new Error(response.error_description || response.error || 'No sign-in token received.') : null, response);
         }
       });
-      tokenClient.requestAccessToken();
+      try { tokenClient.requestAccessToken(); } catch (error) { finish(error); }
     });
   }
 
@@ -179,21 +192,31 @@
       return;
     }
 
+    const attempt = ++session;
+    sessionController = new AbortController();
     button.disabled = true;
     setStatus('Opening Google sign-in…');
     try {
-      await loadGoogleIdentity();
+      await Promise.race([loadGoogleIdentity(), new Promise((_, reject) => setTimeout(() => reject(new Error('Google sign-in could not load.')), 15000))]);
       await requestAccessToken();
+      if (attempt !== session) return;
       signedIn = true;
-      const email = await getUserEmail();
       button.textContent = 'Sign out';
       button.classList.add('connected');
-      setStatus(email ? `Signed in as ${email}` : 'Signed in with Google');
-      await syncAfterSignIn();
+      button.disabled = false;
+      setStatus('Signed in with Google');
+      try {
+        await syncAfterSignIn();
+      } catch (error) {
+        if (attempt === session) setStatus('Progress sync unavailable. Your progress is saved on this device.');
+      }
     } catch (error) {
+      if (attempt !== session) return;
       console.error(error);
       signedIn = false;
       accessToken = '';
+      button.textContent = 'Sign in';
+      button.classList.remove('connected');
       setStatus('Google sign-in was not completed');
     } finally {
       button.disabled = false;
@@ -201,6 +224,8 @@
   }
 
   function signOut() {
+    ++session;
+    sessionController.abort();
     if (accessToken && window.google?.accounts?.oauth2?.revoke) {
       try { window.google.accounts.oauth2.revoke(accessToken); } catch {}
     }
@@ -208,6 +233,7 @@
     accessToken = '';
     fileId = '';
     signedIn = false;
+    button.disabled = false;
     button.textContent = 'Sign in';
     button.classList.remove('connected');
     setStatus('Save progress across devices');
@@ -221,7 +247,7 @@
     saveTimer = setTimeout(() => {
       writeRemoteProgress().catch(error => {
         console.error(error);
-        setStatus('Google save will retry next change');
+        if (signedIn) setStatus('Google save will retry next change');
       });
     }, 1400);
   });

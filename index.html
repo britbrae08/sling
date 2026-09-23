@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="experience-v32.css?v=32" />
   <link rel="stylesheet" href="experience-utils-v32.css?v=32" />
   <link rel="stylesheet" href="hud-v33.css?v=34" />
-</head>
+<style>#audioMenu .faithwords-menu-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}#audioMenu .faithwords-menu-links a{display:block;width:100%;box-sizing:border-box}#googleAccountStatus{overflow-wrap:anywhere}</style></head>
 <body class="world-1">
   <main class="app-shell" aria-label="FaithWords game">
     <header class="topbar">
@@ -67,7 +67,7 @@
         <div class="account-row">
           <div class="account-copy">
             <strong>Google progress</strong>
-            <span id="googleAccountStatus">Save progress across devices</span>
+            <span id="googleAccountStatus" role="status" aria-live="polite">Save progress across devices</span>
           </div>
           <button id="googleAuthButton" class="google-auth-button" type="button">Sign in</button>
         </div>
@@ -184,7 +184,7 @@
   <script src="word-feedback-v10.js"></script>
   <script src="mix-animation-v11.js?v=35"></script>
   <script src="board-pan-v13.js?v=30"></script>
-  <script src="account-sync-v13.js"></script>
+  <script src="account-sync-v13.js?v=38"></script>
   <script src="next-level-v15.js?v=32"></script>
   <script src="hard-menu-v26.js?v=26"></script>
   <script src="hud-v33.js?v=35"></script>
