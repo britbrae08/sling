@@ -22,3 +22,5 @@ jobs:
           node-version: 22
       - name: Run FaithWords v32 release checks
         run: node scripts/release-qa-v32.mjs
+      - name: Check levels 101 through 200
+        run: node scripts/expansion-qa-v41.mjs

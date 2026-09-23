@@ -1,5 +1,6 @@
-const CACHE_NAME = 'faithwords-v40-mobile-login';
+const CACHE_NAME = 'faithwords-v41-200-levels';
 const APP_SHELL = [
+  './levels-extra-v41.js',
   './menu-v40.css',
   './landscapes-v39.js',
   './',
@@ -28,9 +29,9 @@ const APP_SHELL = [
   './levels-tuning-v13.js',
   './levels-extra-v37.js?v=37',
   './level-quality-v32.js?v=32.1',
-  './faithwords-config-v32.js?v=32.2',
+  './faithwords-config-v32.js?v=41',
   './lexicon-v32.js?v=32.1',
-  './game-runtime-v3.js?v=36',
+  './game-runtime-v3.js?v=41',
   './gesture-trace-v36.js?v=36',
   './experience-v32.js?v=32',
   './game-v3.js',

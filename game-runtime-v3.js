@@ -4,7 +4,7 @@
   async function boot() {
     const response = await fetch('./game-v3.js?build=faithwords-v32', { cache: 'no-store' });
     if (!response.ok) throw new Error(`Unable to load FaithWords (${response.status})`);
-    let source = await response.text();
+    let source = (await response.text()).replace(/\r\n/g, '\n');
 
     source = source.replace(
       "const DICTIONARY_API = 'https://api.dictionaryapi.dev/api/v2/entries/en/';",
@@ -132,7 +132,7 @@
     const hardBadge = document.getElementById('hardBadge');
     if (hardBadge) hardBadge.hidden = !hardLevel;
     ui.themeLabel.textContent = '';
-    const wheelSize = expectedWheelSize(levelNumber);
+    const wheelSize = currentLevel().letters.length;
     ui.themePrompt.textContent = hardLevel
       ? \`\${wheelSize} letters • tougher board\`
       : levelIndex < 4

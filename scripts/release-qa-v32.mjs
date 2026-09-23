@@ -36,6 +36,7 @@ for (const file of [
   'levels-v12.js',
   'levels-tuning-v13.js',
   'levels-extra-v37.js',
+  'levels-extra-v41.js',
   'level-quality-v32.js',
   'faithwords-config-v32.js',
   'lexicon-v32.js'
@@ -48,7 +49,7 @@ const quality = sandbox.FaithWordsLevelQuality;
 const config = sandbox.FaithWordsConfig;
 const lexicon = sandbox.FaithWordsLexicon;
 
-check(Array.isArray(levels) && levels.length === 100, '100 level definitions load');
+check(Array.isArray(levels) && levels.length === 200, '200 level definitions load');
 check(quality?.version === 32, 'v32 puzzle-quality layer loads');
 check(quality?.summary?.errorCount === 0, 'puzzle-quality audit has zero errors');
 check(config?.version === 32, 'v32 central configuration loads');
@@ -67,7 +68,7 @@ levels.forEach((level, index) => {
   check((level.bonusOnlyWords || []).every(word => !words.includes(word)), `Level ${number} keeps bonus-only words off board`);
 });
 
-const addedLevels = levels.slice(50);
+const addedLevels = levels.slice(50,100);
 check(addedLevels.length === 50, '50 new levels extend the original journey');
 check(addedLevels.every(level => level.letters.length <= 5), 'Levels 51–100 never use more than five wheel letters');
 check(levels[99]?.letters?.length === 5, 'Level 100 uses exactly five wheel letters');
@@ -78,8 +79,8 @@ check(quality.rules.bonusOnlyWords.includes('PEE'), 'questionable word PEE is cl
 check(lexicon.isBonusOnly('PEE') && lexicon.isAccepted('PEE'), 'bonus-only words validate locally without becoming board answers');
 check(lexicon.excluded.every(word => !lexicon.isAccepted(word)), 'excluded lexicon words cannot be locally accepted');
 
-const expectedHard = [20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100];
-check(JSON.stringify([...config.hardLevels]) === JSON.stringify(expectedHard), 'HARD cadence continues every five levels through 100');
+const expectedHard = Array.from({length:37},(_,i)=>20+i*5);
+check(JSON.stringify([...config.hardLevels]) === JSON.stringify(expectedHard), 'HARD cadence continues every five levels through 200');
 check(config.hardCompletionBonus === 2, 'HARD first-completion reward is +2 Hint Points');
 check(config.maxHintPoints === 200, 'Hint Points are capped at 200');
 check(config.hints.nudge === 3 && config.hints.letter === 5 && config.hints.word === 15, 'three hint costs are 3/5/15');
@@ -176,7 +177,7 @@ check(!generatedRuntime.includes("ui.wheel.addEventListener('pointercancel', end
 
 check(serviceWorker.includes('levels-extra-v37.js') && serviceWorker.includes('level-quality-v32.js') && serviceWorker.includes('faithwords-config-v32.js') && serviceWorker.includes('lexicon-v32.js') && serviceWorker.includes('experience-v32.js'), 'offline shell caches the 100-level data and all v32 architecture layers');
 check(!serviceWorker.includes('hud-layout-v18.js') && !serviceWorker.includes('hud-layout-v18.css'), 'offline shell no longer caches legacy HUD relocator');
-check(index.includes('meta name="faithwords-google-client-id" content=""'), 'Google OAuth Client ID remains intentionally unconfigured');
+check(index.includes('.apps.googleusercontent.com'), 'Google OAuth Client ID is configured');
 check(accountSync.includes("if (!CLIENT_ID)"), 'Google sync framework safely handles missing OAuth Client ID');
 
 const monetizationSurface = `${index}\n${experience}`;
