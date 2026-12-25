@@ -479,6 +479,97 @@
 })();`
     );
 
+    // Completion is recorded immediately, but the verse is opened only on demand.
+    function completionReplace(from, to) {
+      if (!source.includes(from)) throw new Error('Completion patch anchor missing: ' + from);
+      source = source.replace(from, to);
+    }
+
+    completionReplace(
+      '  let validating = false;',
+      '  let validating = false;\n  let completionPending = false;\n  let completionTimer = null;'
+    );
+    completionReplace(
+      '    levelIndex = Math.max(0, Math.min(index, levels.length - 1));',
+      '    clearTimeout(completionTimer);\n    completionTimer = null;\n    completionPending = false;\n    completionNext.hidden = true;\n    levelIndex = Math.max(0, Math.min(index, levels.length - 1));'
+    );
+    // Cancel the delayed completion when the player leaves a level.
+    const completionTrigger = 'setTimeout(completeLevel, 720)';
+    if (source.split(completionTrigger).length !== 3) throw new Error('Unexpected completion trigger count');
+    source = source.split(completionTrigger).join('scheduleCompletion()');
+
+    completionReplace(
+      '  function completeLevel() {',
+      `  function scheduleCompletion() {
+    if (completionPending || completionTimer !== null) return;
+    const completedIndex = levelIndex;
+    completionTimer = setTimeout(() => {
+      completionTimer = null;
+      if (levelIndex === completedIndex && found.size === currentLevel().words.length) completeLevel();
+    }, 720);
+  }
+
+  function openCompletionVerse() {
+    if (!completionPending) return;
+    ui.rewardAmount.textContent = save.hintPoints;
+    completionNext.hidden = true;
+    ui.completeOverlay.classList.add('visible');
+    ui.completeOverlay.classList.remove('celebrate');
+    void ui.completeOverlay.offsetWidth;
+    ui.completeOverlay.classList.add('celebrate');
+    closeVerseButton.focus();
+  }
+
+  function closeCompletionVerse() {
+    if (!completionPending) return;
+    ui.completeOverlay.classList.remove('visible', 'celebrate');
+    completionNext.hidden = false;
+    completionNext.focus();
+  }
+
+  function completeLevel() {
+    if (completionPending || found.size !== currentLevel().words.length) return;
+    completionPending = true;`
+    );
+
+    completionReplace(
+      "    ui.completeOverlay.classList.add('visible');\n    ui.completeOverlay.classList.remove('celebrate');\n    void ui.completeOverlay.offsetWidth;\n    ui.completeOverlay.classList.add('celebrate');\n    window.dispatchEvent(new CustomEvent('faithwords-level-completed'",
+      "    completionNext.hidden = false;\n    window.dispatchEvent(new CustomEvent('faithwords-level-completed'"
+    );
+
+    completionReplace(
+      "  ui.nextButton.addEventListener('click',",
+      `  const completionControlsStyle = document.createElement('style');
+  completionControlsStyle.textContent = '#completionNextButton{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:25;width:auto!important;min-width:72px;min-height:44px;padding:10px 14px!important;margin:0!important;font-size:14px!important;line-height:1.15!important;box-shadow:0 4px 16px #0004}#completionNextButton[hidden]{display:none!important}#closeVerseButton{display:block;width:100%;min-height:44px;margin:8px 0 0;border:1px solid currentColor;border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}';
+  document.head.appendChild(completionControlsStyle);
+
+  const completionNext = document.createElement('button');
+  completionNext.id = 'completionNextButton';
+  completionNext.className = 'primary-button';
+  completionNext.type = 'button';
+  completionNext.textContent = 'NEXT';
+  completionNext.setAttribute('aria-label', 'Next: read the verse');
+  completionNext.setAttribute('aria-controls', 'completeOverlay');
+  completionNext.hidden = true;
+  document.body.appendChild(completionNext);
+  completionNext.addEventListener('click', openCompletionVerse);
+
+  const closeVerseButton = document.createElement('button');
+  closeVerseButton.id = 'closeVerseButton';
+  closeVerseButton.type = 'button';
+  closeVerseButton.textContent = 'Close';
+  ui.nextButton.insertAdjacentElement('afterend', closeVerseButton);
+  closeVerseButton.addEventListener('click', closeCompletionVerse);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && ui.completeOverlay.classList.contains('visible')) {
+      event.preventDefault();
+      closeCompletionVerse();
+    }
+  });
+
+  ui.nextButton.addEventListener('click',`
+    );
+
     const script = document.createElement('script');
     script.textContent = `${source}\n//# sourceURL=faithwords-runtime-v32.js`;
     document.head.appendChild(script);
