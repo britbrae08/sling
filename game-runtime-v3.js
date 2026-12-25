@@ -2,6 +2,7 @@
   'use strict';
 
   async function boot() {
+    await window.FaithWordsMigrationReady;
     const response = await fetch('./game-v3.js?build=faithwords-v32', { cache: 'no-store' });
     if (!response.ok) throw new Error(`Unable to load FaithWords (${response.status})`);
     let source = (await response.text()).replace(/\r\n/g, '\n');

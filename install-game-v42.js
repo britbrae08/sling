@@ -21,9 +21,9 @@
   let installed = isInstalled();
 
   const deviceSteps = apple
-    ? ['Open the game in Safari.', 'Tap Share (or Page Menu, then Share).', 'Choose Add to Home Screen, turn on Open as Web App if shown, then tap Add.']
+    ? ['In Safari, tap Share (or Page Menu, then Share).', 'Tap Add to Home Screen, then Add.']
     : android
-      ? ['Open the game in Chrome, not an in-app browser.', 'Tap Chrome’s three-dot menu (⋮).', 'Choose Install app, Install and create shortcut, or Add to Home screen.', 'Tap Install (or Add) to confirm.']
+      ? ['In Chrome, tap the three-dot menu (⋮).', 'Tap Install app or Add to Home screen, then confirm.']
       : ['Open the game in Chrome or Edge.', 'Use the install icon in the address bar, or open the browser menu and find Install this page as an app.', 'On Mac Safari, choose File → Add to Dock.'];
   function refresh() {
     button.textContent = installed ? '✓ Game installed' : '↓ Install Game';
@@ -33,7 +33,7 @@
     openLink.hidden = installed || !framed;
     steps.replaceChildren();
     if (!installed) {
-      for (const text of (framed ? ['First, open the game in its own browser tab using the button below.', ...deviceSteps.slice(1)] : deviceSteps)) {
+      for (const text of (framed ? ['First, open the game in its own browser tab using the button below.', ...deviceSteps] : deviceSteps)) {
         const item = document.createElement('li');
         item.textContent = text;
         steps.appendChild(item);

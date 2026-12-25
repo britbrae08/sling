@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>FaithWords progress transfer</title></head><body><script>
+(() => {
+  'use strict';
+  if (window.parent === window || !document.referrer) return;
+  const target = 'https://faithcraft.agency';
+  try { if (new URL(document.referrer).origin !== target) return; } catch { return; }
+  const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const normal = read('faithWordsSpecialBackupV32')?.progress || read('faithWordsProgressV3');
+  const owner = read('faithWordsCloudOwnerV43');
+  const remembered = read('faithWordsRememberedLoginV44');
+  const editedAt = read('faithWordsCloudMetaV43')?.editedAt || 0;
+  // Transfer only game progress and account identifiers, never OAuth tokens.
+  window.parent.postMessage({type:'faithwords-legacy-progress-v46',progress:normal,owner,remembered,editedAt},target);
+})();
+</script></body></html>

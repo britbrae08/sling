@@ -362,6 +362,10 @@
   loadGoogleIdentity().catch(()=>{});
   function boot(attempt=0) {
     if(!window.FaithWordsGame?.exportProgress && attempt<120){setTimeout(()=>boot(attempt+1),50);return;}
+    // The direct-origin migration can finish after this script initially loads.
+    owner = read(localStorage, OWNER_KEY, '');
+    remembered = read(localStorage, LOGIN_KEY, '') || '';
+    editedAt = Number(read(localStorage, META_KEY, {})?.editedAt) || 0;
     lastFingerprint=fingerprint(current());
     resume();
   }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v45-direct-start';
+const CACHE_NAME = 'faithwords-v46-native-install';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './menu-v40.css',
@@ -31,7 +31,7 @@ const APP_SHELL = [
   './level-quality-v32.js?v=32.1',
   './faithwords-config-v32.js?v=41',
   './lexicon-v32.js?v=32.1',
-  './game-runtime-v3.js?v=44',
+  './game-runtime-v3.js?v=46',
   './gesture-trace-v36.js?v=36',
   './experience-v32.js?v=45',
   './game-v3.js',
@@ -39,13 +39,14 @@ const APP_SHELL = [
   './word-feedback-v10.js',
   './mix-animation-v11.js?v=35',
   './board-pan-v13.js?v=30',
-  './account-sync-v13.js?v=44',
+  './account-sync-v13.js?v=46',
   './next-level-v15.js?v=32',
   './hard-menu-v26.js?v=26',
   './hud-v33.js?v=35',
   './manifest.webmanifest',
   './icon.svg',
-  './install-game-v42.js',
+  './install-game-v42.js?v=46',
+  './progress-migration-v46.js',
   './install-game-v42.css',
   './faithcraft-icon-192.png',
   './faithcraft-icon-512.svg',
@@ -61,7 +62,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+    keys.filter(key => key.startsWith('faithwords-') && key !== CACHE_NAME).map(key => caches.delete(key))
   )));
   self.clients.claim();
 });
