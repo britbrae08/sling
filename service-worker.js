@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v42-install';
+const CACHE_NAME = 'faithwords-v43-cloud-progress';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './menu-v40.css',
@@ -39,7 +39,7 @@ const APP_SHELL = [
   './word-feedback-v10.js',
   './mix-animation-v11.js?v=35',
   './board-pan-v13.js?v=30',
-  './account-sync-v13.js?v=40',
+  './account-sync-v13.js?v=43',
   './next-level-v15.js?v=32',
   './hard-menu-v26.js?v=26',
   './hud-v33.js?v=35',
@@ -67,12 +67,22 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  // Never put private OAuth or Google Drive responses in the game cache.
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin ||
+      !url.href.startsWith(self.registration.scope) || event.request.headers.has('Authorization')) return;
   event.respondWith(
     fetch(event.request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+      if (response.ok) {
+        const copy = response.clone();
+        event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)).catch(() => {}));
+      }
       return response;
-    }).catch(() => caches.match(event.request).then(cached => cached || caches.match('./index.html')))
+    }).catch(async () => {
+      const cached = await caches.match(event.request);
+      if (cached) return cached;
+      if (event.request.mode === 'navigate') return (await caches.match('./index.html')) || Response.error();
+      return Response.error();
+    })
   );
 });

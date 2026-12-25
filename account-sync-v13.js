@@ -1,265 +1,340 @@
 (() => {
   'use strict';
-
   const button = document.getElementById('googleAuthButton');
   const status = document.getElementById('googleAccountStatus');
   if (!button || !status) return;
-
   const CLIENT_ID = (document.querySelector('meta[name="faithwords-google-client-id"]')?.content || '').trim();
   const PROGRESS_KEY = 'faithWordsProgressV3';
   const FILE_NAME = 'faithwords-progress.json';
   const SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.appdata';
-
-  let tokenClient = null;
+  const OWNER_KEY = 'faithWordsCloudOwnerV43';
+  const SESSION_KEY = 'faithWordsGoogleSessionV43';
+  const META_KEY = 'faithWordsCloudMetaV43';
+  const SPECIAL_KEY = 'faithWordsSpecialBackupV32';
+  const accountKey = id => 'faithWordsCloudLocalV43:' + id;
+  const read = (storage, key, fallback = null) => {
+    try { return JSON.parse(storage.getItem(key)) ?? fallback; } catch { return fallback; }
+  };
+  const put = (storage, key, value) => {
+    try { storage.setItem(key, JSON.stringify(value)); } catch {}
+  };
+  const remove = (storage, key) => { try { storage.removeItem(key); } catch {} };
+  const now = () => Date.now();
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const normal = () => !['daily', 'mini', 'challenge'].includes(window.FaithWordsSessionMode) &&
+    !read(localStorage, SPECIAL_KEY)?.progress;
+  const current = () => read(localStorage, SPECIAL_KEY)?.progress ||
+    window.FaithWordsGame?.exportProgress?.() || read(localStorage, PROGRESS_KEY, {});
+  const fingerprint = p => JSON.stringify(p || {});
+  const score = p => (Number(p?.unlocked) || 1) * 100000 +
+    Object.values(p?.completed || {}).filter(Boolean).length * 1000 +
+    Object.values(p?.foundWords || {}).reduce((n, a) => n + (Array.isArray(a) ? a.length : 0), 0);
+  const initial = () => ({unlocked:1,lastLevel:0,hintPoints:0,completed:{},bonusWords:{},foundWords:{},hintedByLevel:{},hardRewards:{}});
+  let meta = read(localStorage, META_KEY, {});
+  let owner = read(localStorage, OWNER_KEY, '');
+  let lastFingerprint = fingerprint(current());
+  let editedAt = Number(meta.editedAt) || 0;
+  let dirty = false;
+  let revision = 0;
   let accessToken = '';
+  let expiresAt = 0;
+  let account = '';
   let fileId = '';
-  let signedIn = false;
-  let saveTimer = null;
-  let session = 0;
-  let sessionController = new AbortController();
+  let generation = 0;
+  let controller = new AbortController();
+  let connected = false;
+  let needsReconnect = false;
+  let busy = false;
+  let applying = false;
+  let timer = null;
+  let expiryTimer = null;
+  let retryDelay = 1500;
+  let identityPromise;
+  let initialSync = true;
+  let pendingAccountSwitch = false;
 
-  async function googleFetch(url, options = {}) {
-    const response = await fetch(url, { ...options, signal: AbortSignal.any([sessionController.signal, AbortSignal.timeout(15000)]) });
-    return response;
+  function setStatus(message) {
+    status.textContent = connected ? 'Google connected · ' + message : message;
   }
-
-  function setStatus(text) {
-    status.textContent = signedIn && !text.startsWith('Signed in') ? `Signed in with Google · ${text}` : text;
+  function renderButton() {
+    button.textContent = connected ? 'Sign out' : needsReconnect ? 'Reconnect' : 'Sign in';
+    button.classList.toggle('connected', connected);
+    button.disabled = busy && !connected;
   }
-
-  function currentProgress() {
-    if (window.FaithWordsGame?.exportProgress) return window.FaithWordsGame.exportProgress();
-    try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}'); }
-    catch { return {}; }
+  function persistLocal() {
+    if (!normal()) return;
+    put(localStorage, META_KEY, {editedAt});
+    if (owner) put(localStorage, accountKey(owner), {progress:current(),editedAt});
   }
-
-  function progressScore(progress) {
-    const unlocked = Number(progress?.unlocked) || 1;
-    const completed = Object.values(progress?.completed || {}).filter(Boolean).length;
-    const hintPoints = Number(progress?.hintPoints) || 0;
-    return unlocked * 100000 + completed * 1000 + hintPoints;
+  function observeProgress() {
+    if (applying || !normal()) return;
+    const p = current(), f = fingerprint(p);
+    if (f === lastFingerprint) return;
+    lastFingerprint = f;
+    editedAt = now();
+    revision++;
+    dirty = true;
+    if (!pendingAccountSwitch) persistLocal();
+    if (connected) {
+      setStatus('Saving progress…');
+      queue(250);
+    }
   }
-
+  function mergeMaps(a,b) {
+    const out = {...(a || {})};
+    for (const [k,v] of Object.entries(b || {})) if (v) out[k] = true;
+    return out;
+  }
+  function mergeLists(a,b) {
+    const out = {};
+    for (const k of new Set([...Object.keys(a || {}), ...Object.keys(b || {})])) {
+      out[k] = [...new Set([...(Array.isArray(a?.[k]) ? a[k] : []), ...(Array.isArray(b?.[k]) ? b[k] : [])])];
+    }
+    return out;
+  }
+  function mergeProgress(local, remote, preferLocal) {
+    if (!remote) return clone(local || initial());
+    if (!local) return clone(remote);
+    const preferred = preferLocal ? local : remote;
+    const result = {...initial(),...clone(preferred)};
+    result.completed = mergeMaps(local.completed,remote.completed);
+    result.hardRewards = mergeMaps(local.hardRewards,remote.hardRewards);
+    result.bonusWords = mergeLists(local.bonusWords,remote.bonusWords);
+    result.foundWords = mergeLists(local.foundWords,remote.foundWords);
+    result.hintedByLevel = mergeLists(local.hintedByLevel,remote.hintedByLevel);
+    for (const k of Object.keys(result.completed)) if (result.completed[k]) {
+      delete result.foundWords[k]; delete result.hintedByLevel[k];
+    }
+    result.unlocked = Math.max(Number(local.unlocked)||1,Number(remote.unlocked)||1);
+    result.hintPoints = Math.max(0,Math.min(200,Number(preferred.hintPoints)||0));
+    return result;
+  }
+  function applyProgress(progress) {
+    if (fingerprint(current()) === fingerprint(progress)) return;
+    applying = true;
+    try {
+      if (window.FaithWordsGame?.importProgress) window.FaithWordsGame.importProgress(progress);
+      else put(localStorage, PROGRESS_KEY, progress);
+      lastFingerprint = fingerprint(current());
+    } finally { applying = false; }
+  }
+  function rememberSession() {
+    put(sessionStorage, SESSION_KEY, {token:accessToken,expiresAt,account});
+  }
+  function expire() {
+    generation++;
+    controller.abort();
+    clearTimeout(timer); clearTimeout(expiryTimer);
+    accessToken = ''; expiresAt = 0; fileId = '';
+    connected = false; needsReconnect = true; busy = false;
+    remove(sessionStorage, SESSION_KEY);
+    setStatus('Progress saved on this device. Reconnect Google to sync.');
+    renderButton();
+  }
+  function scheduleExpiry() {
+    clearTimeout(expiryTimer);
+    expiryTimer = setTimeout(expire,Math.max(0,expiresAt-now()-15000));
+  }
   function loadGoogleIdentity() {
     if (window.google?.accounts?.oauth2) return Promise.resolve();
-    return new Promise((resolve, reject) => {
-      const existing = document.getElementById('googleIdentityScript');
-      if (existing) {
-        existing.addEventListener('load', resolve, { once: true });
-        existing.addEventListener('error', reject, { once: true });
-        return;
-      }
+    if (identityPromise) return identityPromise;
+    identityPromise = new Promise((resolve,reject) => {
       const script = document.createElement('script');
       script.id = 'googleIdentityScript';
       script.src = 'https://accounts.google.com/gsi/client';
-      script.async = true;
-      script.defer = true;
-      script.addEventListener('load', resolve, { once: true });
-      script.addEventListener('error', () => reject(new Error('Google sign-in could not load.')), { once: true });
+      script.async = true; script.defer = true;
+      script.onload = resolve;
+      script.onerror = () => {script.remove(); reject(new Error('Google sign-in could not load.'));};
       document.head.append(script);
-    });
+    }).catch(e => {identityPromise = null; throw e;});
+    return identityPromise;
   }
-
-  function authHeaders(extra = {}) {
-    return { Authorization: `Bearer ${accessToken}`, ...extra };
+  async function api(url, options = {}, g = generation) {
+    if (g !== generation || !accessToken) throw new Error('Session changed');
+    const response = await fetch(url,{...options,cache:'no-store',headers:{...(options.headers||{}),Authorization:'Bearer '+accessToken},
+      signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])});
+    if (g !== generation) throw new Error('Session changed');
+    if (response.status === 401) {expire(); throw new Error('Google permission expired');}
+    if (!response.ok) throw new Error('Google request failed ('+response.status+')');
+    return response;
   }
-
-  async function getUserEmail() {
-    const response = await googleFetch('https://openidconnect.googleapis.com/v1/userinfo', {
-      headers: authHeaders()
-    });
-    if (!response.ok) return '';
-    const data = await response.json();
-    return data.email || data.name || '';
+  async function identify(g) {
+    const profile = await (await api('https://openidconnect.googleapis.com/v1/userinfo',{},g)).json();
+    if (g !== generation || !profile.sub) throw new Error('Google account could not be verified');
+    return String(profile.sub);
   }
-
-  async function findProgressFile() {
-    const params = new URLSearchParams({
-      spaces: 'appDataFolder',
-      q: `name='${FILE_NAME}' and trashed=false`,
-      fields: 'files(id,name,modifiedTime)',
-      orderBy: 'modifiedTime desc',
-      pageSize: '1'
-    });
-    const response = await googleFetch(`https://www.googleapis.com/drive/v3/files?${params}`, {
-      headers: authHeaders()
-    });
-    if (!response.ok) throw new Error('Could not read Google Drive progress.');
-    const data = await response.json();
+  async function readRemote(g) {
+    const params = new URLSearchParams({spaces:'appDataFolder',q:"name='"+FILE_NAME+"' and trashed=false",fields:'files(id,modifiedTime)',orderBy:'modifiedTime desc',pageSize:'1'});
+    const data = await (await api('https://www.googleapis.com/drive/v3/files?'+params,{},g)).json();
+    if (g !== generation) throw new Error('Session changed');
     fileId = data.files?.[0]?.id || '';
-    return fileId;
+    if (!fileId) return null;
+    return (await api('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fileId)+'?alt=media',{},g)).json();
   }
-
-  async function readRemoteProgress() {
-    if (!fileId && !(await findProgressFile())) return null;
-    const response = await googleFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
-      headers: authHeaders()
-    });
-    if (!response.ok) throw new Error('Could not restore Google progress.');
-    return response.json();
-  }
-
-  async function createRemoteProgress(snapshot) {
-    const boundary = `faithwords_${Math.random().toString(36).slice(2)}`;
-    const metadata = JSON.stringify({ name: FILE_NAME, parents: ['appDataFolder'] });
-    const body = [
-      `--${boundary}`,
-      'Content-Type: application/json; charset=UTF-8',
-      '',
-      metadata,
-      `--${boundary}`,
-      'Content-Type: application/json',
-      '',
-      JSON.stringify(snapshot),
-      `--${boundary}--`,
-      ''
-    ].join('\r\n');
-
-    const response = await googleFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
-      method: 'POST',
-      headers: authHeaders({ 'Content-Type': `multipart/related; boundary=${boundary}` }),
-      body
-    });
-    if (!response.ok) throw new Error('Could not create Google progress save.');
-    const data = await response.json();
-    fileId = data.id || '';
-  }
-
-  async function writeRemoteProgress(progress = currentProgress()) {
-    if (!signedIn || !accessToken) return;
-    const snapshot = { version: 1, savedAt: Date.now(), progress };
-    if (!fileId) await findProgressFile();
-
-    if (!fileId) {
-      await createRemoteProgress(snapshot);
+  async function writeRemote(progress, g, modified) {
+    const snapshot = {version:1,savedAt:now(),editedAt:modified||now(),progress};
+    if (fileId) {
+      await api('https://www.googleapis.com/upload/drive/v3/files/'+encodeURIComponent(fileId)+'?uploadType=media',
+        {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(snapshot)},g);
     } else {
-      const response = await googleFetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fileId)}?uploadType=media`, {
-        method: 'PATCH',
-        headers: authHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify(snapshot)
-      });
-      if (!response.ok) throw new Error('Could not update Google progress.');
+      const boundary = 'faithwords_'+Math.random().toString(36).slice(2);
+      const body = ['--'+boundary,'Content-Type: application/json; charset=UTF-8','',JSON.stringify({name:FILE_NAME,parents:['appDataFolder']}),'--'+boundary,'Content-Type: application/json','',JSON.stringify(snapshot),'--'+boundary+'--',''].join('\r\n');
+      const data = await (await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',
+        {method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body},g)).json();
+      if (g !== generation) throw new Error('Session changed');
+      fileId = data.id || '';
     }
-    setStatus('Progress saved to Google');
   }
-
-  async function syncAfterSignIn() {
-    setStatus('Checking saved progress…');
-    const local = currentProgress();
-    const remote = await readRemoteProgress();
-
-    if (remote?.progress && progressScore(remote.progress) > progressScore(local)) {
-      if (window.FaithWordsGame?.importProgress) {
-        window.FaithWordsGame.importProgress(remote.progress);
-      } else {
-        localStorage.setItem(PROGRESS_KEY, JSON.stringify(remote.progress));
-      }
-      setStatus('Google progress restored');
-      return;
-    }
-
-    await writeRemoteProgress(local);
+  function queue(delay = 250) {
+    clearTimeout(timer);
+    if (!connected || !normal()) return;
+    timer = setTimeout(sync,delay);
   }
-
-  function requestAccessToken() {
-    return new Promise((resolve, reject) => {
-      let settled = false;
-      const finish = (error, response) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        if (error) return reject(error);
-        accessToken = response.access_token;
-        resolve();
-      };
-      const timer = setTimeout(() => finish(new Error('Google sign-in timed out. Please try again.')), 90000);
-      tokenClient = window.google.accounts.oauth2.initTokenClient({
-        client_id: CLIENT_ID,
-        scope: SCOPE,
-        prompt: 'select_account',
-        error_callback: error => finish(new Error(error.type === 'popup_failed_to_open' ? 'Your browser blocked the Google window. Allow pop-ups and tap Sign in again.' : 'Google sign-in window closed before connecting. Please try again.')),
-        callback: response => {
-          finish(response.error || !response.access_token ? new Error(response.error_description || response.error || 'No sign-in token received.') : null, response);
-        }
-      });
-      try { tokenClient.requestAccessToken(); } catch (error) { finish(error); }
-    });
-  }
-
-  async function signIn() {
-    if (!CLIENT_ID) {
-      setStatus('Google sign-in needs OAuth setup');
-      return;
-    }
-    if (!window.google?.accounts?.oauth2) {
-      button.disabled = true;
-      setStatus('Loading Google sign-in…');
-      try {
-        await Promise.race([loadGoogleIdentity(), new Promise((_, reject) => setTimeout(() => reject(new Error('Google could not load. Check your connection and try again.')), 15000))]);
-        setStatus('Google is ready. Tap Sign in to continue.');
-      } catch (error) { setStatus(error.message); }
-      button.disabled = false;
-      return;
-    }
-
-    const attempt = ++session;
-    sessionController = new AbortController();
-    button.disabled = true;
-    setStatus('Opening Google sign-in…');
+  async function sync() {
+    if (busy || !connected || !normal()) return;
+    if (expiresAt <= now()+15000) {expire(); return;}
+    const g = generation;
+    busy = true;
+    let failed = false;
     try {
-      // Open directly from the tap, without awaiting network/script loading.
-      await requestAccessToken();
-      if (attempt !== session) return;
-      signedIn = true;
-      button.textContent = 'Sign out';
-      button.classList.add('connected');
-      button.disabled = false;
-      setStatus('Signed in with Google');
-      try {
-        await syncAfterSignIn();
-      } catch (error) {
-        if (attempt === session) setStatus('Progress sync unavailable. Your progress is saved on this device.');
+      const remote = await readRemote(g);
+      if (g !== generation || !normal()) return;
+      if (pendingAccountSwitch) {
+        const cached = read(localStorage,accountKey(account));
+        const cloud = remote?.progress;
+        const cachedAt = Number(cached?.editedAt)||0;
+        const remoteAt = Number(remote?.editedAt||remote?.savedAt)||0;
+        if (owner) persistLocal();
+        const next = mergeProgress(cached?.progress || initial(),cloud,cachedAt>remoteAt);
+        owner = account;
+        put(localStorage,OWNER_KEY,owner);
+        pendingAccountSwitch = false;
+        editedAt = Math.max(cachedAt,remoteAt);
+        applyProgress(next);
+        dirty = true;
+      } else if (!owner) {
+        owner = account;
+        put(localStorage,OWNER_KEY,owner);
+      }
+      const rev = revision;
+      const local = current();
+      const remoteAt = Number(remote?.editedAt||remote?.savedAt)||0;
+      // On a legacy device with no timestamp, prefer the more advanced journey.
+      const preferLocal = editedAt ? editedAt >= remoteAt : score(local) > score(remote?.progress);
+      const merged = mergeProgress(local,remote?.progress,preferLocal);
+      const modified = Math.max(editedAt,remoteAt) || now();
+      const shouldRestore = initialSync;
+      if (shouldRestore) applyProgress(merged);
+      // Never reload an active board during routine autosaves; keep the union in Drive.
+      if (!remote?.progress || fingerprint(merged) !== fingerprint(remote.progress)) {
+        await writeRemote(merged,g,modified);
+      }
+      if (g !== generation) return;
+      initialSync = false;
+      retryDelay = 1500;
+      if (revision === rev) {
+        dirty = false;
+        editedAt = modified;
+        if (normal()) persistLocal();
+        setStatus(shouldRestore && remote?.progress ? 'Progress restored and saved' : 'Progress saved ✓');
       }
     } catch (error) {
-      if (attempt !== session) return;
-      console.error(error);
-      signedIn = false;
-      accessToken = '';
-      button.textContent = 'Sign in';
-      button.classList.remove('connected');
-      setStatus(error.message || 'Google sign-in was not completed. Please try again.');
+      if (g !== generation) return;
+      failed = true;
+      dirty = true;
+      setStatus('Saved on this device · Google sync will retry');
+      retryDelay = Math.min(retryDelay*2,60000);
     } finally {
-      button.disabled = false;
+      if (g === generation) {
+        busy = false;
+        renderButton();
+        if (connected && (dirty || initialSync)) queue(failed ? retryDelay : 250);
+      }
     }
   }
-
-  function signOut() {
-    ++session;
-    sessionController.abort();
-    if (accessToken && window.google?.accounts?.oauth2?.revoke) {
-      try { window.google.accounts.oauth2.revoke(accessToken); } catch {}
+  async function connect(token, expiry, expectedAccount = '') {
+    const g = ++generation;
+    controller.abort(); controller = new AbortController();
+    accessToken = token; expiresAt = expiry; fileId = '';
+    connected = false; busy = true; renderButton();
+    try {
+      account = await identify(g);
+      if (g !== generation) return;
+      if (expectedAccount && expectedAccount !== account) throw new Error('Google account changed');
+      pendingAccountSwitch = !!owner && owner !== account;
+      connected = true; needsReconnect = false; initialSync = true; dirty = true;
+      rememberSession(); scheduleExpiry();
+      setStatus('Checking saved progress…');
+      busy = false; renderButton(); queue(0);
+    } catch (e) {
+      if (g !== generation) return;
+      if (expectedAccount && expiry>now()+15000) {
+        // A temporary network failure should not discard a still-valid saved session.
+        busy = false; needsReconnect = true; renderButton();
+        setStatus('Saved on this device · reconnecting when online');
+      } else {
+        accessToken = ''; connected = false; busy = false; needsReconnect = true;
+        remove(sessionStorage,SESSION_KEY);
+        renderButton(); setStatus('Google sign-in unavailable. Progress is saved on this device.');
+      }
     }
-    clearTimeout(saveTimer);
-    accessToken = '';
-    fileId = '';
-    signedIn = false;
-    button.disabled = false;
-    button.textContent = 'Sign in';
-    button.classList.remove('connected');
-    setStatus('Save progress across devices');
   }
-
-  button.addEventListener('click', () => signedIn ? signOut() : signIn());
-  loadGoogleIdentity().catch(() => {});
-
-  window.addEventListener('faithwords-progress-changed', () => {
-    if (!signedIn) return;
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      writeRemoteProgress().catch(error => {
-        console.error(error);
-        if (signedIn) setStatus('Google save will retry next change');
+  function signIn() {
+    if (!CLIENT_ID) {setStatus('Google sign-in needs OAuth setup'); return;}
+    if (!window.google?.accounts?.oauth2) {
+      setStatus('Loading Google sign-in…');
+      loadGoogleIdentity().then(()=>setStatus('Google is ready. Tap Sign in.')).catch(()=>setStatus('Google could not load. Try again.'));
+      return;
+    }
+    busy = true; renderButton();
+    const g = ++generation;
+    const failure = () => {
+      if (g !== generation) return;
+      busy = false; renderButton(); setStatus('Google connection not completed. Progress is saved on this device.');
+    };
+    try {
+      const client = window.google.accounts.oauth2.initTokenClient({
+        client_id:CLIENT_ID,scope:SCOPE,prompt:needsReconnect?'':'select_account',
+        error_callback:failure,
+        callback:response => {
+          if (g !== generation) return;
+          if (response.error || !response.access_token ||
+              !window.google.accounts.oauth2.hasGrantedAllScopes(response,'https://www.googleapis.com/auth/drive.appdata','openid')) {failure(); return;}
+          connect(response.access_token,now()+(Number(response.expires_in)||3600)*1000);
+        }
       });
-    }, 1400);
-  });
+      client.requestAccessToken();
+    } catch {failure();}
+  }
+  function signOut() {
+    observeProgress(); persistLocal();
+    generation++; controller.abort();
+    clearTimeout(timer); clearTimeout(expiryTimer);
+    accessToken=''; expiresAt=0; fileId=''; account='';
+    connected=false; needsReconnect=false; busy=false; pendingAccountSwitch=false;
+    remove(sessionStorage,SESSION_KEY);
+    renderButton(); setStatus('Save progress across devices');
+  }
+  function resume() {
+    const saved = read(sessionStorage,SESSION_KEY);
+    if (saved?.token && saved.account && saved.expiresAt > now()+15000) {
+      connect(saved.token,saved.expiresAt,saved.account);
+    } else {
+      remove(sessionStorage,SESSION_KEY);
+      needsReconnect = !!owner; renderButton();
+      if (needsReconnect) setStatus('Progress saved on this device · reconnect Google to sync');
+    }
+  }
+  button.addEventListener('click',()=>connected?signOut():signIn());
+  window.addEventListener('faithwords-progress-changed',observeProgress);
+  window.addEventListener('online',()=>{if(connected)queue(0);else if(needsReconnect&&!busy)resume();});
+  window.addEventListener('focus',()=>{if(connected&&normal())queue(0);});
+  document.addEventListener('visibilitychange',()=>{if(connected&&normal()&&document.visibilityState==='visible')queue(0);});
+  loadGoogleIdentity().catch(()=>{});
+  function boot(attempt=0) {
+    if(!window.FaithWordsGame?.exportProgress && attempt<120){setTimeout(()=>boot(attempt+1),50);return;}
+    lastFingerprint=fingerprint(current());
+    resume();
+  }
+  boot();
 })();
