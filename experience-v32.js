@@ -429,6 +429,8 @@
     if (!silent) flash('Back to your FaithWords journey');
   }
 
+  window.FaithWordsReturnToJourney = () => finishSpecialMode({ silent: true });
+
   function recoverSpecialMode() {
     const session = parseJSON(sessionStorage.getItem(SPECIAL_SESSION_KEY), null);
     const backup = parseJSON(localStorage.getItem(SPECIAL_BACKUP_KEY), null);

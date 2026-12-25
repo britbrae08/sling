@@ -615,6 +615,14 @@
       "  function flashMessage(text, bad, duration = 1100) {\n    ui.message.textContent = text;\n    ui.message.classList.toggle('bad', !!bad);\n  }"
     );
 
+    // Replace the legacy grid renderer with a ten-stop journey map.
+    const pickerStart = source.indexOf('  function renderLevelGrid() {');
+    const pickerEnd = source.indexOf('\n  }', pickerStart) + 4;
+    if (pickerStart < 0 || pickerEnd < 4) throw new Error('Level picker renderer missing');
+    source = source.slice(0,pickerStart) +
+      "  function renderLevelGrid() {\n    window.FaithWordsJourneyMap.render({host:ui.levelGrid,levels,progress:save,index:levelIndex});\n  }" +
+      source.slice(pickerEnd);
+
     const script = document.createElement('script');
     script.textContent = `${source}\n//# sourceURL=faithwords-runtime-v32.js`;
     document.head.appendChild(script);
