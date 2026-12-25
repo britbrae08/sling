@@ -69,7 +69,10 @@
   function observeProgress() {
     if (applying || !normal()) return;
     const p = current(), f = fingerprint(p);
-    if (f === lastFingerprint) return;
+    if (f === lastFingerprint) {
+      if (connected && (dirty || initialSync)) queue(250);
+      return;
+    }
     lastFingerprint = f;
     editedAt = now();
     revision++;
