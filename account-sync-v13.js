@@ -9,6 +9,7 @@
   const SCOPE = 'openid email profile https://www.googleapis.com/auth/drive.appdata';
   const OWNER_KEY = 'faithWordsCloudOwnerV43';
   const SESSION_KEY = 'faithWordsGoogleSessionV43';
+  const LOGIN_KEY = 'faithWordsRememberedLoginV44';
   const META_KEY = 'faithWordsCloudMetaV43';
   const SPECIAL_KEY = 'faithWordsSpecialBackupV32';
   const accountKey = id => 'faithWordsCloudLocalV43:' + id;
@@ -32,6 +33,8 @@
   const initial = () => ({unlocked:1,lastLevel:0,hintPoints:0,completed:{},bonusWords:{},foundWords:{},hintedByLevel:{},hardRewards:{}});
   let meta = read(localStorage, META_KEY, {});
   let owner = read(localStorage, OWNER_KEY, '');
+  // Remember the locally signed-in account, never a bearer token in localStorage.
+  let remembered = read(localStorage, LOGIN_KEY, '') || '';
   let lastFingerprint = fingerprint(current());
   let editedAt = Number(meta.editedAt) || 0;
   let dirty = false;
@@ -43,7 +46,7 @@
   let generation = 0;
   let controller = new AbortController();
   let connected = false;
-  let needsReconnect = false;
+  let needsReconnect = !!remembered;
   let busy = false;
   let applying = false;
   let timer = null;
@@ -53,16 +56,25 @@
   let initialSync = true;
   let pendingAccountSwitch = false;
 
+  const renew = document.createElement('button');
+  renew.type = 'button';
+  renew.id = 'googleRenewButton';
+  renew.className = 'google-auth-button';
+  renew.textContent = 'Resume cloud sync';
+  renew.hidden = true;
+  status.insertAdjacentElement('afterend', renew);
   function setStatus(message) {
-    status.textContent = connected ? 'Google connected · ' + message : message;
+    status.textContent = connected ? 'Google connected · ' + message : remembered ? 'Signed in on this device · ' + message : message;
   }
   function renderButton() {
-    button.textContent = connected ? 'Sign out' : needsReconnect ? 'Reconnect' : 'Sign in';
-    button.classList.toggle('connected', connected);
-    button.disabled = busy && !connected;
+    button.textContent = remembered || connected ? 'Sign out' : 'Sign in';
+    button.classList.toggle('connected', !!remembered || connected);
+    button.disabled = busy && !remembered && !connected;
+    renew.hidden = !remembered || connected || !needsReconnect;
+    renew.disabled = busy;
   }
   function persistLocal() {
-    if (!normal()) return;
+    if (!normal() || pendingAccountSwitch) return;
     put(localStorage, META_KEY, {editedAt});
     if (owner) put(localStorage, accountKey(owner), {progress:current(),editedAt});
   }
@@ -131,7 +143,7 @@
     accessToken = ''; expiresAt = 0; fileId = '';
     connected = false; needsReconnect = true; busy = false;
     remove(sessionStorage, SESSION_KEY);
-    setStatus('Progress saved on this device. Reconnect Google to sync.');
+    setStatus('Progress saved locally. Resume cloud sync when ready.');
     renderButton();
   }
   function scheduleExpiry() {
@@ -264,6 +276,9 @@
       account = await identify(g);
       if (g !== generation) return;
       if (expectedAccount && expectedAccount !== account) throw new Error('Google account changed');
+      if (remembered && remembered !== account) throw new Error('Select your original Google account or sign out first.');
+      remembered = account;
+      put(localStorage, LOGIN_KEY, remembered);
       pendingAccountSwitch = !!owner && owner !== account;
       connected = true; needsReconnect = false; initialSync = true; dirty = true;
       rememberSession(); scheduleExpiry();
@@ -271,22 +286,23 @@
       busy = false; renderButton(); queue(0);
     } catch (e) {
       if (g !== generation) return;
-      if (expectedAccount && expiry>now()+15000) {
+      if (expectedAccount && expiry>now()+15000 && remembered === expectedAccount) {
         // A temporary network failure should not discard a still-valid saved session.
         busy = false; needsReconnect = true; renderButton();
         setStatus('Saved on this device · reconnecting when online');
       } else {
         accessToken = ''; connected = false; busy = false; needsReconnect = true;
         remove(sessionStorage,SESSION_KEY);
-        renderButton(); setStatus('Google sign-in unavailable. Progress is saved on this device.');
+        renderButton(); setStatus(e.message === 'Google account changed' || e.message.startsWith('Select your original') ? 'Select your original Google account to resume sync.' : 'Google sign-in unavailable. Progress is saved on this device.');
       }
     }
   }
   function signIn() {
+    if (busy) return;
     if (!CLIENT_ID) {setStatus('Google sign-in needs OAuth setup'); return;}
     if (!window.google?.accounts?.oauth2) {
       setStatus('Loading Google sign-in…');
-      loadGoogleIdentity().then(()=>setStatus('Google is ready. Tap Sign in.')).catch(()=>setStatus('Google could not load. Try again.'));
+      loadGoogleIdentity().then(()=>setStatus(remembered?'Google is ready. Tap Resume cloud sync.':'Google is ready. Tap Sign in.')).catch(()=>setStatus('Google could not load. Try again.'));
       return;
     }
     busy = true; renderButton();
@@ -297,13 +313,14 @@
     };
     try {
       const client = window.google.accounts.oauth2.initTokenClient({
-        client_id:CLIENT_ID,scope:SCOPE,prompt:needsReconnect?'':'select_account',
+        client_id:CLIENT_ID,scope:SCOPE,prompt:remembered?'':'select_account',
+        ...(remembered ? {login_hint:remembered} : {}),
         error_callback:failure,
         callback:response => {
           if (g !== generation) return;
           if (response.error || !response.access_token ||
               !window.google.accounts.oauth2.hasGrantedAllScopes(response,'https://www.googleapis.com/auth/drive.appdata','openid')) {failure(); return;}
-          connect(response.access_token,now()+(Number(response.expires_in)||3600)*1000);
+          connect(response.access_token,now()+(Number(response.expires_in)||3600)*1000,remembered);
         }
       });
       client.requestAccessToken();
@@ -315,20 +332,29 @@
     clearTimeout(timer); clearTimeout(expiryTimer);
     accessToken=''; expiresAt=0; fileId=''; account='';
     connected=false; needsReconnect=false; busy=false; pendingAccountSwitch=false;
+    remembered='';
+    remove(localStorage,LOGIN_KEY);
     remove(sessionStorage,SESSION_KEY);
     renderButton(); setStatus('Save progress across devices');
   }
   function resume() {
     const saved = read(sessionStorage,SESSION_KEY);
-    if (saved?.token && saved.account && saved.expiresAt > now()+15000) {
+    if (saved?.token && saved.account && saved.expiresAt > now()+15000 && (!remembered || remembered===saved.account)) {
+      remembered = saved.account;
+      put(localStorage,LOGIN_KEY,remembered);
       connect(saved.token,saved.expiresAt,saved.account);
     } else {
       remove(sessionStorage,SESSION_KEY);
-      needsReconnect = !!owner; renderButton();
-      if (needsReconnect) setStatus('Progress saved on this device · reconnect Google to sync');
+      needsReconnect = !!remembered; renderButton();
+      if (needsReconnect) setStatus('Progress saved locally. Resume cloud sync when ready.');
     }
   }
-  button.addEventListener('click',()=>connected?signOut():signIn());
+  button.addEventListener('click',()=>remembered||connected?signOut():signIn());
+  renew.addEventListener('click',signIn);
+  window.addEventListener('storage',event=>{
+    if(event.key===LOGIN_KEY && event.newValue===null && remembered) signOut();
+  });
+  renderButton();
   window.addEventListener('faithwords-progress-changed',observeProgress);
   window.addEventListener('online',()=>{if(connected)queue(0);else if(needsReconnect&&!busy)resume();});
   window.addEventListener('focus',()=>{if(connected&&normal())queue(0);});

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v43-cloud-progress';
+const CACHE_NAME = 'faithwords-v44-session-penalty';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './menu-v40.css',
@@ -31,7 +31,7 @@ const APP_SHELL = [
   './level-quality-v32.js?v=32.1',
   './faithwords-config-v32.js?v=41',
   './lexicon-v32.js?v=32.1',
-  './game-runtime-v3.js?v=41',
+  './game-runtime-v3.js?v=44',
   './gesture-trace-v36.js?v=36',
   './experience-v32.js?v=32',
   './game-v3.js',
@@ -39,7 +39,7 @@ const APP_SHELL = [
   './word-feedback-v10.js',
   './mix-animation-v11.js?v=35',
   './board-pan-v13.js?v=30',
-  './account-sync-v13.js?v=43',
+  './account-sync-v13.js?v=44',
   './next-level-v15.js?v=32',
   './hard-menu-v26.js?v=26',
   './hud-v33.js?v=35',

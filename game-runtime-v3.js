@@ -570,6 +570,32 @@
   ui.nextButton.addEventListener('click',`
     );
 
+    // Only charge for confirmed invalid dictionary words; outages are not guesses.
+    completionReplace(
+      "      let valid = false;\n      if (response.ok) {\n        const data = await response.json();\n        valid = !!data && Array.isArray(data.entries) && data.entries.length > 0;\n      }\n      dictionaryCache.set(word, valid);\n      return valid;",
+      "      if (response.status === 404) { dictionaryCache.set(word, false); return false; }\n      if (!response.ok) return null;\n      const data = await response.json();\n      if (!Array.isArray(data?.entries)) return null;\n      const valid = data.entries.length > 0;\n      dictionaryCache.set(word, valid);\n      return valid;"
+    );
+    completionReplace(
+      "    } catch {\n      dictionaryCache.set(word, false);\n      return false;\n    }",
+      "    } catch {\n      return null;\n    }"
+    );
+    completionReplace(
+      "  async function submitSelection() {",
+      "  let wordCheckGeneration = 0;\n  async function submitSelection() {"
+    );
+    completionReplace(
+      "    clearTimeout(completionTimer);",
+      "    wordCheckGeneration++;\n    clearTimeout(completionTimer);"
+    );
+    completionReplace(
+      "    const valid = await isDictionaryWord(word);\n    validating = false;",
+      "    const checkGeneration = wordCheckGeneration;\n    const valid = await isDictionaryWord(word);\n    if (checkGeneration !== wordCheckGeneration) return;\n    validating = false;\n    if (valid === null) {\n      flashMessage('Dictionary unavailable • no points lost', true, 1600);\n      return;\n    }"
+    );
+    completionReplace(
+      "    flashMessage('Not in the dictionary', true);",
+      "    const penalty = Math.min(1, Math.max(0, Number(save.hintPoints) || 0));\n    save.hintPoints = Math.max(0, (Number(save.hintPoints) || 0) - penalty);\n    ui.bonusCount.textContent = save.hintPoints;\n    flashMessage(penalty ? 'Not in the dictionary • -1 HINT POINT' : 'Not in the dictionary', true, 1600);\n    persist();"
+    );
+
     const script = document.createElement('script');
     script.textContent = `${source}\n//# sourceURL=faithwords-runtime-v32.js`;
     document.head.appendChild(script);
