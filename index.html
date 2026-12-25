@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="experience-v32.css?v=32" />
   <link rel="stylesheet" href="experience-utils-v32.css?v=32" />
   <link rel="stylesheet" href="hud-v33.css?v=34" />
-<style>#audioMenu .faithwords-menu-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}#audioMenu .faithwords-menu-links a{display:block;width:100%;box-sizing:border-box}#googleAccountStatus{overflow-wrap:anywhere}#googleRenewButton{display:block;margin-top:8px;white-space:normal;min-height:44px;font-size:12px}#googleRenewButton[hidden]{display:none!important}</style><link rel="stylesheet" href="menu-v40.css"></head>
+<style>#audioMenu .faithwords-menu-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}#audioMenu .faithwords-menu-links a{display:block;width:100%;box-sizing:border-box}#googleAccountStatus{overflow-wrap:anywhere}#googleRenewButton{display:block;margin-top:8px;white-space:normal;min-height:44px;font-size:12px}#googleRenewButton[hidden]{display:none!important}</style><link rel="stylesheet" href="menu-v40.css"><link rel="stylesheet" href="wheel-feedback-v47.css"></head>
 <body class="world-1">
   <main class="app-shell" aria-label="FaithWords game">
     <header class="topbar">
@@ -115,7 +115,6 @@
 
         <div class="word-readout-wrap">
           <div id="wordReadout" class="word-readout idle" aria-live="polite"></div>
-          <div id="message" class="message" aria-live="polite"></div>
         </div>
 
         <div class="wheel-zone">
@@ -128,6 +127,7 @@
             <svg id="traceSvg" class="trace-svg" viewBox="0 0 300 300" aria-hidden="true">
               <polyline id="traceLine" points="" />
             </svg>
+            <div id="message" class="message wheel-feedback" aria-live="polite" aria-atomic="true"></div>
           </div>
         </div>
       </section>
@@ -178,7 +178,7 @@
   <script src="level-quality-v32.js?v=32.1"></script>
   <script src="faithwords-config-v32.js?v=41"></script>
   <script src="lexicon-v32.js?v=32.1"></script>
-  <script src="game-runtime-v3.js?v=46"></script>
+  <script src="game-runtime-v3.js?v=47"></script>
   <script src="gesture-trace-v36.js?v=36"></script>
   <script src="experience-v32.js?v=45"></script>
 

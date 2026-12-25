@@ -1,0 +1,32 @@
+/* Persistent gameplay result in the open center of the letter wheel. */
+#letterWheel > #message.wheel-feedback {
+  position:absolute!important;
+  inset:auto!important;
+  top:50%!important;
+  left:50%!important;
+  transform:translate(-50%,-50%)!important;
+  z-index:4!important;
+  box-sizing:border-box!important;
+  width:46%!important;
+  max-width:142px!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:8px 6px!important;
+  border-radius:12px;
+  border:1px solid rgba(66,104,76,.24);
+  background:rgba(255,253,249,.96);
+  color:#35563c!important;
+  font:800 clamp(11px,3vw,14px)/1.25 system-ui,sans-serif!important;
+  text-align:center!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+  pointer-events:none!important;
+  user-select:none!important;
+  box-shadow:0 3px 10px rgba(45,34,27,.12);
+}
+#letterWheel > #message.wheel-feedback.bad {
+  color:#963d47!important;
+  border-color:rgba(150,61,71,.28);
+  background:rgba(255,245,243,.96);
+}
+#letterWheel > #message.wheel-feedback:empty {display:none!important;}

@@ -597,6 +597,24 @@
       "    const penalty = Math.min(1, Math.max(0, Number(save.hintPoints) || 0));\n    save.hintPoints = Math.max(0, (Number(save.hintPoints) || 0) - penalty);\n    ui.bonusCount.textContent = save.hintPoints;\n    flashMessage(penalty ? 'Not in the dictionary • -1 HINT POINT' : 'Not in the dictionary', true, 1600);\n    persist();"
     );
 
+    // Keep the result visible until the next submitted word, even when shuffling.
+    completionReplace(
+      "  function setIdleReadout() {\n    ui.wordReadout.textContent = '';\n    ui.wordReadout.classList.add('idle');\n    ui.message.textContent = '';\n    ui.message.classList.remove('bad');\n  }",
+      "  function setIdleReadout() {\n    ui.wordReadout.textContent = '';\n    ui.wordReadout.classList.add('idle');\n  }\n\n  function clearGameplayFeedback() {\n    ui.message.textContent = '';\n    ui.message.classList.remove('bad');\n  }"
+    );
+    completionReplace(
+      "    wordCheckGeneration++;\n    clearTimeout(completionTimer);",
+      "    wordCheckGeneration++;\n    clearGameplayFeedback();\n    clearTimeout(completionTimer);"
+    );
+    completionReplace(
+      "    const word = selected.map(i => wheelOrder[i]).join('');\n    selected = [];\n    updateSelectionVisuals();",
+      "    const word = selected.map(i => wheelOrder[i]).join('');\n    selected = [];\n    updateSelectionVisuals();\n    if (!word) return;\n    clearGameplayFeedback();"
+    );
+    completionReplace(
+      "  function flashMessage(text, bad, duration = 1100) {\n    clearTimeout(messageTimer);\n    ui.message.textContent = text;\n    ui.message.classList.toggle('bad', !!bad);\n    messageTimer = setTimeout(() => {\n      ui.message.textContent = '';\n      ui.message.classList.remove('bad');\n      if (!selecting && selected.length === 0) setIdleReadout();\n    }, duration);\n  }",
+      "  function flashMessage(text, bad, duration = 1100) {\n    ui.message.textContent = text;\n    ui.message.classList.toggle('bad', !!bad);\n  }"
+    );
+
     const script = document.createElement('script');
     script.textContent = `${source}\n//# sourceURL=faithwords-runtime-v32.js`;
     document.head.appendChild(script);

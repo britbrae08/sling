@@ -1,7 +1,8 @@
-const CACHE_NAME = 'faithwords-v46-native-install';
+const CACHE_NAME = 'faithwords-v47-wheel-feedback';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './menu-v40.css',
+  './wheel-feedback-v47.css',
   './landscapes-v39.js',
   './',
   './index.html',
@@ -31,7 +32,7 @@ const APP_SHELL = [
   './level-quality-v32.js?v=32.1',
   './faithwords-config-v32.js?v=41',
   './lexicon-v32.js?v=32.1',
-  './game-runtime-v3.js?v=46',
+  './game-runtime-v3.js?v=47',
   './gesture-trace-v36.js?v=36',
   './experience-v32.js?v=45',
   './game-v3.js',
