@@ -133,14 +133,9 @@
       </section>
     </section>
 
-    <section id="startOverlay" class="overlay visible">
-      <div class="modal-card intro-card">
-        <span class="eyebrow">A QUIET WORD GAME</span>
-        <h2>Find words.<br />Uncover Scripture.</h2>
-        <p>FaithWords starts with three letters and builds gradually. Swipe to make the board words. Any other real dictionary word of three letters or more earns a hint point.</p>
-        <button id="startButton" class="primary-button" type="button">PLAY FAITHWORDS</button>
-        <span class="microcopy">No 2-letter words • No timer • Extra words earn hints</span>
-      </div>
+    <!-- Hidden compatibility hooks for older cached game scripts. -->
+    <section id="startOverlay" hidden aria-hidden="true" style="display:none!important">
+      <button id="startButton" type="button" hidden tabindex="-1"></button>
     </section>
 
     <section id="completeOverlay" class="overlay">
@@ -184,7 +179,7 @@
   <script src="lexicon-v32.js?v=32.1"></script>
   <script src="game-runtime-v3.js?v=44"></script>
   <script src="gesture-trace-v36.js?v=36"></script>
-  <script src="experience-v32.js?v=32"></script>
+  <script src="experience-v32.js?v=45"></script>
 
   <script src="hint-reward-v8.js"></script>
   <script src="word-feedback-v10.js"></script>

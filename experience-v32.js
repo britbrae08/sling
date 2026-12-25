@@ -16,7 +16,6 @@
   const levelsButton = document.getElementById('levelsButton');
   const hintButton = document.getElementById('hintButton');
   const nextButton = document.getElementById('nextButton');
-  const startButton = document.getElementById('startButton');
   const completeOverlay = document.getElementById('completeOverlay');
   const completeCard = document.getElementById('completeCard');
   const message = document.getElementById('message');
@@ -691,13 +690,12 @@
   /* ---------- Incoming friend challenge ---------- */
 
   const challengeParam = Number(new URLSearchParams(location.search).get('challenge'));
-  if (challengeParam >= 1 && challengeParam <= levels.length) {
-    startButton?.addEventListener('click', () => {
-      setTimeout(() => startSpecialMode('challenge', challengeParam - 1), 0);
-      const url = new URL(location.href);
-      url.searchParams.delete('challenge');
-      history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
-    }, { once: true });
+  function openIncomingChallenge() {
+    if (!Number.isInteger(challengeParam) || challengeParam < 1 || challengeParam > levels.length) return;
+    startSpecialMode('challenge', challengeParam - 1);
+    const url = new URL(location.href);
+    url.searchParams.delete('challenge');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
   }
 
   /* ---------- Boot when the async game runtime is ready ---------- */
@@ -711,6 +709,7 @@
     installHintChoices();
     installMenuFeatures();
     ensureCompletionExtras();
+    openIncomingChallenge();
 
     // Fallback in case an older cached runtime displays completion before the
     // custom completion event is available.

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v44-session-penalty';
+const CACHE_NAME = 'faithwords-v45-direct-start';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './menu-v40.css',
@@ -33,7 +33,7 @@ const APP_SHELL = [
   './lexicon-v32.js?v=32.1',
   './game-runtime-v3.js?v=44',
   './gesture-trace-v36.js?v=36',
-  './experience-v32.js?v=32',
+  './experience-v32.js?v=45',
   './game-v3.js',
   './hint-reward-v8.js',
   './word-feedback-v10.js',
