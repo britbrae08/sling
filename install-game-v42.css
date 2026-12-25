@@ -1,0 +1,11 @@
+#installGameButton{display:block;width:100%;min-height:44px;margin:8px 0 12px;padding:10px 14px;border:1px solid #987b43;border-radius:12px;background:#102c35;color:#f6dfac;font:inherit;font-weight:750;text-align:left;cursor:pointer}
+#installGameButton:disabled{opacity:.7;cursor:default}
+#installGameDialog{box-sizing:border-box;width:min(420px,calc(100% - 24px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #d3ac60;border-radius:20px;padding:22px;background:#071520;color:#fff5e1;box-shadow:0 20px 60px #0008;font:16px/1.5 system-ui,sans-serif;text-align:left}
+#installGameDialog:not([open]){display:none!important}
+#installGameDialog::backdrop{background:#0009}
+#installGameDialog img{display:block;width:82px;height:82px;border-radius:12px;margin:0 auto 10px}
+#installGameDialog h2{margin:0 0 8px;text-align:center;color:#f6dfac;font-size:1.4rem}
+#installGameDialog p{margin:8px 0}#installGameDialog ol{padding-inline-start:24px;margin:12px 0}#installGameDialog li{margin:7px 0}
+#installGameDialog button,#installGameDialog a{display:block;box-sizing:border-box;width:100%;padding:11px;min-height:44px;margin-top:10px;border-radius:10px;border:1px solid #d3ac60;background:#d3ac60;color:#071520;text-align:center;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+#installGameDialog #installCloseButton{background:transparent;color:#f6dfac}
+#installGameDialog [hidden]{display:none!important}

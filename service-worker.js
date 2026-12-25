@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v41-200-levels';
+const CACHE_NAME = 'faithwords-v42-install';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './menu-v40.css',
@@ -44,7 +44,14 @@ const APP_SHELL = [
   './hard-menu-v26.js?v=26',
   './hud-v33.js?v=35',
   './manifest.webmanifest',
-  './icon.svg'
+  './icon.svg',
+  './install-game-v42.js',
+  './install-game-v42.css',
+  './faithcraft-icon-192.png',
+  './faithcraft-icon-512.svg',
+  './faithcraft-icon-maskable.svg',
+  './faithcraft-logo.jpg',
+  './game-v3.js?build=faithwords-v32'
 ];
 
 self.addEventListener('install', event => {

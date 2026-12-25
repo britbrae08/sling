@@ -11,6 +11,10 @@
   
   <title>FaithWords | FaithCraft</title>
   <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="faithcraft-icon-192.png" />
+  <link rel="apple-touch-icon" href="faithcraft-icon-192.png" />
+  <link rel="stylesheet" href="install-game-v42.css" />
+  <script defer src="install-game-v42.js"></script>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="enhancements.css" />
   <link rel="stylesheet" href="progression-v3.css" />
@@ -71,6 +75,7 @@
           </div>
           <button id="googleAuthButton" class="google-auth-button" type="button">Sign in</button>
         </div>
+        <button id="installGameButton" type="button">↓ Install Game</button>
         <nav class="faithwords-menu-links" aria-label="FaithWords links">
           <a href="https://tryjesusmedia.com/" target="_blank" rel="noreferrer">View Try Jesus Media <span aria-hidden="true">↗</span></a>
           <a href="https://faithcraft.agency/" target="_blank" rel="noreferrer">Powered by FaithCraft <span aria-hidden="true">↗</span></a>
@@ -194,7 +199,18 @@
       window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').then(registration => registration.update()).catch(() => {}));
     }
   </script>
-<script src="landscapes-v39.js"></script></body>
+<script src="landscapes-v39.js"></script>
+<dialog id="installGameDialog" aria-labelledby="installGameTitle">
+  <img src="faithcraft-icon-192.png" alt="FaithCraft" />
+  <h2 id="installGameTitle">Install FaithWords</h2>
+  <p>Play from your home screen like an app, without visiting the website each time.</p>
+  <p id="installGameStatus" role="status"></p>
+  <ol id="installSteps"></ol>
+  <a id="installOpenGame" href="./?install=1" target="_blank" rel="noopener" hidden>Open game to install ↗</a>
+  <button id="installNativeButton" type="button" hidden>Install now</button>
+  <button id="installCloseButton" type="button">Close</button>
+</dialog>
+</body>
 </html>
 
 
