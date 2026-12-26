@@ -4,6 +4,7 @@
   const scale=[60,62,64,67,69,72,74,76,79];
   let context=null, master=null, compressor=null;
   const samples=new Map(), active=new Set();
+  let fanfareUntil=0;
   const enabled=()=>window.FaithWordsPrefs?.sfxEnabled!==false;
   function prepare(){
     if(!enabled())return null;
@@ -70,12 +71,17 @@
     const ctx=prepare();if(!ctx)return;
     try{
       const at=ctx.currentTime+.009;
+      // A final long word already supplies a full celebration; avoid layering two arpeggios.
+      if(kind==='complete' && at<fanfareUntil)return;
+      if(kind==='fanfare')fanfareUntil=at+2;
       const n=Math.max(0,Math.min(scale.length-1,Math.floor(index)-1));
       const patterns={
         select:[[scale[n],0,.135,.54]],
         backtrack:[[scale[n],0,.085,.35]],
         correct:[[60,0,.18,1.08],[64,.09,.16,1.18],[67,.18,.16,1.35]],
         bonus:[[64,0,.17,1.1],[67,.08,.16,1.25],[72,.16,.17,1.4],[76,.25,.125,1.45]],
+        // Original ascending harp run, resolving into a bright ringing chord.
+        fanfare:[[48,0,.15,1.75],[60,.04,.18,1.65],[64,.12,.19,1.55],[67,.20,.18,1.52],[72,.28,.19,1.5],[76,.37,.18,1.45],[79,.47,.17,1.4],[84,.60,.16,1.38],[72,.68,.13,1.3],[76,.68,.13,1.3]],
         negative:[[55,0,.10,.7],[52,.14,.085,.84]],
         duplicate:[[57,0,.085,.55],[55,.12,.07,.55]],
         hint:[[62,0,.14,.9],[67,.12,.13,1.15]],
@@ -88,7 +94,7 @@
   }
   function silence(){
     for(const source of active){try{source.stop();}catch{}}
-    active.clear();
+    active.clear();fanfareUntil=0;
   }
   document.addEventListener('pointerdown',prepare,{capture:true,passive:true});
   document.addEventListener('keydown',prepare,{capture:true,passive:true});

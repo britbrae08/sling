@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v58-harp-audio';
+const CACHE_NAME = 'faithwords-v59-longword-fanfare';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -32,7 +32,8 @@ const APP_SHELL = [
   './experience-utils-v32.css?v=52',
   './hud-v33.css?v=34',
   './audio-settings-v12.js',
-  './harp-audio-v58.js',
+  './harp-audio-v58.js?v=59',
+  './longword-fanfare-v59.css',
   './levels-v12.js',
   './levels-tuning-v13.js',
   './levels-extra-v37.js?v=37',
@@ -44,7 +45,7 @@ const APP_SHELL = [
   './experience-v32.js?v=52',
   './game-v3.js',
   './hint-reward-v8.js?v=52',
-  './word-feedback-v10.js?v=58',
+  './word-feedback-v10.js?v=59',
   './mix-animation-v11.js?v=52',
   './board-pan-v13.js?v=52',
   './account-sync-v13.js?v=53',

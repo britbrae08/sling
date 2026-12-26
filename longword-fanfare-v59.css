@@ -1,0 +1,44 @@
+/* A two-second celebration for every newly accepted word of five or more letters. */
+#letterWheel > .fw-longword-fanfare{
+  position:absolute;inset:0;z-index:3;pointer-events:none!important;
+  user-select:none;overflow:visible;isolation:isolate;
+}
+.fw-longword-fanfare *{pointer-events:none!important}
+.fw-fanfare-glow{
+  position:absolute;inset:12%;border-radius:50%;
+  background:radial-gradient(circle,#fff0ae44 0%,#f0b74366 40%,#f5d17b00 72%);
+  animation:fw-fanfare-glow 2s ease-out both;
+}
+.fw-fanfare-ring{
+  position:absolute;inset:9%;border:2px solid #fff1a8;border-radius:50%;
+  box-shadow:0 0 15px #dba53f90,inset 0 0 9px #fff2b866;
+  animation:fw-fanfare-ring 2s cubic-bezier(.17,.7,.25,1) both;
+}
+.fw-fanfare-ring.inner{inset:21%;border:1px dashed #fff3cb;animation-name:fw-fanfare-inner}
+.fw-fanfare-badge{
+  position:absolute;top:23%;left:50%;width:max-content;max-width:92%;
+  padding:6px 10px;border-radius:999px;border:1px solid #fff3bc;
+  background:linear-gradient(135deg,#fff4cb,#f4ce75);
+  box-shadow:0 3px 12px #68461e45;color:#5d3d15;
+  font:900 clamp(10px,3.1vw,13px)/1.2 system-ui,sans-serif;
+  letter-spacing:.065em;white-space:nowrap;text-align:center;
+  animation:fw-fanfare-badge 2s cubic-bezier(.2,.75,.25,1) both;
+}
+.fw-fanfare-spark{
+  position:absolute;left:50%;top:50%;width:var(--spark-size);height:var(--spark-size);
+  background:#fff0a0;box-shadow:0 0 7px #e5a735;
+  clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);
+  animation:fw-fanfare-spark 2s ease-out both;
+}
+.fw-fanfare-spark:nth-of-type(3n){background:#dca141}
+@keyframes fw-fanfare-glow{0%{opacity:0;scale:.68}18%{opacity:.9;scale:1}65%{opacity:.55}100%{opacity:0;scale:1.13}}
+@keyframes fw-fanfare-ring{0%{opacity:0;scale:.56}20%{opacity:1}72%{opacity:.65}100%{opacity:0;scale:1.22}}
+@keyframes fw-fanfare-inner{0%{opacity:0;scale:.8;rotate:-12deg}24%{opacity:.85}100%{opacity:0;scale:1.52;rotate:18deg}}
+@keyframes fw-fanfare-badge{0%{opacity:0;transform:translate(-50%,7px) scale(.83)}17%{opacity:1;transform:translate(-50%,0) scale(1.06)}35%,76%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-5px) scale(.97)}}
+@keyframes fw-fanfare-spark{0%{opacity:0;left:50%;top:50%;transform:translate(-50%,-50%) scale(.35)}15%{opacity:1}54%{opacity:1;left:calc(50% + var(--spark-x)*.36);top:calc(50% + var(--spark-y)*.36)}100%{opacity:0;left:calc(50% + var(--spark-x)*.47);top:calc(50% + var(--spark-y)*.47);transform:translate(-50%,-50%) rotate(var(--spark-angle)) scale(.35)}}
+body.reduced-motion .fw-longword-fanfare .fw-fanfare-badge{animation:none!important;transform:translateX(-50%)}
+body.reduced-motion .fw-longword-fanfare :is(.fw-fanfare-glow,.fw-fanfare-ring,.fw-fanfare-spark){display:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){
+  .fw-longword-fanfare .fw-fanfare-badge{animation:none!important;transform:translateX(-50%)}
+  .fw-longword-fanfare :is(.fw-fanfare-glow,.fw-fanfare-ring,.fw-fanfare-spark){display:none!important;animation:none!important}
+}
