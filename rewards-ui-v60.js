@@ -1,0 +1,183 @@
+/* FaithWords Rewards, collection, challenges and optional Word Rush. */
+(()=>{
+'use strict';
+const R=window.FaithWordsRewardsCore,levels=window.FaithWordsLevels||[];
+if(!R||!levels.length)return;
+const $=id=>document.getElementById(id),game=()=>window.FaithWordsGame;
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+const button=(label,fn,cls='fw-reward-button')=>{const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;};
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+const write=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch{}};
+const normal=()=>!['daily','mini','challenge'].includes(window.FaithWordsSessionMode);
+function progress(){
+ const p=game()?.exportProgress?.()||{};
+ if(normal())return p;
+ const backup=read('faithWordsSpecialBackupV32',null)?.progress;
+ if(!backup)return p;
+ return {...backup,rewards:R.merge(backup.rewards,p.rewards,true)};
+}
+let last=null,seenTrophies=new Set(),lastLevel=null,tab='overview',dialog,body,heading,chip,comboChip,toast,timer,rush=null,rushTimer=null,review=null;
+const owned=s=>R.trophies.filter(t=>Number(s[t.metric])>=t.n);
+const status=()=>{const p=progress();return {p,r:R.ensure(p),s:R.stats(p,levels)}};
+function bar(v,max){const n=el('div','fw-reward-bar');const fill=el('i');fill.style.width=Math.min(100,Math.max(0,100*v/Math.max(1,max)))+'%';n.append(fill);n.setAttribute('aria-label',Math.min(v,max)+' of '+max);return n;}
+function panel(title,sub){const section=el('section','fw-reward-panel');section.append(el('h3','',title));if(sub)section.append(el('p','fw-reward-muted',sub));return section;}
+function stat(label,value){const node=el('div','fw-reward-stat');node.append(el('strong','',String(value)),el('span','',label));return node;}
+function announce(title,subtitle='',kind='reward'){
+ if(!toast)return;
+ clearTimeout(timer);toast.className='fw-reward-toast '+kind;toast.replaceChildren(el('strong','',title),el('span','',subtitle));toast.hidden=false;
+ timer=setTimeout(()=>{toast.hidden=true},kind==='major'?2800:2000);
+}
+function applyCosmetics(p,s){
+ const r=R.ensure(p);
+ for(const type of ['wheel','landscape','sound','verse']){
+  const selected=R.cosmetics.find(c=>c.type===type&&c.id===r.cosmetics[type]&&s.rank>=c.rank);
+  document.body.dataset['fw'+type[0].toUpperCase()+type.slice(1)]=selected?.id||'classic';
+ }
+}
+function refresh({silent=false}={}){
+ if(!game()?.exportProgress)return;
+ const {p,r,s}=status();
+ if(chip){chip.textContent=R.ranks[s.rank][0]+' · '+s.xp.toLocaleString()+' XP';chip.title='Open Rewards and ranks';}
+ applyCosmetics(p,s);
+ const current=owned(s),currentIds=new Set(current.map(t=>t.id));
+ if(last&&!silent&&normal()&&s.xp>last.xp){
+  if(s.rank>last.rank){announce('Rank achieved: '+R.ranks[s.rank][0],'New profile emblem and collection rewards','major');window.FaithWordsHarp?.play('rank');}
+  else {const newOnes=current.filter(t=>!seenTrophies.has(t.id));if(newOnes.length){announce('Trophy unlocked: '+newOnes[0].name,newOnes.length>1?'+'+(newOnes.length-1)+' more trophies':'Added to your trophy room','major');window.FaithWordsHarp?.play('achievement');}}
+ }
+ last=s;seenTrophies=currentIds;
+ const index=game()?.getCurrentLevelIndex?.();
+ if(index!==lastLevel){lastLevel=index;if(comboChip){comboChip.hidden=true;comboChip.textContent='';}}
+ if(comboChip&&normal()){
+  const c=r.attempts?.[index]?.c||0;
+  comboChip.hidden=c<2;comboChip.textContent=c+' WORD COMBO';
+ }
+ if(dialog?.open&&tab!=='rush'&&tab!=='friends')render();
+}
+function closeMenu(){const menu=$('audioMenu');if(menu?.classList.contains('open')){$('menuButton')?.click();}}
+function open(which='overview'){if(!dialog)return;closeMenu();tab=which;if(!dialog.open){try{dialog.showModal()}catch{dialog.setAttribute('open','')}}render();}
+function changeTab(which){if(rush&&which!=='rush')finishRush('Run ended');tab=which;render();}
+function overview(p,r,s){
+ const rank=R.ranks[s.rank],next=R.ranks[s.rank+1];
+ const card=panel('✦ '+rank[0],s.xp.toLocaleString()+' lifetime XP');
+ card.append(bar(s.xp-rank[1],next?next[1]-rank[1]:1),el('p','fw-reward-muted',next?(next[1]-s.xp).toLocaleString()+' XP to '+next[0]:'Highest rank reached'));
+ const grid=el('div','fw-reward-grid');for(const [label,value] of [['Levels',s.completed+'/'+levels.length],['Stars',s.stars],['Words',s.words],['Brilliant',s.brilliant],['Bonus words',s.bonus],['Best combo',s.combo],['Trophies',owned(s).length+'/'+R.trophies.length],['Journeys',s.sections+'/'+Math.ceil(levels.length/10)]])grid.append(stat(label,value));card.append(grid);body.append(card);
+ const rankList=panel('Journey ranks','Ranks celebrate word-game mastery, not spiritual maturity.');
+ R.ranks.forEach(([name,xp],i)=>{const row=el('div','fw-reward-row');row.append(el('span','',i<=s.rank?'✦ '+name:'◇ '+name),el('strong','',xp.toLocaleString()+' XP'));rankList.append(row)});body.append(rankList);
+ const guide=panel('Word mastery','Every new accepted answer builds your lifetime collection. Replay levels to improve stars.');
+ for(const [name,example] of [['Good Word','3–4 letters'],['Excellent','5 letters'],['Amazing','6–7 letters'],['Magnificent','8+ letters'],['Brilliant','Rare 8+ letter words in the puzzle collection']]){const row=el('div','fw-reward-row');row.append(el('strong','',name),el('span','fw-reward-muted',example));guide.append(row)}
+ guide.append(el('p','fw-reward-muted','Earn 1 XP per letter, +6 for Brilliant Words, combo milestones, 30 XP per completed level, extra XP for stars, and fixed challenge rewards. Repeating an already credited answer does not earn its word XP again.'));body.append(guide);
+}
+function trophyRoom(s){
+ const earned=new Set(owned(s).map(t=>t.id)),card=panel('Trophy room',earned.size+' of '+R.trophies.length+' collected');
+ const grid=el('div','fw-trophy-grid');
+ for(const t of R.trophies){const ok=earned.has(t.id),tile=el('div','fw-trophy'+(ok?' earned':'')),icon=el('div','fw-trophy-medal',ok?t.icon:'◇');
+ tile.append(icon,el('strong','',t.secret&&!ok?'Secret award':t.name),el('small','',ok?'Earned':t.secret?'Discover a hidden milestone':Math.min(s[t.metric]||0,t.n)+' / '+t.n));if(!ok&&!t.secret)tile.append(bar(s[t.metric]||0,t.n));grid.append(tile);}
+ card.append(grid);body.append(card);
+}
+function challengePage(r,s){
+ const st=R.streak(r),card=panel('☀ '+st.count+'-day streak','A day of grace bridges one missed day. Your lifetime achievements are never lost.');
+ const week=R.weekKey(R.dayKey()),days=el('div','fw-week');
+ for(let i=0;i<7;i++){const key=R.shiftDay(week,i),d=el('div','fw-day'+(r.days[key]?' done':''));d.append(el('small','','MTWTFSS'[i]),el('strong','',r.days[key]?'✓':'·'));days.append(d)}card.append(days);body.append(card);
+ for(const weekly of [false,true]){const p=panel(weekly?'Weekly challenges':'Daily challenges',weekly?'Resets each Monday':'Resets at local midnight');for(const c of R.challenges(r,R.dayKey(),weekly)){const row=el('div','fw-challenge');row.append(el('strong','',c.name),el('span','fw-reward-muted',Math.min(c.value,c.goal)+'/'+c.goal+' · '+(c.value>=c.goal?'✓ Earned ':'+')+c.xp+' XP'),bar(c.value,c.goal));p.append(row)}body.append(p)}
+ const daily=panel('Daily FaithWords & Mini','Complete either daily puzzle for additional XP.');
+ daily.append(el('p','',r.days[R.dayKey()]?.d?'✓ Daily complete':'Daily puzzle · +25 XP'),el('p','',r.days[R.dayKey()]?.m?'✓ Mini complete':'Daily Mini · +15 XP'));
+ daily.append(button('Play Daily FaithWords',()=>{dialog.close();$('dailyMenuAction')?.click()}),button('Play Daily Mini',()=>{dialog.close();$('miniMenuAction')?.click()}));body.append(daily);
+}
+function stylesPage(r,s){
+ for(const type of ['wheel','landscape','sound','verse']){const p=panel({wheel:'Letter-wheel styles',landscape:'Landscape palettes',sound:'Sound collections',verse:'Scripture designs'}[type]);const grid=el('div','fw-cosmetic-grid');
+ for(const item of R.cosmetics.filter(c=>c.type===type)){const unlocked=s.rank>=item.rank,selected=(r.cosmetics[type]||'classic')===item.id;const tile=button(item.label,()=>{
+ if(!normal()){announce('Return to journey','Change your collection styles from the main journey');return}
+ game()?.updateRewards?.(v=>{v.cosmetics[type]=item.id});if(type==='sound')window.FaithWordsHarp?.play('correct');render();
+ },'fw-cosmetic');tile.dataset.preview=item.id;tile.disabled=!unlocked;tile.append(el('small','',unlocked?(selected?'✓ Equipped':'Equip'):'Unlock at '+R.ranks[item.rank][0]));grid.append(tile)}
+ p.append(grid);body.append(p)}
+}
+const wordSet=new Set(levels.flatMap(l=>l.words||[]));for(const w of window.FaithWordsLexicon?.accepted||[])wordSet.add(w);
+const canSpell=(word,rack)=>{const a=[...rack];for(const c of word){const i=a.indexOf(c);if(i<0)return false;a.splice(i,1);}return true;};
+const modes={'3':'3-Minute Rush','5':'5-Minute Rush',survival:'Survival'};
+function rushRack(n){const i=Math.min(levels.length-1,4+n*7);return levels[i].letters;}
+function startRush(mode){
+ if(!normal()){announce('Return to journey','Word Rush keeps your main journey separate');return}
+ rush={mode,start:Date.now(),deadline:mode==='survival'?Infinity:Date.now()+Number(mode)*60000,score:0,mistakes:0,stage:0,used:new Set(),rack:rushRack(0),selected:[],onRack:0,message:'Find words of three letters or more.'};tab='rush';render();clearInterval(rushTimer);rushTimer=setInterval(tickRush,200);
+}
+function tickRush(){if(!rush)return;if(Date.now()>=rush.deadline){finishRush('Time is up');return}const clock=$('fwRushClock');if(clock)clock.textContent=rush.mode==='survival'?'Mistakes '+rush.mistakes+'/3':Math.max(0,Math.ceil((rush.deadline-Date.now())/1000))+' seconds';}
+function submitRush(raw){
+ if(!rush)return;
+ if(Date.now()>=rush.deadline){finishRush('Time is up');return}
+ const word=String(raw).trim().toUpperCase();
+ if(!/^[A-Z]{3,}$/.test(word)||!canSpell(word,rush.rack)||!wordSet.has(word)){
+  rush.mistakes++;rush.message='Not in the Rush word list.';window.FaithWordsHarp?.play('negative');if(rush.mode==='survival'&&rush.mistakes>=3){finishRush('Three mistakes');return}
+ }else if(rush.used.has(word)){rush.message='Already found in this run.';window.FaithWordsHarp?.play('duplicate');}
+ else{rush.used.add(word);rush.score++;rush.onRack++;rush.message=word+' ✓';window.FaithWordsHarp?.play(word.length>=5?'fanfare':'correct');if(rush.onRack>=4){rush.stage++;rush.rack=rushRack(rush.stage);rush.onRack=0;rush.message=word+' ✓ · New rack!';}}
+ rush.selected=[];render();
+}
+let rushResult=null;
+function finishRush(reason){
+ if(!rush)return;
+ const result=rush;rush=null;clearInterval(rushTimer);const prior=R.ensure(progress()).rush[result.mode]||0;
+ game()?.updateRewards?.(r=>{r.rush[result.mode]=Math.max(r.rush[result.mode]||0,result.score)});
+ rushResult={mode:result.mode,score:result.score,best:Math.max(prior,result.score),record:result.score>prior,reason};if(tab==='rush'&&dialog?.open)render();if(rushResult.record)window.FaithWordsHarp?.play('achievement');
+}
+function rushPage(r){
+ if(!rush){const p=panel('Word Rush','Optional timed and survival challenges. Your main journey and hint points are unaffected. Rush accepts words from the local FaithWords dictionary.');
+ if(rushResult)p.append(el('h3','',rushResult.record?'New personal record!':rushResult.reason),el('p','',rushResult.score+' words · Best '+rushResult.best));
+ for(const [id,label] of Object.entries(modes)){const row=el('div','fw-reward-row');row.append(el('span','',label+' · Best '+(r.rush[id]||0)),button('Play',()=>startRush(id)));p.append(row)}
+ body.append(p);return}
+ const p=panel(modes[rush.mode],'Rack '+(rush.stage+1)+' · '+rush.score+' words');const clock=el('strong','');clock.id='fwRushClock';p.append(clock);
+ const rack=el('div','fw-rush-rack');
+ [...rush.rack].forEach((ch,i)=>{const b=button(ch,()=>{if(rush.selected.includes(i))return;rush.selected.push(i);input.value=rush.selected.map(n=>rush.rack[n]).join('');b.disabled=true;},'fw-rush-letter');rack.append(b)});p.append(rack);
+ const form=el('form','fw-rush-form'),input=el('input','');input.type='text';input.autocomplete='off';input.autocapitalize='characters';input.maxLength=rush.rack.length;input.placeholder='Type a word or tap letters';input.setAttribute('aria-label','Rush word');const submit=el('button','fw-reward-button','Submit');submit.type='submit';form.append(input,submit);form.addEventListener('submit',e=>{e.preventDefault();submitRush(input.value)});p.append(form,el('p','fw-reward-muted',rush.message));
+ const controls=el('div','fw-reward-row');controls.append(button('Clear',()=>{rush.selected=[];render()}),button('Next rack',()=>{rush.stage++;rush.rack=rushRack(rush.stage);rush.selected=[];rush.onRack=0;render()}),button('End run',()=>finishRush('Run ended')));p.append(controls);body.append(p);tickRush();
+}
+const FRIENDS='faithWordsFriendScoreCardsV60';
+function friendsPage(r){
+ const p=panel('Friends leaderboard','Optional, private, self-reported score cards. No public account names or rankings are uploaded.');
+ const name=el('input','');name.placeholder='Your display name';name.maxLength=30;name.value=read('faithWordsFriendNameV60','');
+ const card=el('textarea','');card.rows=3;card.placeholder='Paste a friend’s score card here';card.setAttribute('aria-label','Friend score card');
+ const copy=button('Create my score card',async()=>{const n=name.value.trim().slice(0,30)||'Player';write('faithWordsFriendNameV60',n);const value=JSON.stringify({game:'FaithWords',name:n,scores:r.rush});card.value=value;try{await navigator.clipboard.writeText(value);announce('Score card copied','Share with a friend')}catch{card.select()}});
+ const add=button('Add friend score',()=>{try{const v=JSON.parse(card.value);if(v.game!=='FaithWords'||typeof v.name!=='string'||!v.name.trim()||!v.scores)throw Error();const data=read(FRIENDS,{}),n=v.name.trim().slice(0,30);if(['__proto__','prototype','constructor'].includes(n))throw Error();const scores={};for(const k of Object.keys(modes))scores[k]=Math.max(0,Math.min(99999,Math.floor(Number(v.scores[k])||0)));data[n]=scores;write(FRIENDS,data);render()}catch{announce('Invalid score card','Paste the complete FaithWords score card')}});
+ p.append(name,copy,card,add);const entries=Object.entries(read(FRIENDS,{}));for(const [mode,label] of Object.entries(modes)){const list=el('div','fw-reward-panel');list.append(el('h3','',label));const rows=[['You',r.rush[mode]||0],...entries.map(([n,s])=>[n,Number(s[mode])||0])].sort((a,b)=>b[1]-a[1]);rows.forEach(([n,v],i)=>{const row=el('div','fw-reward-row');row.append(el('span','',(i+1)+'. '+n),el('strong','',String(v)));list.append(row)});p.append(list)}
+ p.append(button('Clear imported scores',()=>{write(FRIENDS,{});render()}));body.append(p);
+}
+function render(){
+ if(!body)return;
+ const {p,r,s}=status();heading.textContent='FaithWords Rewards';
+ for(const b of dialog.querySelectorAll('[data-reward-tab]'))b.setAttribute('aria-pressed',String(b.dataset.rewardTab===tab));
+ body.replaceChildren();
+ if(tab==='overview')overview(p,r,s);else if(tab==='trophies')trophyRoom(s);else if(tab==='challenges')challengePage(r,s);else if(tab==='styles')stylesPage(r,s);else if(tab==='rush')rushPage(r);else friendsPage(r);
+}
+function install(){
+ if(dialog)return;
+ dialog=el('dialog','fw-reward-dialog');dialog.id='fwRewardDialog';heading=el('h2','','FaithWords Rewards');heading.id='fwRewardsTitle';dialog.setAttribute('aria-labelledby',heading.id);
+ const header=el('header','fw-reward-header');header.append(heading,button('Close',()=>{if(rush)finishRush('Run ended');dialog.close()}));
+ const nav=el('nav','fw-reward-nav');
+ for(const [id,label] of [['overview','My journey'],['trophies','Trophies'],['challenges','Challenges'],['styles','Collection'],['rush','Word Rush'],['friends','Friends']]){const b=button(label,()=>changeTab(id));b.dataset.rewardTab=id;nav.append(b)}
+ body=el('div','fw-reward-body');dialog.append(header,nav,body);document.body.append(dialog);
+ dialog.addEventListener('cancel',()=>{if(rush)finishRush('Run ended')});dialog.addEventListener('close',()=>{if(rush)finishRush('Run ended')});
+ chip=button('Rewards',()=>open(),'fw-reward-chip');chip.id='fwRewardChip';const barNode=$('levelPickerButton')?.parentElement||document.querySelector('.puzzle-toolbar');barNode?.insertAdjacentElement('afterend',chip);
+ comboChip=el('span','fw-combo-chip');comboChip.hidden=true;chip.insertAdjacentElement('afterend',comboChip);
+ toast=el('div','fw-reward-toast');toast.hidden=true;toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.append(toast);
+ const menu=$('audioMenu');const item=button('✦ Rewards, trophies & Word Rush',()=>open(),'experience-menu-action wide fw-reward-menu');$('levelsButton')?.insertAdjacentElement('afterend',item);
+ refresh({silent:true});
+}
+window.addEventListener('faithwords-progress-changed',()=>refresh());
+window.addEventListener('faithwords-reward-event',e=>{
+ const d=e.detail||{};if(!normal())return;
+ if(['word','bonus'].includes(d.type)){
+  const name=R.classify(d.word,levels),n=d.attempt?.c||0;
+  if([3,5,10,20].includes(n)){announce(n+' WORD COMBO',({3:'On a roll!',5:'Wonderful!',10:'Unstoppable!',20:'Masterful!'})[n]);window.FaithWordsHarp?.play('combo');}
+  if(d.word.length<5&&comboChip){comboChip.textContent=name+' · '+n+' combo';comboChip.hidden=false;}
+  if(comboChip&&n>=2){comboChip.textContent=n+' WORD COMBO';comboChip.hidden=false;}
+ }else if(d.type==='invalid'&&comboChip){comboChip.hidden=true;}
+});
+window.addEventListener('faithwords-level-completed',e=>{
+ const d=e.detail||{};if(!d.stars)return;
+ if(d.sectionDone)announce('Journey section complete!','+50 XP'+(d.sectionBonus?' · +'+d.sectionBonus+' Hint Points':''),'major');
+ const overlay=$('completeOverlay');if(!overlay)return;
+ const parent=$('completeLevelLabel')?.parentElement||overlay;
+ review?.remove();review=el('div','fw-level-review');
+ const stars=el('strong','fw-review-stars','★'.repeat(d.stars)+'☆'.repeat(3-d.stars));review.append(stars,el('span','',d.stars===3?'Outstanding!':'Journey completed'),el('small','',(d.attemptBonusWords||0)+' bonus words · '+(d.longestCombo||0)+' best combo'));
+ parent.append(review);
+});
+function ready(n=0){if(game()?.exportProgress)install();else if(n<160)setTimeout(()=>ready(n+1),50);}
+window.FaithWordsRewardsUI={open,refresh};ready();
+})();
