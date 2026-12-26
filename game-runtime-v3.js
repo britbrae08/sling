@@ -666,6 +666,35 @@
       '    return bestDistance <= maxDistance ? best : null;',
       '    const hitRadius = wheelOrder.length >= 8 ? Math.min(maxDistance, 33) : maxDistance;\n    return bestDistance <= hitRadius ? best : null;'
     );
+    // Route all audible gameplay feedback through the shared plucked-string engine.
+    completionReplace(
+      'tone(Math.max(280, 350 + selected.length * 30), .028, .018);',
+      "window.FaithWordsHarp?.play('backtrack', Math.max(1, selected.length));"
+    );
+    completionReplace(
+      'tone(350 + selected.length * 38, .035, .025);',
+      "window.FaithWordsHarp?.play('select', selected.length);"
+    );
+    for (const call of ['tone(610, .09, .035, 800);','tone(560, .08, .03, 720);','tone(640, .1, .035, 840);']) {
+      completionReplace(call, "window.FaithWordsHarp?.play('hint');");
+    }
+    completionReplace(
+      'tone(300, .04, .02, 420);',
+      "window.FaithWordsHarp?.play('shuffle');"
+    );
+    completionReplace(
+      'tone(520, .18, .05, 880);\n    setTimeout(() => tone(660, .18, .04, 990), 130);',
+      "window.FaithWordsHarp?.play('complete');"
+    );
+    completionReplace(
+      "  function flashMessage(text, bad, duration = 1100) {\n    ui.message.textContent = text;\n    ui.message.classList.toggle('bad', !!bad);\n  }",
+      "  function flashMessage(text, bad, duration = 1100) {\n    ui.message.textContent = text;\n    ui.message.classList.toggle('bad', !!bad);\n    window.dispatchEvent(new CustomEvent('faithwords-word-feedback', {detail:{text,bad}}));\n  }"
+    );
+    const toneStart=source.indexOf('  function tone(startFreq,');
+    const toneEnd=source.indexOf('\n  }',toneStart)+4;
+    if(toneStart<0||toneEnd<4)throw new Error('Tone renderer missing');
+    source=source.slice(0,toneStart)+"  function tone() {\n    if (soundEnabled) window.FaithWordsHarp?.play('gentle');\n  }"+source.slice(toneEnd);
+
     const script = document.createElement('script');
     script.textContent = `${source}\n//# sourceURL=faithwords-runtime-v32.js`;
     document.head.appendChild(script);
