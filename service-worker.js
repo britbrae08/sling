@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v53-persistent-account';
+const CACHE_NAME = 'faithwords-v54-revealed-word-fix';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './menu-v40.css',
@@ -36,7 +36,7 @@ const APP_SHELL = [
   './level-quality-v32.js?v=32.1',
   './faithwords-config-v32.js?v=41',
   './lexicon-v32.js?v=32.1',
-  './game-runtime-v3.js?v=52',
+  './game-runtime-v3.js?v=54',
   './gesture-trace-v36.js?v=36',
   './experience-v32.js?v=52',
   './game-v3.js',

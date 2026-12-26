@@ -180,6 +180,35 @@ check(!serviceWorker.includes('hud-layout-v18.js') && !serviceWorker.includes('h
 check(index.includes('.apps.googleusercontent.com'), 'Google OAuth Client ID is configured');
 check(accountSync.includes("if (!CLIENT_ID)"), 'Google sync framework safely handles missing OAuth Client ID');
 
+
+// Regression: a board with all visible tiles must never be stuck at n-1 words.
+const builderStart = generatedRuntime.indexOf('  function buildCrossword(');
+const revealStart = generatedRuntime.indexOf('  function cellIsRevealed(');
+const renderStart = generatedRuntime.indexOf('  function renderCrossword(');
+const builderCode = generatedRuntime.slice(builderStart,revealStart);
+const revealCode = generatedRuntime.slice(revealStart,renderStart);
+const verifyReveals = new Function(builderCode + 
+  'return (words,missing)=>{const currentLevel=()=>({words});const gridData=buildCrossword(words);' +
+  'const found=new Set(words.map((_,i)=>i).filter(i=>i!==missing));const hintedCells=new Set();' +
+  'let completions=0;const updateProgress=()=>{};const scheduleCompletion=()=>completions++;' +
+  revealCode +
+  'const hidden=gridData.placements.get(missing).filter(key=>!cellIsRevealed(key));' +
+  'reconcileRevealedWords();const before=found.size;for(const key of hidden)hintedCells.add(key);' +
+  'reconcileRevealedWords();return {before,after:found.size,hidden: hidden.length,completions};};')();
+const stuck78=verifyReveals(levels[77].words,levels[77].words.indexOf('HUE'));
+check(stuck78.before===8 && stuck78.hidden===1 && stuck78.after===9 && stuck78.completions===1,
+  'Level 78 HUE final letter hint completes previously stuck crossword');
+let revealCases=0;
+for(const level of levels) {
+  for(let missing=0;missing<level.words.length;missing++){
+    const result=verifyReveals(level.words,missing);
+    check(result.after===level.words.length && result.completions>0,
+      'All visible tiles count as complete: '+level.theme+' / '+level.words[missing]);
+    revealCases++;
+  }
+}
+check(revealCases>0,'All 200 levels checked for fully revealed final answers');
+
 const monetizationSurface = `${index}\n${experience}`;
 for (const forbidden of ['loot box','loot boxes','diamond currency','energy currency']) {
   check(!monetizationSurface.toLowerCase().includes(forbidden), `no disruptive monetization mechanic: ${forbidden}`);

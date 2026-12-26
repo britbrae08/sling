@@ -623,6 +623,40 @@
       "  function renderLevelGrid() {\n    window.FaithWordsJourneyMap.render({host:ui.levelGrid,levels,progress:save,index:levelIndex});\n  }" +
       source.slice(pickerEnd);
 
+    // A crossword word is solved once every one of its tiles is revealed,
+    // including letters revealed by crossing words or purchased hints.
+    completionReplace(
+      '  function renderCrossword(newWordIndex = null) {',
+      `  function cellIsRevealed(key) {
+    const cell = gridData.cells.get(key);
+    return !!cell && (hintedCells.has(key) || [...cell.words].some(index => found.has(index)));
+  }
+
+  function reconcileRevealedWords() {
+    // Completing an already-visible word cannot expose additional letters,
+    // so a single pass suffices. Never count an absent placement as solved.
+    let changed = false;
+    for (let index = 0; index < currentLevel().words.length; index++) {
+      const coords = gridData.placements?.get(index);
+      if (!found.has(index) && coords?.length === currentLevel().words[index].length &&
+          coords.every(cellIsRevealed)) {
+        found.add(index);
+        changed = true;
+      }
+    }
+    if (changed) updateProgress();
+    if (found.size === currentLevel().words.length) scheduleCompletion();
+    return changed;
+  }
+
+  function renderCrossword(newWordIndex = null) {
+    reconcileRevealedWords();`
+    );
+    completionReplace(
+      '    const k = coords.find(coord => !hintedCells.has(coord));',
+      '    const k = coords.find(coord => !cellIsRevealed(coord));'
+    );
+
     const script = document.createElement('script');
     script.textContent = `${source}\n//# sourceURL=faithwords-runtime-v32.js`;
     document.head.appendChild(script);
