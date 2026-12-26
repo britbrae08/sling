@@ -129,8 +129,18 @@
     result.bonusWords = mergeLists(local.bonusWords,remote.bonusWords);
     result.foundWords = mergeLists(local.foundWords,remote.foundWords);
     result.hintedByLevel = mergeLists(local.hintedByLevel,remote.hintedByLevel);
-    for (const k of Object.keys(result.completed)) if (result.completed[k]) {
-      delete result.foundWords[k]; delete result.hintedByLevel[k];
+    // Each explicit clear starts a new board generation. Older devices must
+    // not union pre-clear tiles into the new attempt; equal generations union.
+    result.boardClearedAt={};
+    const boardKeys=new Set([...Object.keys(local.boardClearedAt||{}),...Object.keys(remote.boardClearedAt||{}),...Object.keys(result.foundWords),...Object.keys(result.hintedByLevel)]);
+    for(const k of boardKeys){
+      const a=Number(local.boardClearedAt?.[k])||0,b=Number(remote.boardClearedAt?.[k])||0;
+      if(Math.max(a,b)>0)result.boardClearedAt[k]=Math.max(a,b);
+      if(a!==b){
+        const newer=a>b?local:remote;
+        result.foundWords[k]=Array.isArray(newer.foundWords?.[k])?[...newer.foundWords[k]]:[];
+        result.hintedByLevel[k]=Array.isArray(newer.hintedByLevel?.[k])?[...newer.hintedByLevel[k]]:[];
+      }
     }
     result.unlocked = Math.max(Number(local.unlocked)||1,Number(remote.unlocked)||1);
     result.hintPoints = Math.max(0,Math.min(200,Number(preferred.hintPoints)||0));

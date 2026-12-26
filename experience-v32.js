@@ -393,6 +393,9 @@
     temporary.hintedByLevel ||= {};
     delete temporary.foundWords[index];
     delete temporary.hintedByLevel[index];
+    // Daily/mini/challenge puzzles use an isolated new board, not the saved journey board.
+    if(temporary.completed)delete temporary.completed[index];
+    if(temporary.boardClearedAt)delete temporary.boardClearedAt[index];
     if(temporary.rewards?.attempts)delete temporary.rewards.attempts[index];
     // Import a clean temporary board, even if the same puzzle was solved before.
     if(!game.importProgress(temporary)){

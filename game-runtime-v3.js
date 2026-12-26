@@ -743,6 +743,32 @@
     completionReplace('      stars: hardEligible ? Math.max(1,save.rewards?.stars?.[levelIndex]||1) : 0,',
       '      stars: hardEligible ? (rewardAttempt?.h?1:rewardAttempt?.e?2:3) : 0,\n      bestStars: hardEligible?Math.max(1,save.rewards?.stars?.[levelIndex]||1):0,\n      xpEarned: hardEligible?Math.max(0,(window.FaithWordsRewardsCore?.stats(save,levels).xp||0)-xpBeforeCompletion):0,');
 
+    // A board's visible state is independent of its permanent completion record.
+    completionReplace('        rewards: raw.rewards || null',
+      '        rewards: raw.rewards || null,\n        boardClearedAt: raw.boardClearedAt || {}');
+    completionReplace('    if (!save.completed[levelIndex] && found.size) save.foundWords[levelIndex] = [...found];\n    else delete save.foundWords[levelIndex];\n    if (!save.completed[levelIndex] && hintedCells.size) save.hintedByLevel[levelIndex] = [...hintedCells];\n    else delete save.hintedByLevel[levelIndex];',
+      '    save.boardClearedAt ||= {};\n    if (found.size || save.boardClearedAt[levelIndex]) save.foundWords[levelIndex] = [...found];\n    else delete save.foundWords[levelIndex];\n    if (hintedCells.size || save.boardClearedAt[levelIndex]) save.hintedByLevel[levelIndex] = [...hintedCells];\n    else delete save.hintedByLevel[levelIndex];');
+    completionReplace('  function loadLevel(index) {',
+      '  let restoringBoard = false;\n  function loadLevel(index) {');
+    completionReplace('    found = save.completed[levelIndex] ? new Set() : new Set(save.foundWords?.[levelIndex] || []);\n    hintedCells = save.completed[levelIndex] ? new Set() : new Set(save.hintedByLevel?.[levelIndex] || []);',
+      '    // Older saves omitted completed boards. Reconstruct those boards unless explicitly cleared.\n    const restoreFull = !!save.completed[levelIndex] && !save.boardClearedAt?.[levelIndex];\n    found = new Set(restoreFull ? currentLevel().words.map((_,i)=>i) : (save.foundWords?.[levelIndex] || []));\n    hintedCells = new Set(save.hintedByLevel?.[levelIndex] || []);');
+    completionReplace('    window.FaithWordsRewardsCore?.start(save,levelIndex,!!(found.size||hintedCells.size),!!save.completed[levelIndex]);',
+      '    if(found.size !== currentLevel().words.length) window.FaithWordsRewardsCore?.start(save,levelIndex,!!(found.size||hintedCells.size),false);');
+    completionReplace('    setIdleReadout();\n    renderCrossword();\n    renderWheel();\n    updateProgress();\n    renderLevelGrid();\n    persist();',
+      '    setIdleReadout();\n    restoringBoard = !!save.completed[levelIndex];\n    try { renderCrossword(); } finally { restoringBoard = false; }\n    renderWheel();\n    updateProgress();\n    refreshAdvanceControl();\n    renderLevelGrid();\n    persist();');
+    completionReplace('    if (completionPending || completionTimer !== null) return;',
+      '    if (restoringBoard || completionPending || completionTimer !== null) return;');
+    completionReplace('    delete save.foundWords?.[levelIndex];\n    delete save.hintedByLevel?.[levelIndex];',
+      '    // Keep all solved words and hint tiles in persist(), including finished boards.');
+    completionReplace('    completionNext.hidden = false;\n    window.dispatchEvent(new CustomEvent(\'faithwords-level-completed\'',
+      '    refreshAdvanceControl();\n    window.dispatchEvent(new CustomEvent(\'faithwords-level-completed\'');
+    completionReplace('  function openCompletionVerse() {\n    if (!completionPending) return;',
+      '  function refreshAdvanceControl() {\n    const clearedOrRestored = !!save.completed[levelIndex] && !completionPending;\n    completionNext.hidden = !(completionPending || clearedOrRestored);\n    completionNext.textContent = clearedOrRestored ? "NEXT LEVEL" : "NEXT";\n    completionNext.setAttribute("aria-label",clearedOrRestored?"Continue to the next level":"Next: read the verse");\n  }\n\n  function openCompletionVerse() {\n    if (!completionPending) {\n      if (!save.completed[levelIndex]) return;\n      if (["daily","mini","challenge"].includes(window.FaithWordsSessionMode)) { window.FaithWordsReturnToJourney?.(); return; }\n      loadLevel(levelIndex === levels.length-1 ? 0 : levelIndex+1);\n      return;\n    }');
+    completionReplace('    completionNext.hidden = false;\n    completionNext.focus();',
+      '    refreshAdvanceControl();\n    completionNext.focus();');
+    completionReplace('    updateRewards(change) {',
+      '    clearLevel() {\n      // Commit a just-finished board before clearing, even during its celebration delay.\n      if(found.size===currentLevel().words.length&&!completionPending&&!save.completed[levelIndex])completeLevel();\n      save.boardClearedAt ||= {};\n      save.boardClearedAt[levelIndex]=Math.max(Date.now(),(Number(save.boardClearedAt[levelIndex])||0)+1);\n      save.foundWords ||= {};save.hintedByLevel ||= {};\n      save.foundWords[levelIndex]=[];save.hintedByLevel[levelIndex]=[];\n      if(save.rewards?.attempts)delete save.rewards.attempts[levelIndex];\n      loadLevel(levelIndex);\n      return true;\n    },\n    updateRewards(change) {');
+
     const script = document.createElement('script');
     script.textContent = `${source}\n//# sourceURL=faithwords-runtime-v32.js`;
     document.head.appendChild(script);
