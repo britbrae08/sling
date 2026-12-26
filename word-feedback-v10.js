@@ -49,6 +49,7 @@
   window.addEventListener('faithwords-word-feedback',event=>{
     const text=String(event.detail?.text||'').trim();
     const result=classify(text,event.detail?.bad===true);
+    const msg=document.getElementById('message');if(msg){delete msg.dataset.fwGrade;if(result.word&&window.FaithWordsRewardsCore)msg.dataset.fwGrade=window.FaithWordsRewardsCore.classify(result.word,window.FaithWordsLevels);}
     // Invalid messages retain their existing quiet negative sound, except for
     // temporary dictionary outages which are not a player's mistake.
     if(/Dictionary unavailable/i.test(text))return;

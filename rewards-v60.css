@@ -46,3 +46,7 @@ body[data-fw-verse=parchment] #completeCard{background:#f4e6c5!important;color:#
 body[data-fw-verse=illuminated] #completeCard{background:#fff6d8!important;color:#53401d!important;border:4px double #c79a41!important}
 body.reduced-motion .fw-reward-toast,body.reduced-motion .fw-map-earned{animation:none!important}
 @media(prefers-reduced-motion:reduce){.fw-reward-toast,.fw-map-earned{animation:none!important}.fw-reward-bar i{transition:none!important}}
+
+#message[data-fw-grade]:not(:empty)::after{content:attr(data-fw-grade);display:block;font-size:10px;line-height:1.2;color:#846129;margin-top:3px;font-weight:850}
+#message[data-fw-grade=Brilliant]:not(:empty)::after{color:#19796d}
+.fw-lit-trail{opacity:.85;filter:drop-shadow(0 0 5px #ffe28a)}.fw-map-lantern{filter:drop-shadow(0 0 6px #ffd477)}

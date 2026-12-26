@@ -215,6 +215,35 @@ for(const level of levels) {
 }
 check(revealCases>0,'All 300 levels checked for fully revealed final answers');
 
+
+vm.runInContext(read('reward-core-v60.js'),sandbox,{filename:'reward-core-v60.js'});
+const rewardsCore=sandbox.FaithWordsRewardsCore;
+const rewardLevels=[{letters:'GRACE',words:['GRACE','CARE','RACE']},{letters:'RIGHTEOUS',words:['RIGHTEOUS','RIGHT','HOUSE']}];
+const rewardFixture={completed:{},bonusWords:{},foundWords:{}};
+rewardsCore.start(rewardFixture,0);
+rewardsCore.note(rewardFixture,0,{type:'word',word:'GRACE'},rewardLevels);
+const firstXP=rewardsCore.stats(rewardFixture,rewardLevels).xp;
+rewardsCore.note(rewardFixture,0,{type:'word',word:'GRACE'},rewardLevels);
+check(rewardsCore.stats(rewardFixture,rewardLevels).xp===firstXP,'Permanent word XP does not duplicate');
+rewardsCore.note(rewardFixture,0,{type:'invalid'},rewardLevels);
+check(rewardFixture.rewards.attempts[0].c===0,'Confirmed invalid word resets combo');
+rewardFixture.completed[0]=true;
+rewardsCore.note(rewardFixture,0,{type:'complete'},rewardLevels);
+check(rewardFixture.rewards.stars[0]===2,'No-hint level with an invalid guess earns two stars');
+rewardsCore.start(rewardFixture,0,false,true);
+rewardsCore.note(rewardFixture,0,{type:'complete'},rewardLevels);
+check(rewardFixture.rewards.stars[0]===3,'Perfect replay improves level rating');
+rewardsCore.start(rewardFixture,0,false,true);
+rewardsCore.note(rewardFixture,0,{type:'hint'},rewardLevels);
+rewardsCore.note(rewardFixture,0,{type:'complete'},rewardLevels);
+check(rewardFixture.rewards.stars[0]===3,'Worse replay never removes stars');
+const unionRewards=rewardsCore.merge({solved:{1:1},stars:{0:3},rush:{'3':8},days:{'2026-12-25':{l:[0],w:['GRACE'],b:[]}}},{solved:{1:2},stars:{0:1},rush:{'3':9},days:{'2026-12-25':{l:[1],w:['FAITH'],b:['HOPES']}}});
+check(unionRewards.solved[1]===3&&unionRewards.stars[0]===3&&unionRewards.rush['3']===9&&unionRewards.days['2026-12-25'].w.length===2,'Cross-device reward merge unions discoveries and preserves bests');
+check(rewardsCore.trophies.length>=50&&rewardsCore.ranks.length===9,'Expanded achievements and ranks load');
+check(rewardsCore.classify('RIGHTEOUS',rewardLevels)==='Brilliant'&&rewardsCore.classify('GRACE',rewardLevels)==='Excellent','Long-word classification differentiates uncommon words');
+check(index.includes('reward-core-v60.js')&&index.indexOf('reward-core-v60.js')<index.indexOf('game-runtime-v3.js'),'Reward core loads before game');
+check(serviceWorker.includes('reward-core-v60.js')&&serviceWorker.includes('rewards-ui-v60.js'),'Reward experience works offline');
+
 const monetizationSurface = `${index}\n${experience}`;
 for (const forbidden of ['loot box','loot boxes','diamond currency','energy currency']) {
   check(!monetizationSurface.toLowerCase().includes(forbidden), `no disruptive monetization mechanic: ${forbidden}`);
