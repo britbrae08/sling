@@ -15,37 +15,37 @@
 @keyframes fw-slide-prev{from{opacity:.25;translate:-55px 0}to{opacity:1;translate:0 0}}
 @keyframes fw-stop-in{from{opacity:.45;scale:.87}to{opacity:1;scale:1}}
 @keyframes fw-stop-ring{0%,100%{outline-offset:3px}50%{outline-offset:6px}}
-.fw-motion-pop{animation:fw-pop 380ms cubic-bezier(.2,.8,.3,1)!important}
-.fw-motion-shake{animation:fw-shake 320ms ease-out!important}
-.fw-motion-fade{animation:fw-fade 260ms ease-out!important}
-.fw-motion-letter{animation:fw-letter 130ms ease-out!important}
-.fw-motion-board-enter,.fw-motion-wheel-enter{animation:fw-enter 380ms ease-out!important}
-.fw-motion-press{animation:fw-press 200ms ease-out!important}
-.fw-motion-credit{animation:fw-credit 460ms ease-out!important}
-.fw-motion-debit{animation:fw-debit 460ms ease-out!important}
-.fw-motion-hint{animation:fw-hint 480ms ease-out!important}
-.fw-motion-celebrate{animation:fw-celebrate 610ms ease-out!important}
-.fw-motion-particle{position:fixed;z-index:28;pointer-events:none;width:7px;height:7px;border-radius:2px;background:#e8c369;animation:fw-particle 580ms var(--particle-delay,0ms) ease-out both}
+.fw-motion-pop{animation:fw-pop 760ms cubic-bezier(.2,.8,.3,1)!important}
+.fw-motion-shake{animation:fw-shake 640ms ease-out!important}
+.fw-motion-fade{animation:fw-fade 520ms ease-out!important}
+.fw-motion-letter{animation:fw-letter 260ms ease-out!important}
+.fw-motion-board-enter,.fw-motion-wheel-enter{animation:fw-enter 760ms ease-out!important}
+.fw-motion-press{animation:fw-press 400ms ease-out!important}
+.fw-motion-credit{animation:fw-credit 920ms ease-out!important}
+.fw-motion-debit{animation:fw-debit 920ms ease-out!important}
+.fw-motion-hint{animation:fw-hint 960ms ease-out!important}
+.fw-motion-celebrate{animation:fw-celebrate 1220ms ease-out!important}
+.fw-motion-particle{position:fixed;z-index:28;pointer-events:none;width:7px;height:7px;border-radius:2px;background:#e8c369;animation:fw-particle 1160ms var(--particle-delay,0ms) ease-out both}
 .fw-motion-particle.success{background:#a6c37e}
 .fw-motion-particle:nth-of-type(3n){border-radius:50%}
-#letterWheel .letter-btn{transition:background 100ms,color 100ms,box-shadow 120ms}
+#letterWheel .letter-btn{transition:background 200ms,color 200ms,box-shadow 240ms}
 #letterWheel .letter-btn.active{scale:1.045;box-shadow:0 0 0 3px #fff8,0 7px 16px #322b3340}
 #letterWheel.finger-tracing{border-color:#fff9}
-#completeOverlay.visible #completeCard,#installGameDialog[open],#audioMenu.open{animation:fw-card-in 260ms ease-out}
-#experienceDrawer.open .experience-drawer-header{animation:fw-fade 240ms ease-out}
-button:not(:disabled):not(.letter-btn):not(.journey-stop){transition:scale 110ms ease,filter 130ms ease}
+#completeOverlay.visible #completeCard,#installGameDialog[open],#audioMenu.open{animation:fw-card-in 520ms ease-out}
+#experienceDrawer.open .experience-drawer-header{animation:fw-fade 480ms ease-out}
+button:not(:disabled):not(.letter-btn):not(.journey-stop){transition:scale 220ms ease,filter 260ms ease}
 button:not(:disabled):not(.letter-btn):not(.journey-stop):active{scale:.96}
 .journey-map-picker{overflow-x:hidden!important}
-.journey-map{touch-action:pan-y pinch-zoom;cursor:grab;transition:translate 190ms ease-out;translate:var(--journey-drag-x,0px) 0}
+.journey-map{touch-action:pan-y pinch-zoom;cursor:grab;transition:translate 380ms ease-out;translate:var(--journey-drag-x,0px) 0}
 .journey-map .journey-stop{touch-action:pan-y pinch-zoom}
 .journey-map .journey-stop:disabled{pointer-events:none}
 .journey-map.journey-dragging{cursor:grabbing;transition:none;animation:none!important}
-.journey-map.journey-slide-next{animation:fw-slide-next 280ms cubic-bezier(.2,.75,.25,1)}
-.journey-map.journey-slide-prev{animation:fw-slide-prev 280ms cubic-bezier(.2,.75,.25,1)}
-.journey-map.journey-slide-next .journey-stop,.journey-map.journey-slide-prev .journey-stop{animation:fw-stop-in 230ms calc(var(--stop-order,0)*12ms) ease-out both}
+.journey-map.journey-slide-next{animation:fw-slide-next 560ms cubic-bezier(.2,.75,.25,1)}
+.journey-map.journey-slide-prev{animation:fw-slide-prev 560ms cubic-bezier(.2,.75,.25,1)}
+.journey-map.journey-slide-next .journey-stop,.journey-map.journey-slide-prev .journey-stop{animation:fw-stop-in 460ms calc(var(--stop-order,0)*24ms) ease-out both}
 .journey-stop:not(:disabled):active{scale:.92}
-.journey-stop:not(:disabled){transition:scale 120ms ease,filter 120ms ease}
-.journey-stop.current:not(.locked){animation:fw-stop-ring 2s ease-in-out 2}
+.journey-stop:not(:disabled){transition:scale 240ms ease,filter 240ms ease}
+.journey-stop.current:not(.locked){animation:fw-stop-ring 4s ease-in-out 2}
 .journey-map:focus-visible{outline:3px solid #215c74;outline-offset:2px}
 body.reduced-motion .fw-motion-particle{display:none!important}
 body.reduced-motion [class*="fw-motion-"],body.reduced-motion .journey-map,body.reduced-motion .journey-stop,body.reduced-motion #letterWheel .letter-btn,body.reduced-motion #completeCard,body.reduced-motion #installGameDialog,body.reduced-motion #audioMenu,body.reduced-motion #experienceDrawer .experience-drawer-header{animation:none!important;transition:none!important;scale:1!important;translate:none!important}
