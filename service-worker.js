@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v49-unique-journeys';
+const CACHE_NAME = 'faithwords-v50-auto-cloud-sync';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './menu-v40.css',
@@ -42,7 +42,7 @@ const APP_SHELL = [
   './word-feedback-v10.js',
   './mix-animation-v11.js?v=35',
   './board-pan-v13.js?v=30',
-  './account-sync-v13.js?v=46',
+  './account-sync-v13.js?v=50',
   './hud-v33.js?v=35',
   './manifest.webmanifest',
   './icon.svg',
@@ -70,6 +70,8 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
+  // Auth endpoints are never cached, even on a navigation request.
+  if (url.pathname.startsWith('/sling/auth/')) return;
   // Never put private OAuth or Google Drive responses in the game cache.
   if (event.request.method !== 'GET' || url.origin !== self.location.origin ||
       !url.href.startsWith(self.registration.scope) || event.request.headers.has('Authorization')) return;
