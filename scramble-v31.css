@@ -41,7 +41,7 @@
   stroke-linejoin:round;
 }
 #shuffleButton.mix-active .shuffle-icon{
-  animation:scramblePulse .48s ease-in-out alternate infinite;
+  animation:scramblePulse 0.96s ease-in-out alternate infinite;
 }
 @keyframes scramblePulse{
   from{transform:scale(.94) rotate(-4deg)}
