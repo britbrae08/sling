@@ -47,8 +47,8 @@ function refresh({silent=false}={}){
  last=s;seenTrophies=currentIds;
  const index=game()?.getCurrentLevelIndex?.();
  if(index!==lastLevel){lastLevel=index;if(comboChip){comboChip.hidden=true;comboChip.textContent='';}}
- if(comboChip&&normal()){
-  const c=r.attempts?.[index]?.c||0;
+ if(comboChip){
+  const c=normal()?(r.attempts?.[index]?.c||0):0;
   comboChip.hidden=c<2;comboChip.textContent=c+' WORD COMBO';
  }
  if(dialog?.open&&tab!=='rush'&&tab!=='friends')render();
@@ -81,7 +81,13 @@ function challengePage(r,s){
  for(const weekly of [false,true]){const p=panel(weekly?'Weekly challenges':'Daily challenges',weekly?'Resets each Monday':'Resets at local midnight');for(const c of R.challenges(r,R.dayKey(),weekly)){const row=el('div','fw-challenge');row.append(el('strong','',c.name),el('span','fw-reward-muted',Math.min(c.value,c.goal)+'/'+c.goal+' · '+(c.value>=c.goal?'✓ Earned ':'+')+c.xp+' XP'),bar(c.value,c.goal));p.append(row)}body.append(p)}
  const daily=panel('Daily FaithWords & Mini','Complete either daily puzzle for additional XP.');
  daily.append(el('p','',r.days[R.dayKey()]?.d?'✓ Daily complete':'Daily puzzle · +25 XP'),el('p','',r.days[R.dayKey()]?.m?'✓ Mini complete':'Daily Mini · +15 XP'));
- daily.append(button('Play Daily FaithWords',()=>{dialog.close();$('dailyMenuAction')?.click()}),button('Play Daily Mini',()=>{dialog.close();$('miniMenuAction')?.click()}));body.append(daily);
+ const launch=type=>{
+  try{
+   if(window.FaithWordsDaily?.play(type)){dialog.close();refresh({silent:true});return;}
+  }catch(error){console.error('FaithWords daily launch',error);}
+  const old=daily.querySelector('.fw-daily-error');old?.remove();daily.append(el('p','fw-daily-error','Unable to open this puzzle. Please reopen FaithWords and try again.'));
+ };
+ daily.append(button('Play Daily FaithWords',()=>launch('daily')),button('Play Daily Mini',()=>launch('mini')));body.append(daily);
 }
 function stylesPage(r,s){
  for(const type of ['wheel','landscape','sound','verse']){const p=panel({wheel:'Letter-wheel styles',landscape:'Landscape palettes',sound:'Sound collections',verse:'Scripture designs'}[type]);const grid=el('div','fw-cosmetic-grid');
@@ -153,13 +159,15 @@ function install(){
  for(const [id,label] of [['overview','My journey'],['trophies','Trophies'],['challenges','Challenges'],['styles','Collection'],['rush','Word Rush'],['friends','Friends']]){const b=button(label,()=>changeTab(id));b.dataset.rewardTab=id;nav.append(b)}
  body=el('div','fw-reward-body');dialog.append(header,nav,body);document.body.append(dialog);
  dialog.addEventListener('cancel',()=>{if(rush)finishRush('Run ended')});dialog.addEventListener('close',()=>{if(rush)finishRush('Run ended')});
- chip=button('Rewards',()=>open(),'fw-reward-chip');chip.id='fwRewardChip';const barNode=$('levelPickerButton')?.parentElement||document.querySelector('.puzzle-toolbar');barNode?.insertAdjacentElement('afterend',chip);
- comboChip=el('span','fw-combo-chip');comboChip.hidden=true;chip.insertAdjacentElement('afterend',comboChip);
+ chip=button('Rewards',()=>open(),'fw-reward-chip');chip.id='fwRewardChip';
+ const titleStack=document.querySelector('.topbar > div:first-child');titleStack?.classList.add('fw-title-stack');titleStack?.append(chip);
+ comboChip=el('span','fw-combo-chip');comboChip.id='fwComboChip';comboChip.hidden=true;document.querySelector('.scene')?.append(comboChip);
  toast=el('div','fw-reward-toast');toast.hidden=true;toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.append(toast);
  const menu=$('audioMenu');const item=button('✦ Rewards, trophies & Word Rush',()=>open(),'experience-menu-action wide fw-reward-menu');$('levelsButton')?.insertAdjacentElement('afterend',item);
  refresh({silent:true});
 }
 window.addEventListener('faithwords-progress-changed',()=>refresh());
+window.addEventListener('faithwords-mode-changed',()=>refresh({silent:true}));
 window.addEventListener('faithwords-reward-event',e=>{
  const d=e.detail||{};if(!normal())return;
  if(['word','bonus'].includes(d.type)){

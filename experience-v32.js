@@ -24,7 +24,7 @@
   let completionHintUses = 0;
 
   function parseJSON(value, fallback) {
-    try { return JSON.parse(value); } catch { return fallback; }
+    try { return JSON.parse(value) ?? fallback; } catch { return fallback; }
   }
 
   function clone(value) {
@@ -374,7 +374,7 @@
 
   function startSpecialMode(type, index) {
     const game = window.FaithWordsGame;
-    if (!game?.exportProgress || !game?.importProgress) return;
+    if (!game?.exportProgress || !game?.importProgress || !['daily','mini','challenge'].includes(type) || !Number.isInteger(index) || index<0 || index>=levels.length) return false;
 
     if (specialMode) finishSpecialMode({ silent: true });
 
@@ -394,12 +394,27 @@
     delete temporary.foundWords[index];
     delete temporary.hintedByLevel[index];
     if(temporary.rewards?.attempts)delete temporary.rewards.attempts[index];
-    game.importProgress(temporary);
+    // Import a clean temporary board, even if the same puzzle was solved before.
+    if(!game.importProgress(temporary)){
+      specialMode=null;window.FaithWordsSessionMode='normal';
+      sessionStorage.removeItem(SPECIAL_SESSION_KEY);localStorage.removeItem(SPECIAL_BACKUP_KEY);
+      game.importProgress(progress);return false;
+    }
     completionHintUses = 0;
     applySpecialModeUI();
     closeMenu();
     drawer.classList.remove('open');
+    window.dispatchEvent(new CustomEvent('faithwords-mode-changed'));
+    return true;
   }
+
+  window.FaithWordsDaily = Object.freeze({
+    play(type){
+      if(type==='daily')return startSpecialMode('daily',config.dailyIndex(dateKey(),levels.length));
+      if(type==='mini')return startSpecialMode('mini',config.dailyMiniIndex(dateKey(),levels.length));
+      return false;
+    }
+  });
 
   function finishSpecialMode({ silent = false } = {}) {
     const game = window.FaithWordsGame;
@@ -431,6 +446,7 @@
     window.FaithWordsSessionMode = 'normal';
     applySpecialModeUI();
     game.importProgress(restored);
+    window.dispatchEvent(new CustomEvent('faithwords-mode-changed'));
     updateDailyMenuStat();
     if (!silent) flash('Back to your FaithWords journey');
   }
@@ -694,8 +710,8 @@
     levelsButton.insertAdjacentElement('afterend', grid);
     grid.insertAdjacentElement('afterend', dailyMenuStat);
 
-    grid.querySelector('#dailyMenuAction')?.addEventListener('click', () => startSpecialMode('daily', config.dailyIndex(dateKey(), levels.length)));
-    grid.querySelector('#miniMenuAction')?.addEventListener('click', () => startSpecialMode('mini', config.dailyMiniIndex(dateKey(), levels.length)));
+    grid.querySelector('#dailyMenuAction')?.addEventListener('click', () => window.FaithWordsDaily.play('daily'));
+    grid.querySelector('#miniMenuAction')?.addEventListener('click', () => window.FaithWordsDaily.play('mini'));
     grid.querySelector('#journeysMenuAction')?.addEventListener('click', () => openDrawer('Scripture Journeys', 'Explore FaithWords by theme', renderJourneys));
     grid.querySelector('#journalMenuAction')?.addEventListener('click', () => openDrawer('Word Journal', 'Extra words you discovered', renderJournal));
     grid.querySelector('#savedMenuAction')?.addEventListener('click', renderSavedVersesView);

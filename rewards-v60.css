@@ -50,3 +50,15 @@ body.reduced-motion .fw-reward-toast,body.reduced-motion .fw-map-earned{animatio
 #message[data-fw-grade]:not(:empty)::after{content:attr(data-fw-grade);display:block;font-size:10px;line-height:1.2;color:#846129;margin-top:3px;font-weight:850}
 #message[data-fw-grade=Brilliant]:not(:empty)::after{color:#19796d}
 .fw-lit-trail{opacity:.85;filter:drop-shadow(0 0 5px #ffe28a)}.fw-map-lantern{filter:drop-shadow(0 0 6px #ffd477)}
+
+/* Keep rewards in the title stack, never on top of the word-progress row. */
+.topbar>.fw-title-stack{flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;min-width:0!important;flex:1 1 auto!important;overflow:hidden!important}
+.topbar>.fw-title-stack h1{margin:0!important;max-width:100%;white-space:nowrap;font-size:clamp(1rem,5.2vw,1.7rem)!important}
+.topbar .fw-reward-chip{margin:0!important;max-width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 6px;font-size:clamp(8px,2.35vw,11px);line-height:1.2;flex-shrink:0;text-align:left}
+.scene>#fwComboChip{position:absolute!important;left:50%!important;top:44px!important;transform:translateX(-50%);margin:0!important;max-width:calc(100% - 150px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;z-index:18}
+body.special-mode #fwComboChip{display:none!important}
+body .special-mode-badge{top:var(--fw-mode-top,104px)!important}
+.fw-daily-error{color:#963d47;font-weight:700!important}
+.crossword-viewport{top:var(--fw-measured-board-top,var(--fw-board-top,126px))!important;bottom:var(--fw-measured-board-bottom,var(--fw-wheel-clearance,300px))!important}
+.crossword-viewport .crossword{--cell:var(--fw-fit-cell,34px)!important}
+@media(max-height:690px){.scene>#fwComboChip{top:39px!important}}

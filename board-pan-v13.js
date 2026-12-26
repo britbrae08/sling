@@ -21,6 +21,40 @@
 
   viewport.setAttribute('aria-label', 'Crossword puzzle background. Drag with one finger anywhere on the open game background to move the puzzle. Double tap the background to center the puzzle.');
 
+  const wheel = document.getElementById('letterWheel');
+  const scene = document.querySelector('.scene');
+  const readout = document.querySelector('.word-readout-wrap');
+  let layoutFrame=0;
+  function reserveBoard(){
+    layoutFrame=0;
+    if(!wheel||!scene)return;
+    const root=document.documentElement;
+    const w=wheel.getBoundingClientRect(),s=scene.getBoundingClientRect();
+    if(!w.width||!s.height)return;
+    const height=document.documentElement.clientHeight||window.innerHeight;
+    // Reserve the actual wheel dimensions, not a breakpoint guess.
+    const top=Math.ceil(s.bottom+5);
+    const bottom=Math.max(0,Math.ceil(height-w.top+10));
+    root.style.setProperty('--fw-measured-board-top',top+'px');
+    root.style.setProperty('--fw-measured-board-bottom',bottom+'px');
+    root.style.setProperty('--fw-wheel-clearance',Math.max(0,Math.ceil(height-w.top))+'px');
+    const toolbar=document.querySelector('.puzzle-toolbar')?.getBoundingClientRect();
+    if(toolbar)root.style.setProperty('--fw-mode-top',Math.ceil(toolbar.bottom+3)+'px');
+    const cols=Number(board.style.gridTemplateColumns.match(/repeat\((\d+),/)?.[1])||1;
+    const rows=Number(board.style.gridTemplateRows.match(/repeat\((\d+),/)?.[1])||1;
+    const style=getComputedStyle(board);
+    const gapX=parseFloat(style.columnGap)||4,gapY=parseFloat(style.rowGap)||4;
+    const paddingX=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0);
+    const paddingY=(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0);
+    // Small boards fit; very large boards retain readable tiles and can be panned.
+    const cell=Math.max(24,Math.min(39,Math.floor(Math.min(
+      (viewport.clientWidth-paddingX-(cols-1)*gapX)/cols,
+      (height-top-bottom-paddingY-(rows-1)*gapY)/rows
+    ))));
+    root.style.setProperty('--fw-fit-cell',cell+'px');
+    apply();
+  }
+  function queueLayout(){if(!layoutFrame)layoutFrame=requestAnimationFrame(reserveBoard);}
   function limits() {
     const vw = Math.max(1, viewport.clientWidth);
     const vh = Math.max(1, viewport.clientHeight);
@@ -160,8 +194,12 @@
   });
 
   if ('ResizeObserver' in window) {
-    new ResizeObserver(() => requestAnimationFrame(apply)).observe(viewport);
-  } else {
-    window.addEventListener('resize', () => requestAnimationFrame(apply));
+    const observer=new ResizeObserver(queueLayout);
+    observer.observe(viewport);if(wheel)observer.observe(wheel);if(scene)observer.observe(scene);
   }
+  new MutationObserver(queueLayout).observe(board,{childList:true});
+  window.addEventListener('resize',queueLayout,{passive:true});
+  window.visualViewport?.addEventListener('resize',queueLayout,{passive:true});
+  window.addEventListener('faithwords-mode-changed',queueLayout);
+  queueLayout();
 })();

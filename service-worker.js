@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v61-reward-polish';
+const CACHE_NAME = 'faithwords-v62-daily-hud';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -34,9 +34,9 @@ const APP_SHELL = [
   './audio-settings-v12.js',
   './harp-audio-v58.js?v=60',
   './longword-fanfare-v59.css?v=60',
-  './rewards-v60.css?v=61',
+  './rewards-v60.css?v=62',
   './reward-core-v60.js',
-  './rewards-ui-v60.js',
+  './rewards-ui-v60.js?v=62',
   './levels-v12.js',
   './levels-tuning-v13.js',
   './levels-extra-v37.js?v=37',
@@ -45,12 +45,12 @@ const APP_SHELL = [
   './lexicon-v32.js?v=32.1',
   './game-runtime-v3.js?v=61',
   './gesture-trace-v36.js?v=36',
-  './experience-v32.js?v=61',
+  './experience-v32.js?v=62',
   './game-v3.js',
   './hint-reward-v8.js?v=52',
   './word-feedback-v10.js?v=61',
   './mix-animation-v11.js?v=52',
-  './board-pan-v13.js?v=52',
+  './board-pan-v13.js?v=62',
   './account-sync-v13.js?v=60',
   './hud-v33.js?v=35',
   './manifest.webmanifest',
