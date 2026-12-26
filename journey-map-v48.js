@@ -112,7 +112,83 @@
   }
   const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
   let snapshot=null, group=0, observer=null;
-  function draw() {
+  let suppressClickUntil=0;
+  const boundHosts=new WeakSet();
+  const reduced=()=>document.body.classList.contains('reduced-motion') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  function swipeDirection(dx,dy,elapsed,width) {
+    if(Math.abs(dx)<Math.max(38,Math.min(76,width*.18)) && !(elapsed<250&&Math.abs(dx)>=32))return 0;
+    if(Math.abs(dx)<Math.abs(dy)*1.35)return 0;
+    return dx<0?1:-1;
+  }
+  function navigate(target, focusControl='') {
+    if(!snapshot)return false;
+    const next=Math.max(0,Math.min(Math.ceil(snapshot.levels.length/10)-1,target));
+    if(next===group)return false;
+    const direction=next>group?1:-1;
+    group=next;draw(direction);
+    if(focusControl)snapshot.host.querySelector(focusControl)?.focus({preventScroll:true});
+    return true;
+  }
+  function bindSwipe(surface,host,count) {
+    if(!boundHosts.has(host)){
+      boundHosts.add(host);
+      host.addEventListener('click',event=>{
+        // Block synthesized taps from a drag; keyboard activation is still allowed.
+        if(event.detail!==0 && Date.now()<suppressClickUntil){
+          event.preventDefault();event.stopImmediatePropagation();
+        }
+      },true);
+    }
+    let gesture=null;
+    function reset(){
+      surface.classList.remove('journey-dragging');
+      surface.style.removeProperty('--journey-drag-x');
+      gesture=null;
+    }
+    surface.addEventListener('pointerdown',event=>{
+      if(!event.isPrimary || (event.pointerType==='mouse'&&event.button!==0))return;
+      suppressClickUntil=0;
+      gesture={id:event.pointerId,x:event.clientX,y:event.clientY,at:Date.now(),axis:''};
+    },{passive:true});
+    surface.addEventListener('pointermove',event=>{
+      if(!gesture||event.pointerId!==gesture.id)return;
+      const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
+      if(!gesture.axis&&Math.hypot(dx,dy)>10){
+        if(Math.abs(dx)>Math.abs(dy)*1.25){
+          gesture.axis='x';
+          try{surface.setPointerCapture(event.pointerId);}catch{}
+        }else if(Math.abs(dy)>Math.abs(dx)*1.15){gesture.axis='y';}
+      }
+      if(gesture.axis!=='x')return;
+      if(event.cancelable)event.preventDefault();
+      if(!reduced()){
+        surface.classList.add('journey-dragging');
+        const edge=(group===0&&dx>0)||(group===count-1&&dx<0);
+        const offset=Math.max(-84,Math.min(84,dx*(edge?.16:.45)));
+        surface.style.setProperty('--journey-drag-x',offset+'px');
+      }
+    },{passive:false});
+    surface.addEventListener('pointerup',event=>{
+      if(!gesture||event.pointerId!==gesture.id)return;
+      const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
+      const direction=gesture.axis==='y'?0:swipeDirection(dx,dy,Date.now()-gesture.at,surface.clientWidth||320);
+      const dragged=gesture.axis==='x'||direction!==0;
+      reset();
+      if(dragged){
+        suppressClickUntil=Date.now()+400;
+        if(event.cancelable)event.preventDefault();
+      }
+      if(direction)navigate(group+direction);
+    },{passive:false});
+    surface.addEventListener('pointercancel',reset);
+    surface.addEventListener('lostpointercapture',reset);
+    surface.addEventListener('pointerleave',()=>{if(gesture?.axis!=='x')reset();});
+    surface.addEventListener('keydown',event=>{
+      if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+      event.preventDefault();navigate(group+(event.key==='ArrowRight'?1:-1),'.journey-map');
+    });
+  }
+  function draw(direction=0) {
     if(!snapshot)return;
     const {host,levels,progress,index}=snapshot;
     const normal=normalSnapshot(progress);
@@ -130,15 +206,19 @@
     const select=el('select','journey-map-select');select.setAttribute('aria-label','Choose journey section');
     for(let n=0;n<count;n++){const option=el('option','', 'Levels '+(n*10+1)+'–'+Math.min((n+1)*10,levels.length));option.value=String(n);select.append(option);}
     select.value=String(group);
-    prev.addEventListener('click',()=>{group--;draw();host.querySelector('.journey-map-arrow:not(:disabled)')?.focus({preventScroll:true});});
-    next.addEventListener('click',()=>{group++;draw();});
-    select.addEventListener('change',()=>{group=Number(select.value);draw();host.querySelector('.journey-map-select')?.focus({preventScroll:true});});
+    prev.addEventListener('click',()=>navigate(group-1,'.journey-map-arrow:not(:disabled)'));
+    next.addEventListener('click',()=>navigate(group+1,'.journey-map-arrow:not(:disabled):last-child'));
+    select.addEventListener('change',()=>navigate(Number(select.value),'.journey-map-select'));
     nav.append(prev,select,next);
     const heading=el('div','journey-map-heading');
     const title=el('h3','',name);
     const detail=el('span','journey-map-count',completed+' / '+(end-first)+' completed');
     heading.append(title,detail);
     const map=el('div','journey-map');map.setAttribute('role','group');map.setAttribute('aria-label',name+' journey, '+routeName+', levels '+(first+1)+' to '+end);map.innerHTML=svg;
+    map.tabIndex=0;
+    map.setAttribute('aria-roledescription','Swipeable journey map');
+    if(direction)map.classList.add(direction>0?'journey-slide-next':'journey-slide-prev');
+    bindSwipe(map,host,count);
     for(let n=first;n<end;n++){
       const state=progressState(normal,levels,n);
       const active=n===current;
@@ -146,6 +226,7 @@
       const button=el('button','journey-stop '+state+(active?' current':'')+(hard?' hard':''));
       button.type='button';button.disabled=state==='locked';
       button.dataset.level=String(n+1);
+      button.style.setProperty('--stop-order',String(n-first));
       button.style.left=(stops[n-first][0]/4)+'%';
       button.style.top=(stops[n-first][1]/5.6)+'%';
       button.setAttribute('aria-label','Level '+(n+1)+', '+(levels[n].theme||'')+', '+state+(active?', current level':'')+(hard?', hard':''));
@@ -166,7 +247,7 @@
     }
     const legend=el('div','journey-map-legend');
     for(const [cls,label] of [['completed','Completed'],['next','Next'],['locked','Locked']]){const item=el('span','journey-legend-item');item.append(el('i','journey-dot '+cls),el('span','',label));legend.append(item);}
-    const hint=el('p','journey-map-hint','Choose an unlocked stop to play.');
+    const hint=el('p','journey-map-hint','Swipe left or right for more maps · Tap an unlocked stop to play.');
     host.append(nav,heading,map,legend,hint);
     host.scrollTop=0;
   }

@@ -1,10 +1,12 @@
-const CACHE_NAME = 'faithwords-v50-auto-cloud-sync';
+const CACHE_NAME = 'faithwords-v51-motion-swipe';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './menu-v40.css',
   './wheel-feedback-v47.css',
   './journey-map-v48.css',
-  './journey-map-v48.js?v=49',
+  './journey-map-v48.js?v=51',
+  './motion-v51.js',
+  './motion-v51.css',
   './landscapes-v39.js',
   './',
   './index.html',
