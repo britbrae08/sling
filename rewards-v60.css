@@ -62,3 +62,5 @@ body .special-mode-badge{top:var(--fw-mode-top,104px)!important}
 .crossword-viewport{top:var(--fw-measured-board-top,var(--fw-board-top,126px))!important;bottom:var(--fw-measured-board-bottom,var(--fw-wheel-clearance,300px))!important}
 .crossword-viewport .crossword{--cell:var(--fw-fit-cell,34px)!important}
 @media(max-height:690px){.scene>#fwComboChip{top:39px!important}}
+
+#audioMenu .fw-clear-level{width:100%;margin:7px 0;text-align:left;border:1px solid #c0b8a7}#audioMenu .fw-clear-level strong{color:#694b35}#audioMenu .fw-clear-level span{font-size:.72rem}

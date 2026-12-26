@@ -164,6 +164,12 @@ function install(){
  comboChip=el('span','fw-combo-chip');comboChip.id='fwComboChip';comboChip.hidden=true;document.querySelector('.scene')?.append(comboChip);
  toast=el('div','fw-reward-toast');toast.hidden=true;toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.append(toast);
  const menu=$('audioMenu');const item=button('✦ Rewards, trophies & Word Rush',()=>open(),'experience-menu-action wide fw-reward-menu');$('levelsButton')?.insertAdjacentElement('afterend',item);
+ const clear=$('clearLevelButton');
+ clear?.addEventListener('click',()=>{
+  const ok=window.confirm('Clear the letters in this crossword? Your completed levels, unlocked levels, bonus words, hint points, XP, trophies and best star ratings will stay saved.');
+  if(!ok)return;
+  if(game()?.clearLevel?.()){closeMenu();refresh({silent:true});announce('Level cleared','Your progress and rewards are preserved.');}
+ });
  refresh({silent:true});
 }
 window.addEventListener('faithwords-progress-changed',()=>refresh());

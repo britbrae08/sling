@@ -244,6 +244,13 @@ check(rewardsCore.classify('RIGHTEOUS',rewardLevels)==='Brilliant'&&rewardsCore.
 check(index.includes('reward-core-v60.js')&&index.indexOf('reward-core-v60.js')<index.indexOf('game-runtime-v3.js'),'Reward core loads before game');
 check(serviceWorker.includes('reward-core-v60.js')&&serviceWorker.includes('rewards-ui-v60.js'),'Reward experience works offline');
 
+
+check(generatedRuntime.includes('boardClearedAt: raw.boardClearedAt') && generatedRuntime.includes('clearLevel()'), 'Explicit board clear is separate from completion history');
+check(generatedRuntime.includes('const restoreFull = !!save.completed[levelIndex]') && generatedRuntime.includes('currentLevel().words.map((_,i)=>i)'), 'Legacy completed boards restore every answer');
+check(generatedRuntime.includes('if (found.size || save.boardClearedAt[levelIndex]) save.foundWords[levelIndex]'), 'Solved tiles remain saved even after completion');
+check(generatedRuntime.includes('completionNext.hidden = !(completionPending || clearedOrRestored)'), 'Completed levels retain Next after clearing or reopening');
+check(index.includes('id="clearLevelButton"'), 'Clear Level button is visible in the menu');
+
 const monetizationSurface = `${index}\n${experience}`;
 for (const forbidden of ['loot box','loot boxes','diamond currency','energy currency']) {
   check(!monetizationSurface.toLowerCase().includes(forbidden), `no disruptive monetization mechanic: ${forbidden}`);
