@@ -119,6 +119,23 @@
     }
     return out;
   }
+function mergeSpecialBoards(a,b){
+  const result={};
+  for(const key of new Set([...Object.keys(a||{}),...Object.keys(b||{})])){
+    if(!/^(?:(?:daily|mini):\d{4}-\d{2}-\d{2}|challenge):\d{1,4}$/.test(key))continue;
+    const x=a?.[key]||{},y=b?.[key]||{};
+    const f=[...new Set([...(Array.isArray(x.f)?x.f:[]),...(Array.isArray(y.f)?y.f:[])])].filter(n=>Number.isInteger(n)&&n>=0&&n<100).sort((m,n)=>m-n);
+    const h=[...new Set([...(Array.isArray(x.h)?x.h:[]),...(Array.isArray(y.h)?y.h:[])])].filter(k=>typeof k==='string'&&/^-?\d{1,4},-?\d{1,4}$/.test(k)).sort();
+    const c=!!(x.c||y.c);
+    const out={f,h,c};
+    if(!c){
+      const p=(Number(x.a?.t)||0)>=(Number(y.a?.t)||0)?x.a:y.a;
+      if(p)out.a={t:Number(p.t)||0,h:Math.max(Number(x.a?.h)||0,Number(y.a?.h)||0),e:Math.max(Number(x.a?.e)||0,Number(y.a?.e)||0),c:Number(p.c)||0,best:Math.max(Number(x.a?.best)||0,Number(y.a?.best)||0),b:Math.max(Number(x.a?.b)||0,Number(y.a?.b)||0)};
+    }
+    result[key]=out;
+  }
+  return result;
+}
   function mergeProgress(local, remote, preferLocal) {
     if (!remote) return clone(local || initial());
     if (!local) return clone(remote);
@@ -142,6 +159,7 @@
         result.hintedByLevel[k]=Array.isArray(newer.hintedByLevel?.[k])?[...newer.hintedByLevel[k]]:[];
       }
     }
+    result.specialBoards=mergeSpecialBoards(local.specialBoards,remote.specialBoards);
     result.unlocked = Math.max(Number(local.unlocked)||1,Number(remote.unlocked)||1);
     result.hintPoints = Math.max(0,Math.min(200,Number(preferred.hintPoints)||0));
     if(window.FaithWordsRewardsCore)result.rewards=window.FaithWordsRewardsCore.merge(local.rewards,remote.rewards,preferLocal);

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v70-header-install';
+const CACHE_NAME = 'faithwords-v71-persistent-dailies';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -48,15 +48,15 @@ const APP_SHELL = [
   './level-quality-v32.js?v=32.1',
   './faithwords-config-v32.js?v=68',
   './lexicon-v32.js?v=32.1',
-  './game-runtime-v3.js?v=69',
+  './game-runtime-v3.js?v=71',
   './gesture-trace-v36.js?v=36',
-  './experience-v32.js?v=69',
+  './experience-v32.js?v=71',
   './game-v3.js',
   './hint-reward-v8.js?v=52',
   './word-feedback-v10.js?v=65',
   './mix-animation-v11.js?v=52',
   './board-pan-v13.js?v=66',
-  './account-sync-v13.js?v=63',
+  './account-sync-v13.js?v=71',
   './hud-v33.js?v=35',
   './manifest.webmanifest',
   './icon.svg',

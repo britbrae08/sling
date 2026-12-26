@@ -747,7 +747,7 @@
 
     // A board's visible state is independent of its permanent completion record.
     completionReplace('        rewards: raw.rewards || null',
-      '        rewards: raw.rewards || null,\n        boardClearedAt: raw.boardClearedAt || {}');
+      '        rewards: raw.rewards || null,\n        boardClearedAt: raw.boardClearedAt || {},\n        specialBoards: raw.specialBoards || {}');
     completionReplace('    if (!save.completed[levelIndex] && found.size) save.foundWords[levelIndex] = [...found];\n    else delete save.foundWords[levelIndex];\n    if (!save.completed[levelIndex] && hintedCells.size) save.hintedByLevel[levelIndex] = [...hintedCells];\n    else delete save.hintedByLevel[levelIndex];',
       '    save.boardClearedAt ||= {};\n    if (found.size || save.boardClearedAt[levelIndex]) save.foundWords[levelIndex] = [...found];\n    else delete save.foundWords[levelIndex];\n    if (hintedCells.size || save.boardClearedAt[levelIndex]) save.hintedByLevel[levelIndex] = [...hintedCells];\n    else delete save.hintedByLevel[levelIndex];');
     completionReplace('  function loadLevel(index) {',

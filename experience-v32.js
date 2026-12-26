@@ -326,17 +326,75 @@
     return merged;
   }
 
+function mergeSpecialBoards(a,b){
+  const result={};
+  for(const key of new Set([...Object.keys(a||{}),...Object.keys(b||{})])){
+    if(!/^(?:(?:daily|mini):\d{4}-\d{2}-\d{2}|challenge):\d{1,4}$/.test(key))continue;
+    const x=a?.[key]||{},y=b?.[key]||{};
+    const f=[...new Set([...(Array.isArray(x.f)?x.f:[]),...(Array.isArray(y.f)?y.f:[])])].filter(n=>Number.isInteger(n)&&n>=0&&n<100).sort((m,n)=>m-n);
+    const h=[...new Set([...(Array.isArray(x.h)?x.h:[]),...(Array.isArray(y.h)?y.h:[])])].filter(k=>typeof k==='string'&&/^-?\d{1,4},-?\d{1,4}$/.test(k)).sort();
+    const c=!!(x.c||y.c);
+    const out={f,h,c};
+    if(!c){
+      const p=(Number(x.a?.t)||0)>=(Number(y.a?.t)||0)?x.a:y.a;
+      if(p)out.a={t:Number(p.t)||0,h:Math.max(Number(x.a?.h)||0,Number(y.a?.h)||0),e:Math.max(Number(x.a?.e)||0,Number(y.a?.e)||0),c:Number(p.c)||0,best:Math.max(Number(x.a?.best)||0,Number(y.a?.best)||0),b:Math.max(Number(x.a?.b)||0,Number(y.a?.b)||0)};
+    }
+    result[key]=out;
+  }
+  return result;
+}
+
+  function specialBoardKey(mode){
+    return mode.type==='challenge'?'challenge:'+mode.index:mode.type+':'+mode.date+':'+mode.index;
+  }
+  // Persist an isolated board into the normal save backup after every game save.
+  // Never replace normal foundWords, hints, completion or unlocks with daily data.
+  function captureSpecial(backup,current,mode){
+    if(!backup?.progress||!current||!mode||!Number.isInteger(mode.index)||current.lastLevel!==mode.index)return backup;
+    const i=mode.index, restored=backup.progress;
+    const f=Array.isArray(current.foundWords?.[i])?current.foundWords[i]:[];
+    const h=Array.isArray(current.hintedByLevel?.[i])?current.hintedByLevel[i]:[];
+    const c=!!current.completed?.[i];
+    const row={f,h,c};
+    if(!c&&current.rewards?.attempts?.[i])row.a=clone(current.rewards.attempts[i]);
+    const key=specialBoardKey(mode);
+    restored.specialBoards=mergeSpecialBoards(restored.specialBoards,{[key]:row});
+    restored.hintPoints=Math.max(0,Math.min(config.maxHintPoints,Number(current.hintPoints)||0));
+    restored.bonusWords=mergeBonusWords(restored.bonusWords,current.bonusWords);
+    if(window.FaithWordsRewardsCore){
+      const attempts=restored.rewards?.attempts||{};
+      restored.rewards=window.FaithWordsRewardsCore.merge(restored.rewards,current.rewards,true);
+      restored.rewards.attempts=attempts;
+    }
+    backup.mode=clone(mode);
+    return backup;
+  }
+  function saveActiveSpecial(){
+    if(!specialMode)return;
+    const backup=parseJSON(localStorage.getItem(SPECIAL_BACKUP_KEY),null);
+    const current=window.FaithWordsGame?.exportProgress?.();
+    if(backup?.progress&&current?.lastLevel===specialMode.index){
+      captureSpecial(backup,current,specialMode);
+      localStorage.setItem(SPECIAL_BACKUP_KEY,JSON.stringify(backup));
+    }
+  }
+  window.addEventListener('faithwords-progress-changed',saveActiveSpecial);
+  window.addEventListener('pagehide',saveActiveSpecial);
+
   function startSpecialMode(type, index) {
     const game = window.FaithWordsGame;
     if (!game?.exportProgress || !game?.importProgress || !['daily','mini','challenge'].includes(type) || !Number.isInteger(index) || index<0 || index>=levels.length) return false;
 
+    if(specialMode?.type===type&&specialMode.index===index&&(type==='challenge'||specialMode.date===dateKey())){
+      closeMenu();drawer.classList.remove('open');return true;
+    }
     if (specialMode) finishSpecialMode({ silent: true });
 
     const progress = game.exportProgress();
     const backup = { progress: clone(progress), startedAt: new Date().toISOString() };
-    localStorage.setItem(SPECIAL_BACKUP_KEY, JSON.stringify(backup));
-
     specialMode = { type, index, date: dateKey(), normalLevel: progress.lastLevel || 0 };
+    backup.mode=clone(specialMode);
+    localStorage.setItem(SPECIAL_BACKUP_KEY, JSON.stringify(backup));
     sessionStorage.setItem(SPECIAL_SESSION_KEY, JSON.stringify(specialMode));
     window.FaithWordsSessionMode = type;
 
@@ -351,7 +409,17 @@
     if(temporary.completed)delete temporary.completed[index];
     if(temporary.boardClearedAt)delete temporary.boardClearedAt[index];
     if(temporary.rewards?.attempts)delete temporary.rewards.attempts[index];
-    // Import a clean temporary board, even if the same puzzle was solved before.
+    // Restore only this date/mode's board, not the same numbered journey level.
+    const record=progress.specialBoards?.[specialBoardKey(specialMode)];
+    if(record){
+      temporary.foundWords[index]=clone(record.f||[]);
+      temporary.hintedByLevel[index]=clone(record.h||[]);
+      if(record.c){temporary.completed ||= {};temporary.completed[index]=true;}
+      if(record.a&&temporary.rewards){temporary.rewards.attempts ||= {};temporary.rewards.attempts[index]=clone(record.a);}
+    }else if(['daily','mini'].includes(type)&&readDailyStats()[type]?.[specialMode.date]?.levelNumber===index+1){
+      // Older versions tracked completion but discarded the actual board.
+      temporary.completed ||= {};temporary.completed[index]=true;
+    }
     if(!game.importProgress(temporary)){
       specialMode=null;window.FaithWordsSessionMode='normal';
       sessionStorage.removeItem(SPECIAL_SESSION_KEY);localStorage.removeItem(SPECIAL_BACKUP_KEY);
@@ -386,16 +454,8 @@
     }
 
     const current = game.exportProgress?.() || {};
+    captureSpecial(backup,current,specialMode||backup.mode);
     const restored = clone(backup.progress);
-    // Hint spending and extra-word discoveries still matter during Daily/Challenge play,
-    // but temporary level completion never skips the normal journey.
-    restored.hintPoints = Math.max(0, Math.min(config.maxHintPoints, Number(current.hintPoints) || 0));
-    restored.bonusWords = mergeBonusWords(restored.bonusWords, current.bonusWords);
-    if(window.FaithWordsRewardsCore){
-      const attempts=restored.rewards?.attempts||{};
-      restored.rewards=window.FaithWordsRewardsCore.merge(restored.rewards,current.rewards,true);
-      restored.rewards.attempts=attempts;
-    }
 
     specialMode = null;
     sessionStorage.removeItem(SPECIAL_SESSION_KEY);
@@ -413,20 +473,30 @@
   function recoverSpecialMode() {
     const session = parseJSON(sessionStorage.getItem(SPECIAL_SESSION_KEY), null);
     const backup = parseJSON(localStorage.getItem(SPECIAL_BACKUP_KEY), null);
-    if (session && backup?.progress) {
-      specialMode = session;
-      window.FaithWordsSessionMode = session.type;
-      applySpecialModeUI();
-      return;
+    if(!backup?.progress||!window.FaithWordsGame?.importProgress)return;
+    const game=window.FaithWordsGame,interrupted=game.exportProgress();
+    let mode=session||backup.mode;
+    // Recover old active saves when their date and index identify one unique daily mode.
+    if(!mode&&backup.startedAt){
+      const started=new Date(backup.startedAt),date=dateKey(started),index=interrupted.lastLevel;
+      const candidates=['daily','mini'].filter(t=>(t==='daily'?config.dailyIndex(date,levels.length):config.dailyMiniIndex(date,levels.length))===index);
+      if(candidates.length===1)mode={type:candidates[0],index,date,normalLevel:backup.progress.lastLevel||0};
     }
-    if (backup?.progress && window.FaithWordsGame?.importProgress) {
-      window.FaithWordsSessionMode = 'normal';
-      const interrupted=window.FaithWordsGame.exportProgress();
-      if(window.FaithWordsRewardsCore){const attempts=backup.progress.rewards?.attempts||{};backup.progress.rewards=window.FaithWordsRewardsCore.merge(backup.progress.rewards,interrupted.rewards,true);backup.progress.rewards.attempts=attempts;}
-      window.FaithWordsGame.importProgress(backup.progress);
-      localStorage.removeItem(SPECIAL_BACKUP_KEY);
-      sessionStorage.removeItem(SPECIAL_SESSION_KEY);
+    if(mode&&['daily','mini','challenge'].includes(mode.type)&&interrupted.lastLevel===mode.index){
+      captureSpecial(backup,interrupted,mode);
+      if(session){
+        specialMode=mode;window.FaithWordsSessionMode=mode.type;
+        localStorage.setItem(SPECIAL_BACKUP_KEY,JSON.stringify(backup));
+        applySpecialModeUI();return;
+      }
     }
+    // A fresh tab resumes the main journey, retaining the interrupted special board.
+    specialMode=null;window.FaithWordsSessionMode='normal';
+    localStorage.removeItem(SPECIAL_BACKUP_KEY);
+    sessionStorage.removeItem(SPECIAL_SESSION_KEY);
+    game.importProgress(backup.progress);
+    applySpecialModeUI();
+    window.dispatchEvent(new CustomEvent('faithwords-mode-changed'));
   }
 
   function readDailyStats() {
@@ -438,7 +508,7 @@
     const stats = readDailyStats();
     stats.daily ||= {};
     stats.mini ||= {};
-    stats[type][dateKey()] = { levelNumber, hintsUsed, completedAt: new Date().toISOString() };
+    stats[type][specialMode?.date||dateKey()] = { levelNumber, hintsUsed, completedAt: new Date().toISOString() };
     localStorage.setItem(DAILY_STATS_KEY, JSON.stringify(stats));
     updateDailyMenuStat();
   }
