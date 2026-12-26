@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v68-sunday-skins-menu';
+const CACHE_NAME = 'faithwords-v69-fit-completion';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -38,6 +38,7 @@ const APP_SHELL = [
   './night-theme-v64.css?v=67',
   './clear-level-v66.css',
   './menu-skins-v68.css',
+  './completion-fit-v69.css',
   './reward-core-v60.js?v=68',
   './rewards-ui-v60.js?v=68',
   './levels-v12.js',
@@ -46,9 +47,9 @@ const APP_SHELL = [
   './level-quality-v32.js?v=32.1',
   './faithwords-config-v32.js?v=68',
   './lexicon-v32.js?v=32.1',
-  './game-runtime-v3.js?v=68',
+  './game-runtime-v3.js?v=69',
   './gesture-trace-v36.js?v=36',
-  './experience-v32.js?v=68',
+  './experience-v32.js?v=69',
   './game-v3.js',
   './hint-reward-v8.js?v=52',
   './word-feedback-v10.js?v=65',

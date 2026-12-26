@@ -1,0 +1,71 @@
+/* Completion card: fit the current browser viewport, not the full page height. */
+#completeOverlay.overlay{
+ position:fixed!important;inset:0!important;box-sizing:border-box!important;
+ width:100%!important;height:100vh!important;height:100dvh!important;
+ max-height:100dvh!important;min-height:0!important;
+ padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important;
+ align-items:center!important;justify-content:center!important;
+ overflow:hidden!important;overscroll-behavior:contain;touch-action:pan-y;
+}
+#completeOverlay #completeCard.reading-card{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ box-sizing:border-box!important;width:min(100%,380px)!important;
+ max-width:100%!important;max-height:100%!important;min-height:0!important;
+ padding:0!important;margin:0!important;overflow:hidden!important;
+ border-radius:22px!important;flex:0 1 auto!important;
+}
+#completeCard .fw-complete-content{
+ box-sizing:border-box;min-height:0;min-width:0;flex:1 1 auto;
+ padding:18px 18px 12px;overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;
+ -webkit-overflow-scrolling:touch;overflow-wrap:anywhere;
+}
+#completeCard .fw-complete-footer{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;
+ padding:10px 18px 13px;flex:0 0 auto;align-items:stretch;
+ border-top:1px solid #d8d4c9;background:#fbf7ee;
+}
+#completeCard .fw-complete-footer #nextButton{
+ grid-column:2;grid-row:1;min-height:46px!important;height:auto!important;
+ margin:0!important;padding:8px 10px!important;font-size:14px!important;line-height:1.25!important;
+ color:#fff!important;background:#42654d!important;border:1px solid #42654d!important;
+ border-radius:12px!important;box-shadow:0 3px 0 #294c35!important;
+ white-space:normal!important;overflow-wrap:anywhere;
+}
+#completeCard .fw-complete-footer #closeVerseButton{
+ grid-column:1;grid-row:1;min-height:46px!important;margin:0!important;
+ padding:8px 10px!important;font:700 14px/1.25 system-ui,sans-serif!important;
+ background:#eee9dc!important;color:#3f4a40!important;border:1px solid #c3c4b8!important;border-radius:12px!important;
+}
+#completeCard .fw-complete-footer [hidden]{display:none!important}
+#completeCard .complete-mark{width:42px!important;height:42px!important;margin:8px auto 5px!important;font-size:1.35rem!important}
+#completeCard .reading-text{margin:10px 0 12px!important;font-size:clamp(14px,3.8vw,17px)!important;line-height:1.5!important}
+#completeCard .scripture-panel{padding:11px 13px!important;border-radius:14px!important}
+#completeCard .scripture-panel>span{font-size:11px!important}
+#completeCard .scripture-panel strong{font-size:clamp(16px,4.3vw,19px)!important;line-height:1.25!important}
+#completeCard .scripture-panel p{font-size:clamp(14px,3.8vw,16px)!important;line-height:1.5!important;margin:5px 0 0!important}
+#completeCard .carry-prompt{padding:9px 11px!important;margin:8px 0 0!important;font-size:14px!important;line-height:1.45!important}
+#completeCard .completion-stats{gap:5px!important;margin:8px 0 0!important;font-size:11px!important;line-height:1.3!important}
+#completeCard .completion-stats span{padding:5px 8px!important}
+#completeCard .completion-stats .hard-reward{background:#e7eedc!important;color:#36533c!important}
+#completeCard .reward-line{margin:10px 0 0!important;padding:10px 12px!important;background:#f1e3bb!important;color:#523d1c!important;border:1px solid #d4bf87!important;border-radius:12px!important;font-size:15px!important;font-weight:850!important;line-height:1.35!important;text-shadow:none!important}
+#completeCard .reward-line #rewardAmount{color:inherit!important;font-weight:900!important}
+#completeCard .completion-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;margin-top:8px!important}
+#completeCard .completion-actions button{min-height:44px!important;padding:6px 8px!important;font:750 12px/1.3 system-ui,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere}
+#completeCard .completion-actions .challenge-share{grid-column:1/-1!important}
+body.dark-ui #completeCard .reward-line{background:#ead9ab!important;color:#29301e!important;border-color:#c6ac6c!important}
+body.dark-ui #completeCard .reward-line #rewardAmount{color:#29301e!important}
+body.dark-ui #completeCard .fw-complete-footer{background:#1c2933!important;border-color:#536775!important}
+body.dark-ui #completeCard .fw-complete-footer #closeVerseButton{background:#344953!important;color:#f4f8fa!important;border-color:#80919d!important}
+body.dark-ui #completeCard .completion-stats .hard-reward{background:#324c3b!important;color:#e0f4db!important}
+body.dark-ui[data-fw-verse=parchment] #completeCard .fw-complete-footer{background:#3c3528!important;border-color:#9e8965!important}
+body.dark-ui[data-fw-verse=illuminated] #completeCard .fw-complete-footer{background:#342b22!important;border-color:#c9a35d!important}
+#completeCard .fw-complete-footer button:focus-visible,#completeCard .fw-complete-content:focus-visible{outline:2px solid #b98b32!important;outline-offset:-3px!important}
+@media(max-height:650px){
+ #completeCard .fw-complete-content{padding:12px 13px 9px}
+ #completeCard .fw-complete-footer{padding:8px 13px 10px}
+ #completeCard .complete-mark{width:34px!important;height:34px!important;margin:6px auto 2px!important}
+}
+@media(max-width:330px){#completeCard .fw-complete-footer{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);padding-inline:10px}#completeCard .fw-complete-content{padding-inline:11px}}
+/* Preserve a usable scrolling reading area even in short landscape viewports. */
+@media(max-height:340px){#completeOverlay.overlay{padding:5px!important}#completeCard .fw-complete-footer{padding:5px 8px 8px}}

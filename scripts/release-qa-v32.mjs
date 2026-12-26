@@ -254,6 +254,10 @@ check(index.includes('Would you like to erase all the words in this puzzle?')&&i
 check(read('rewards-ui-v60.js').includes('clear.hidden=index===null'),'Clear visibility follows current completion');
 check(serviceWorker.includes('clear-level-v66.css'),'Clear dialog styling cached offline');
 
+check(index.includes('id="completeContent"')&&index.includes('class="fw-complete-footer"'),'Completion reading scrolls separately from persistent controls');
+check(read('completion-fit-v69.css').includes('height:100dvh!important')&&read('completion-fit-v69.css').includes('overflow-y:auto!important'),'Completion card fits the current viewport');
+check(experience.includes('if(content)content.append(actions)'),'Share and save remain inside the reading scroll area');
+check(serviceWorker.includes('completion-fit-v69.css'),'Responsive completion styling cached offline');
 const monetizationSurface = `${index}\n${experience}`;
 for (const forbidden of ['loot box','loot boxes','diamond currency','energy currency']) {
   check(!monetizationSurface.toLowerCase().includes(forbidden), `no disruptive monetization mechanic: ${forbidden}`);

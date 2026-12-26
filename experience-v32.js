@@ -530,7 +530,9 @@
         <button id="saveVerseButton" type="button">Save Verse</button>
         <button id="shareResultButton" type="button">Share</button>
         <button id="challengeShareButton" class="challenge-share" type="button">Challenge a Friend</button>`;
-      nextButton?.insertAdjacentElement('beforebegin', actions);
+      const content=completeCard.querySelector('#completeContent');
+      if(content)content.append(actions);
+      else nextButton?.insertAdjacentElement('beforebegin', actions);
     }
     return { carry, stats, actions };
   }

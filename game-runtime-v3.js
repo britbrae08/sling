@@ -771,6 +771,10 @@
     completionReplace('    updateRewards(change) {',
       '    clearLevel() {\n      // Commit a just-finished board before clearing, even during its celebration delay.\n      if(found.size===currentLevel().words.length&&!completionPending&&!save.completed[levelIndex])completeLevel();\n      save.boardClearedAt ||= {};\n      save.boardClearedAt[levelIndex]=Math.max(Date.now(),(Number(save.boardClearedAt[levelIndex])||0)+1);\n      save.foundWords ||= {};save.hintedByLevel ||= {};\n      save.foundWords[levelIndex]=[];save.hintedByLevel[levelIndex]=[];\n      if(save.rewards?.attempts)delete save.rewards.attempts[levelIndex];\n      loadLevel(levelIndex);\n      return true;\n    },\n    updateRewards(change) {');
 
+    completionReplace(
+      '    closeVerseButton.focus();',
+      '    const content = document.getElementById("completeContent");\n    if (content) content.scrollTop = 0;\n    closeVerseButton.focus({preventScroll:true});'
+    );
     const script = document.createElement('script');
     script.textContent = `${source}\n//# sourceURL=faithwords-runtime-v32.js`;
     document.head.appendChild(script);
