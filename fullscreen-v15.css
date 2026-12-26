@@ -39,7 +39,7 @@ body{min-height:100dvh!important;padding:max(8px,env(safe-area-inset-top)) 8px m
 .dictionary-credit{position:relative;z-index:2;margin:5px 0 0!important;padding:4px 7px;border-radius:9px;background:rgba(255,255,255,.50);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);}
 
 /* The first otherwise-locked level is an explicit red next-level action. */
-.level-button.next-level{opacity:1!important;background:#fff0f0!important;border:2px solid #cf3737!important;color:#b52020!important;box-shadow:0 5px 15px rgba(166,37,37,.16)!important;animation:nextLevelPulse 1.8s ease-in-out infinite;}
+.level-button.next-level{opacity:1!important;background:#fff0f0!important;border:2px solid #cf3737!important;color:#b52020!important;box-shadow:0 5px 15px rgba(166,37,37,.16)!important;animation:nextLevelPulse 3.6s ease-in-out infinite;}
 .level-button.next-level strong,.level-button.next-level span{color:#b52020!important;}
 .level-button.next-level span{font-weight:950!important;letter-spacing:.035em;text-transform:uppercase;}
 @keyframes nextLevelPulse{0%,100%{transform:scale(1);box-shadow:0 5px 15px rgba(166,37,37,.14)}50%{transform:scale(1.035);box-shadow:0 7px 20px rgba(166,37,37,.25)}}

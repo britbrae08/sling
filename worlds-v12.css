@@ -1,12 +1,12 @@
 /* FaithWords v14 — full-screen world artwork behind the whole game */
-body{position:relative;isolation:isolate;transition:background-color .55s ease;background:#c8b8a8!important}
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-repeat:no-repeat;background-position:center;background-size:cover;transition:background .7s ease,filter .5s ease}
+body{position:relative;isolation:isolate;transition:background-color 1.1s ease;background:#c8b8a8!important}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-repeat:no-repeat;background-position:center;background-size:cover;transition:background 1.4s ease,filter 1s ease}
 body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(30,35,35,.08));}
 .app-shell{position:relative;z-index:1}
 .game-card{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 .scene{background:transparent!important;box-shadow:none!important}
 .scene::after{display:none!important}.scene .sun,.scene .hill,.scene .glow{display:none!important}
-.puzzle-panel{border-radius:24px;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:background .55s ease,box-shadow .55s ease}
+.puzzle-panel{border-radius:24px;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:background 1.1s ease,box-shadow 1.1s ease}
 .topbar{position:relative;z-index:2;border-radius:22px;text-shadow:0 1px 2px rgba(255,255,255,.5)}
 
 /* 1–10: peach sunrise valley */

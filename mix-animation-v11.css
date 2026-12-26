@@ -9,7 +9,7 @@
 }
 
 .shuffle-side.mix-active {
-  animation: mixButtonKick .62s cubic-bezier(.2,.82,.28,1.2);
+  animation: mixButtonKick 1.24s cubic-bezier(.2,.82,.28,1.2);
 }
 
 .shuffle-side:disabled {
@@ -25,5 +25,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shuffle-side.mix-active { animation-duration: .18s; }
+  .shuffle-side.mix-active { animation-duration: 0.36s; }
 }

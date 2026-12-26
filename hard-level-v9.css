@@ -20,7 +20,7 @@
   letter-spacing: .08em;
   vertical-align: middle;
   transform-origin: center;
-  animation: hardPulse 1.35s ease-in-out infinite;
+  animation: hardPulse 2.7s ease-in-out infinite;
 }
 
 .hard-badge[hidden] { display: none !important; }

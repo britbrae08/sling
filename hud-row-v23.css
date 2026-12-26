@@ -70,7 +70,7 @@
   line-height:1!important;
   font-weight:950!important;
   letter-spacing:.07em!important;
-  animation:hardPulse 1.35s ease-in-out infinite!important;
+  animation:hardPulse 2.7s ease-in-out infinite!important;
 }
 #hardBadge[hidden]{display:none!important;}
 
