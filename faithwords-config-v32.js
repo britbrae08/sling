@@ -88,7 +88,7 @@
     maxHintPoints: 200,
     hardCompletionBonus: 2,
     hardLevels: HARD_LEVELS,
-    hints: Object.freeze({ nudge: 3, letter: 5, word: 15 }),
+    hints: Object.freeze({ nudge: 5, letter: 3, word: 15 }),
     quality: window.FaithWordsLevelQuality?.rules || null,
     specialSessionKey: SPECIAL_SESSION_KEY,
     shareBaseUrl: 'https://faithcraft.agency/faithwords/',

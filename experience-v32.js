@@ -101,6 +101,16 @@
   }
 
   applyPrefs();
+  // One direct appearance control; retain existing saved comfort preferences.
+  const themeToggle=document.getElementById('darkThemeToggle');
+  if(themeToggle){
+    themeToggle.checked=experiencePrefs.darkMode;
+    themeToggle.addEventListener('change',()=>{
+      experiencePrefs.darkMode=themeToggle.checked;
+      savePrefs();applyPrefs();
+      window.dispatchEvent(new CustomEvent('faithwords-theme-changed'));
+    });
+  }
 
   /* ---------- Reusable experience drawer ---------- */
 
@@ -280,63 +290,7 @@
     openDrawer('Saved Verses', 'Carry Scripture with you', renderSavedVerses);
   }
 
-  function renderAccessibility(host) {
-    const text = document.createElement('section');
-    text.className = 'settings-section';
-    text.innerHTML = '<h3>Text size</h3><div class="text-size-options"></div>';
-    const sizes = [
-      ['normal','Normal'],
-      ['large','Large'],
-      ['extra','Extra Large']
-    ];
-    const sizeWrap = text.querySelector('.text-size-options');
-    sizes.forEach(([value,label]) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = label;
-      button.classList.toggle('active', experiencePrefs.textSize === value);
-      button.addEventListener('click', () => {
-        experiencePrefs.textSize = value;
-        savePrefs();
-        applyPrefs();
-        renderAccessibilityView();
-      });
-      sizeWrap.append(button);
-    });
-    host.append(text);
 
-    const toggles = [
-      ['highContrast','Higher contrast'],
-      ['darkMode','Dark interface'],
-      ['reducedMotion','Reduce motion'],
-      ['hapticsEnabled','Haptic feedback'],
-      ['leftHanded','Left-handed controls']
-    ];
-    const section = document.createElement('section');
-    section.className = 'settings-section';
-    section.innerHTML = '<h3>Comfort & controls</h3>';
-    toggles.forEach(([key,label]) => {
-      const row = document.createElement('label');
-      row.className = 'setting-row';
-      const copy = document.createElement('span');
-      copy.textContent = label;
-      const input = document.createElement('input');
-      input.type = 'checkbox';
-      input.checked = !!experiencePrefs[key];
-      input.addEventListener('change', () => {
-        experiencePrefs[key] = input.checked;
-        savePrefs();
-        applyPrefs();
-      });
-      row.append(copy, input);
-      section.append(row);
-    });
-    host.append(section);
-  }
-
-  function renderAccessibilityView() {
-    openDrawer('Display & Accessibility', 'Make FaithWords comfortable', renderAccessibility);
-  }
 
   /* ---------- Daily play and private challenge sessions ---------- */
 
@@ -700,12 +654,13 @@
     const grid = document.createElement('div');
     grid.className = 'experience-menu-grid';
     grid.innerHTML = `
+      <p class="fw-menu-section-title">Play today</p>
       <button id="dailyMenuAction" class="experience-menu-action" type="button"><strong>Daily FaithWords</strong><span>Today’s puzzle</span></button>
       <button id="miniMenuAction" class="experience-menu-action" type="button"><strong>Daily Mini</strong><span>Quick puzzle</span></button>
+      <p class="fw-menu-section-title">Explore &amp; collect</p>
       <button id="journeysMenuAction" class="experience-menu-action wide" type="button"><strong>Scripture Journeys</strong><span>Explore themes ›</span></button>
       <button id="journalMenuAction" class="experience-menu-action" type="button"><strong>Word Journal</strong><span>Extra words</span></button>
-      <button id="savedMenuAction" class="experience-menu-action" type="button"><strong>Saved Verses</strong><span>Keep Scripture</span></button>
-      <button id="accessibilityMenuAction" class="experience-menu-action wide" type="button"><strong>Display & Accessibility</strong><span>Text, contrast, controls ›</span></button>`;
+      <button id="savedMenuAction" class="experience-menu-action" type="button"><strong>Saved Verses</strong><span>Keep Scripture</span></button>`;
 
     dailyMenuStat = document.createElement('p');
     dailyMenuStat.className = 'daily-menu-stat';
@@ -718,7 +673,6 @@
     grid.querySelector('#journeysMenuAction')?.addEventListener('click', () => openDrawer('Scripture Journeys', 'Explore FaithWords by theme', renderJourneys));
     grid.querySelector('#journalMenuAction')?.addEventListener('click', () => openDrawer('Word Journal', 'Extra words you discovered', renderJournal));
     grid.querySelector('#savedMenuAction')?.addEventListener('click', renderSavedVersesView);
-    grid.querySelector('#accessibilityMenuAction')?.addEventListener('click', renderAccessibilityView);
     updateDailyMenuStat();
   }
 

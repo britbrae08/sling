@@ -77,8 +77,8 @@ function trophyRoom(s){
 function challengePage(r,s){
  const st=R.streak(r),card=panel('☀ '+st.count+'-day streak','A day of grace bridges one missed day. Your lifetime achievements are never lost.');
  const week=R.weekKey(R.dayKey()),days=el('div','fw-week');
- for(let i=0;i<7;i++){const key=R.shiftDay(week,i),d=el('div','fw-day'+(r.days[key]?' done':''));d.append(el('small','','MTWTFSS'[i]),el('strong','',r.days[key]?'✓':'·'));days.append(d)}card.append(days);body.append(card);
- for(const weekly of [false,true]){const p=panel(weekly?'Weekly challenges':'Daily challenges',weekly?'Resets each Monday':'Resets at local midnight');for(const c of R.challenges(r,R.dayKey(),weekly)){const row=el('div','fw-challenge');row.append(el('strong','',c.name),el('span','fw-reward-muted',Math.min(c.value,c.goal)+'/'+c.goal+' · '+(c.value>=c.goal?'✓ Earned ':'+')+c.xp+' XP'),bar(c.value,c.goal));p.append(row)}body.append(p)}
+ for(let i=0;i<7;i++){const key=R.shiftDay(week,i),d=el('div','fw-day'+(r.days[key]?' done':''));d.append(el('small','','SMTWTFS'[i]),el('strong','',r.days[key]?'✓':'·'));days.append(d)}card.append(days);body.append(card);
+ for(const weekly of [false,true]){const p=panel(weekly?'Weekly challenges':'Daily challenges',weekly?'Resets each Sunday':'Resets at local midnight');for(const c of R.challenges(r,R.dayKey(),weekly)){const row=el('div','fw-challenge');row.append(el('strong','',c.name),el('span','fw-reward-muted',Math.min(c.value,c.goal)+'/'+c.goal+' · '+(c.value>=c.goal?'✓ Earned ':'+')+c.xp+' XP'),bar(c.value,c.goal));p.append(row)}body.append(p)}
  const daily=panel('Daily FaithWords & Mini','Complete either daily puzzle for additional XP.');
  daily.append(el('p','',r.days[R.dayKey()]?.d?'✓ Daily complete':'Daily puzzle · +25 XP'),el('p','',r.days[R.dayKey()]?.m?'✓ Mini complete':'Daily Mini · +15 XP'));
  const launch=type=>{
@@ -90,11 +90,11 @@ function challengePage(r,s){
  daily.append(button('Play Daily FaithWords',()=>launch('daily')),button('Play Daily Mini',()=>launch('mini')));body.append(daily);
 }
 function stylesPage(r,s){
- for(const type of ['wheel','landscape','sound','verse']){const p=panel({wheel:'Letter-wheel styles',landscape:'Landscape palettes',sound:'Sound collections',verse:'Scripture designs'}[type]);const grid=el('div','fw-cosmetic-grid');
+ for(const type of ['wheel','landscape','sound','verse']){const p=panel({wheel:'Letter-wheel styles',landscape:'Landscape palettes',sound:'Sound collections',verse:'Scripture designs'}[type],type==='sound'?undefined:'Each unlocked style includes a light and dark edition.');const grid=el('div','fw-cosmetic-grid');
  for(const item of R.cosmetics.filter(c=>c.type===type)){const unlocked=s.rank>=item.rank,selected=(r.cosmetics[type]||'classic')===item.id;const tile=button(item.label,()=>{
  if(!normal()){announce('Return to journey','Change your collection styles from the main journey');return}
  game()?.updateRewards?.(v=>{v.cosmetics[type]=item.id});if(type==='sound')window.FaithWordsHarp?.play('correct');render();
- },'fw-cosmetic');tile.dataset.preview=item.id;tile.disabled=!unlocked;tile.append(el('small','',unlocked?(selected?'✓ Equipped':'Equip'):'Unlock at '+R.ranks[item.rank][0]));grid.append(tile)}
+ },'fw-cosmetic');tile.dataset.preview=item.id;tile.dataset.skinType=type;tile.setAttribute('aria-pressed',String(selected&&unlocked));tile.disabled=!unlocked;tile.append(el('small','',unlocked?(selected?'✓ Equipped':'Equip'):'Unlock at '+R.ranks[item.rank][0]));grid.append(tile)}
  p.append(grid);body.append(p)}
 }
 const wordSet=new Set(levels.flatMap(l=>l.words||[]));for(const w of window.FaithWordsLexicon?.accepted||[])wordSet.add(w);

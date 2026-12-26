@@ -16,9 +16,11 @@
       '  const BONUS_WORD_POINTS = 1;',
       `  const BONUS_WORD_POINTS = 1;
   const MAX_HINT_POINTS = window.FaithWordsConfig?.maxHintPoints || 200;
-  const HINT_NUDGE_COST = window.FaithWordsConfig?.hints?.nudge || 3;
+  const HINT_NUDGE_COST = window.FaithWordsConfig?.hints?.nudge || 5;
   const HINT_WORD_COST = window.FaithWordsConfig?.hints?.word || 15;`
     );
+
+    source = source.replace('  const HINT_COST = 5;', '  const HINT_COST = window.FaithWordsConfig?.hints?.letter || 3;');
 
     // Every curated board word and approved bonus word validates instantly.
     source = source.replace(
