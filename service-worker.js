@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v66-completed-clear';
+const CACHE_NAME = 'faithwords-v67-readable-dark-controls';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -35,7 +35,7 @@ const APP_SHELL = [
   './harp-audio-v58.js?v=65',
   './longword-fanfare-v59.css?v=65',
   './rewards-v60.css?v=63',
-  './night-theme-v64.css',
+  './night-theme-v64.css?v=67',
   './clear-level-v66.css',
   './reward-core-v60.js',
   './rewards-ui-v60.js?v=66',

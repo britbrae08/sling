@@ -49,3 +49,86 @@ body.dark-ui .dictionary-credit{background:#263746!important;color:#d2e1e7!impor
 body.dark-ui .dictionary-credit a{color:#bde4ff!important}
 body.dark-ui #audioMenu .fw-clear-level strong{color:#f4e9d8!important}
 body.dark-ui .fw-daily-error{color:#ffbfc9!important}
+
+/* Match foreground AND surface in dark mode. Higher specificity than legacy HUD
+   and menu rules, which otherwise leave ivory controls with near-white labels. */
+body.dark-ui #audioMenu,body.dark-ui .experience-drawer,body.dark-ui .hint-chooser{
+  background:#202d36!important;color:#f4f6f7!important;border-color:#647580!important;
+}
+body.dark-ui #audioMenu .daily-menu-stat,body.dark-ui #audioMenu .now-playing,
+body.dark-ui #audioMenu .google-auth-button,
+body.dark-ui .experience-drawer .experience-drawer-close,
+body.dark-ui .experience-drawer .text-size-options button,
+body.dark-ui .experience-drawer .word-chip,
+body.dark-ui .experience-drawer .saved-verse-card button,
+body.dark-ui .experience-drawer .journey-level,
+body.dark-ui .hint-chooser .hint-option,
+body.dark-ui #levelDrawer #closeLevelsButton,
+body.dark-ui #installGameDialog button,
+body.dark-ui #installGameDialog a{
+  background:#344753!important;color:#f4f7fa!important;border:1px solid #80919d!important;
+  text-shadow:none!important;
+}
+body.dark-ui #audioMenu .experience-menu-action,
+body.dark-ui .experience-drawer .journey-card,
+body.dark-ui .experience-drawer .journal-level,
+body.dark-ui .experience-drawer .saved-verse-card{
+  background:#2b3c47!important;color:#f4f7fa!important;border-color:#657783!important;
+}
+body.dark-ui #audioMenu .daily-menu-stat,
+body.dark-ui #audioMenu #googleAccountStatus{
+  color:#e4eef2!important;opacity:1!important;
+}
+body.dark-ui #audioMenu #googleAuthButton,
+body.dark-ui #audioMenu #googleRenewButton{
+  background:#344753!important;color:#f4f7fa!important;opacity:1!important;
+  border:1px solid #80919d!important;
+}
+body.dark-ui .experience-drawer .text-size-options button.active,
+body.dark-ui .hint-chooser .hint-option.default{
+  background:#5c476c!important;color:#ffffff!important;border-color:#bea7d2!important;
+}
+body.dark-ui .experience-drawer .experience-drawer-close,
+body.dark-ui #levelDrawer #closeLevelsButton{
+  font-size:1.55rem!important;font-weight:800!important;line-height:1!important;
+}
+body.dark-ui .experience-drawer .settings-section,
+body.dark-ui .experience-drawer .setting-row,
+body.dark-ui #audioMenu .audio-row,
+body.dark-ui #audioMenu .account-row{border-color:#4d606d!important}
+body.dark-ui .experience-drawer .setting-row input{accent-color:#9176aa;color-scheme:dark}
+body.dark-ui .experience-drawer .journey-level[disabled]{
+  opacity:1!important;background:#404b53!important;color:#d2dbe0!important;border-color:#6b7c87!important;
+}
+body.dark-ui .experience-drawer .journey-level.hard::after{color:#ffc0b5!important}
+body.dark-ui #audioMenu #installGameButton{
+  background:#344753!important;color:#f4f7fa!important;border-color:#80919d!important;
+}
+body.dark-ui #audioMenu #installGameButton:disabled{
+  background:#253b39!important;color:#c6e0d5!important;opacity:1!important;
+}
+body.dark-ui .scene>.puzzle-toolbar #hintButton{
+  background:#263746!important;color:#f5f6ef!important;border-color:#80919d!important;
+}
+body.dark-ui .scene>.puzzle-toolbar #hintCostLabel{color:#f5f6ef!important;text-shadow:none!important}
+body.dark-ui #completeCard .primary-button,
+body.dark-ui #completionNextButton{
+  background:#42654d!important;color:#ffffff!important;border-color:#8fb69a!important;
+}
+body.dark-ui #completeCard .secondary-button,
+body.dark-ui .reading-card .secondary-button,
+body.dark-ui #installGameDialog #installCloseButton{
+  background:#344753!important;color:#f4f7fa!important;border-color:#80919d!important;
+}
+body.dark-ui #audioMenu :is(button,a):focus-visible,
+body.dark-ui .experience-drawer :is(button,input):focus-visible,
+body.dark-ui .hint-chooser button:focus-visible,
+body.dark-ui #levelDrawer :is(button,select):focus-visible{
+  outline:3px solid #f3d58c!important;outline-offset:2px!important;
+}
+body.dark-ui .fw-reward-panel input::placeholder,
+body.dark-ui .fw-reward-panel textarea::placeholder{color:#beced5!important;opacity:1}
+body.dark-ui .fw-cosmetic:disabled{
+  opacity:1!important;background:#404b53!important;color:#e4edf0!important;border-color:#75848f!important;
+}
+body.dark-ui .fw-rush-letter:disabled{background:#40515c!important;color:#cbd9df!important;opacity:1!important}
