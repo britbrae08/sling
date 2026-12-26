@@ -54,8 +54,8 @@ function refresh({silent=false}={}){
  if(dialog?.open&&tab!=='rush'&&tab!=='friends')render();
 }
 function closeMenu(){const menu=$('audioMenu');if(menu?.classList.contains('open')){$('menuButton')?.click();}}
-function open(which='overview'){if(!dialog)return;closeMenu();tab=which;if(!dialog.open){try{dialog.showModal()}catch{dialog.setAttribute('open','')}}render();}
-function changeTab(which){if(rush&&which!=='rush')finishRush('Run ended');tab=which;render();}
+function open(which='overview'){if(!dialog)return;closeMenu();tab=which;if(!dialog.open){try{dialog.showModal()}catch{dialog.setAttribute('open','')}}if(tab==='friends'){leaderboard=null;loadLeaderboard();}else render();}
+function changeTab(which){if(rush&&which!=='rush')finishRush('Run ended');tab=which;if(tab==='friends'){leaderboard=null;loadLeaderboard();}else render();}
 function overview(p,r,s){
  const rank=R.ranks[s.rank],next=R.ranks[s.rank+1];
  const card=panel('✦ '+rank[0],s.xp.toLocaleString()+' lifetime XP');
@@ -157,22 +157,59 @@ function rushPage(r){
  const form=el('form','fw-rush-form'),input=el('input','');input.type='text';input.autocomplete='off';input.autocapitalize='characters';input.maxLength=rush.rack.length;input.placeholder='Type a word or tap letters';input.setAttribute('aria-label','Rush word');const submit=el('button','fw-reward-button','Submit');submit.type='submit';form.append(input,submit);form.addEventListener('submit',e=>{e.preventDefault();submitRush(input.value)});p.append(form,el('p','fw-reward-muted',rush.message));
  const controls=el('div','fw-reward-row');controls.append(button('Clear',()=>{rush.selected=[];render()}),button('Next rack',()=>{rush.stage++;rush.rack=rushRack(rush.stage);rush.selected=[];rush.onRack=0;render()}),button('End run',()=>finishRush('Run ended')));p.append(controls);body.append(p);tickRush();
 }
-const FRIENDS='faithWordsFriendScoreCardsV60';
-function friendsPage(r){
- const p=panel('Friends leaderboard','Optional, private, self-reported score cards. No public account names or rankings are uploaded.');
- const name=el('input','');name.placeholder='Your display name';name.maxLength=30;name.value=read('faithWordsFriendNameV60','');
- const card=el('textarea','');card.rows=3;card.placeholder='Paste a friend’s score card here';card.setAttribute('aria-label','Friend score card');
- const copy=button('Create my score card',async()=>{const n=name.value.trim().slice(0,30)||'Player';write('faithWordsFriendNameV60',n);const value=JSON.stringify({game:'FaithWords',name:n,scores:r.rush});card.value=value;try{await navigator.clipboard.writeText(value);announce('Score card copied','Share with a friend')}catch{card.select()}});
- const add=button('Add friend score',()=>{try{const v=JSON.parse(card.value);if(v.game!=='FaithWords'||typeof v.name!=='string'||!v.name.trim()||!v.scores)throw Error();const data=read(FRIENDS,{}),n=v.name.trim().slice(0,30);if(['__proto__','prototype','constructor'].includes(n))throw Error();const scores={};for(const k of Object.keys(modes))scores[k]=Math.max(0,Math.min(99999,Math.floor(Number(v.scores[k])||0)));data[n]=scores;write(FRIENDS,data);render()}catch{announce('Invalid score card','Paste the complete FaithWords score card')}});
- p.append(name,copy,card,add);const entries=Object.entries(read(FRIENDS,{}));for(const [mode,label] of Object.entries(modes)){const list=el('div','fw-reward-panel');list.append(el('h3','',label));const rows=[['You',r.rush[mode]||0],...entries.map(([n,s])=>[n,Number(s[mode])||0])].sort((a,b)=>b[1]-a[1]);rows.forEach(([n,v],i)=>{const row=el('div','fw-reward-row');row.append(el('span','',(i+1)+'. '+n),el('strong','',String(v)));list.append(row)});p.append(list)}
- p.append(button('Clear imported scores',()=>{write(FRIENDS,{});render()}));body.append(p);
+// Real shared leaderboard. Names are chosen by players, never taken from Google.
+let leaderboard=null,leaderboardRequest=0,leaderboardLoading=false,leaderboardError='',leaderboardSignedOut=false;
+async function loadLeaderboard(op='list',value={}){
+ const request=++leaderboardRequest;
+ leaderboardLoading=true;leaderboardError='';leaderboardSignedOut=false;
+ if(dialog?.open&&tab==='friends')render();
+ try{
+  const response=await fetch('/sling/auth/leaderboard',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...value})});
+  const data=await response.json();
+  if(request!==leaderboardRequest)return;
+  if(response.status===401){leaderboard=null;leaderboardSignedOut=true;return;}
+  if(!response.ok)throw Error(data.error||'Leaderboard is temporarily unavailable.');
+  leaderboard=data;
+ }catch(error){if(request===leaderboardRequest)leaderboardError=error.message||'Could not load leaderboard.';}
+ finally{if(request===leaderboardRequest){leaderboardLoading=false;if(dialog?.open&&tab==='friends')render();}}
+}
+function friendsPage(){
+ const p=panel('Leaderboard','Ranked by lifetime XP. Only your chosen display name, points and rank are visible to other signed-in players.');
+ if(leaderboardSignedOut){
+  p.append(el('p','','Sign in with Google to join and see the leaderboard.'));
+  p.append(button('Sign in with Google',()=>{dialog.close();const renew=$('googleRenewButton');if(renew&&!renew.hidden)renew.click();else if(!$('googleAuthButton')?.classList.contains('connected'))$('googleAuthButton')?.click();else $('menuButton')?.click()}));
+  body.append(p);return;
+ }
+ if(leaderboardError){p.append(el('p','fw-leaderboard-error',leaderboardError),button('Retry',()=>loadLeaderboard()));}
+ if(leaderboardLoading&&!leaderboard){p.append(el('p','fw-reward-muted','Loading leaderboard…'));body.append(p);return;}
+ if(!leaderboard){body.append(p);return;}
+ const form=el('form','fw-leaderboard-form'),name=el('input','');
+ name.placeholder='Choose your display name';name.setAttribute('aria-label','Leaderboard display name');name.maxLength=30;name.required=true;name.autocomplete='off';name.value=leaderboard.name||'';
+ const save=el('button','fw-reward-button',leaderboard.name?'Save name':'Join leaderboard');save.type='submit';save.disabled=leaderboardLoading;
+ form.append(name,save);
+ form.addEventListener('submit',e=>{e.preventDefault();const chosen=name.value.trim();if(chosen)loadLeaderboard('name',{name:chosen});});
+ p.append(form);
+ if(!leaderboard.name)p.append(el('p','fw-reward-muted','Choose a name to appear on the leaderboard. Your Google name and email are never published.'));
+ const table=el('table','fw-leaderboard-table');table.setAttribute('aria-label','Global FaithWords leaderboard');
+ const thead=el('thead'),tr=el('tr');for(const label of ['Rank','Name','Points']){const th=el('th','',label);th.scope='col';tr.append(th)}thead.append(tr);table.append(thead);
+ const tbody=el('tbody');
+ for(const row of leaderboard.rows||[]){const tr=el('tr');tr.append(el('td','',String(row.rank)),el('td','',String(row.name)),el('td','',Number(row.points).toLocaleString()));tbody.append(tr)}
+ table.append(tbody);p.append(table);
+ if(!leaderboard.rows?.length)p.append(el('p','fw-reward-muted','No players have chosen a display name yet.'));
+ const controls=el('div','fw-reward-row');
+ const refresh=button('Refresh',()=>loadLeaderboard('list',{offset:leaderboard.offset||0}));refresh.disabled=leaderboardLoading;controls.append(refresh);
+ if(leaderboard.offset>0)controls.append(button('Previous',()=>loadLeaderboard('list',{offset:Math.max(0,leaderboard.offset-100)})));
+ if(leaderboard.more)controls.append(button('Next',()=>loadLeaderboard('list',{offset:leaderboard.offset+100})));
+ p.append(controls);
+ if(leaderboard.name)p.append(button('Hide my entry',()=>{if(window.confirm('Remove your name and points from the shared leaderboard? Your game progress will stay saved.'))loadLeaderboard('hide')}));
+ body.append(p);
 }
 function render(){
  if(!body)return;
  const {p,r,s}=status();heading.textContent='FaithWords Rewards';
  for(const b of dialog.querySelectorAll('[data-reward-tab]'))b.setAttribute('aria-pressed',String(b.dataset.rewardTab===tab));
  body.replaceChildren();
- if(tab==='overview')overview(p,r,s);else if(tab==='trophies')trophyRoom(s);else if(tab==='challenges')challengePage(r,s);else if(tab==='styles')stylesPage(r,s);else if(tab==='rush')rushPage(r);else friendsPage(r);
+ if(tab==='overview')overview(p,r,s);else if(tab==='trophies')trophyRoom(s);else if(tab==='challenges')challengePage(r,s);else if(tab==='styles')stylesPage(r,s);else if(tab==='rush')rushPage(r);else friendsPage();
 }
 // The clear action is only available for the current, permanently completed journey level.
 function installBoardClear(){
@@ -213,7 +250,7 @@ function install(){
  dialog=el('dialog','fw-reward-dialog');dialog.id='fwRewardDialog';heading=el('h2','','FaithWords Rewards');heading.id='fwRewardsTitle';dialog.setAttribute('aria-labelledby',heading.id);
  const header=el('header','fw-reward-header');header.append(heading,button('Close',()=>{if(rush)finishRush('Run ended');dialog.close()}));
  const nav=el('nav','fw-reward-nav');
- for(const [id,label] of [['overview','My journey'],['trophies','Trophies'],['challenges','Challenges'],['styles','Collection'],['rush','Word Rush'],['friends','Friends']]){const b=button(label,()=>changeTab(id));b.dataset.rewardTab=id;nav.append(b)}
+ for(const [id,label] of [['overview','My journey'],['trophies','Trophies'],['challenges','Challenges'],['styles','Collection'],['rush','Word Rush'],['friends','Leaderboard']]){const b=button(label,()=>changeTab(id));b.dataset.rewardTab=id;nav.append(b)}
  body=el('div','fw-reward-body');dialog.append(header,nav,body);document.body.append(dialog);
  dialog.addEventListener('cancel',()=>{if(rush)finishRush('Run ended')});dialog.addEventListener('close',()=>{if(rush)finishRush('Run ended')});
  chip=button('Rewards',()=>open(),'fw-reward-chip');chip.id='fwRewardChip';

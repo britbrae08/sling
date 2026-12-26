@@ -64,3 +64,16 @@ body .special-mode-badge{top:var(--fw-mode-top,104px)!important}
 @media(max-height:690px){.scene>#fwComboChip{top:39px!important}}
 
 #audioMenu .fw-clear-level{width:100%;margin:7px 0;text-align:left;border:1px solid #c0b8a7}#audioMenu .fw-clear-level strong{color:#694b35}#audioMenu .fw-clear-level span{font-size:.72rem}
+
+/* Shared leaderboard: only rank, chosen name and points are shown. */
+.fw-leaderboard-form{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fw-leaderboard-form input{flex:1 1 145px;width:auto!important;min-width:0}
+.fw-leaderboard-table{width:100%;border-collapse:collapse;table-layout:fixed;font:650 .85rem/1.4 system-ui,sans-serif}
+.fw-leaderboard-table th,.fw-leaderboard-table td{padding:10px 5px;text-align:left;border-bottom:1px solid #d8dfd1;overflow-wrap:anywhere}
+.fw-leaderboard-table th{font-size:.75rem;color:#4e6556}
+.fw-leaderboard-table th:first-child,.fw-leaderboard-table td:first-child{width:16%;font-variant-numeric:tabular-nums}
+.fw-leaderboard-table th:last-child,.fw-leaderboard-table td:last-child{width:28%;text-align:right;font-variant-numeric:tabular-nums}
+.fw-leaderboard-error{color:#8a3041;font-weight:700}
+body.dark-ui .fw-leaderboard-table th{color:#c4d9df}
+body.dark-ui .fw-leaderboard-table :is(th,td){border-color:#536b78}
+body.dark-ui .fw-leaderboard-error{color:#ffbfc9}
