@@ -1,9 +1,9 @@
-const CACHE_NAME = 'faithwords-v54-revealed-word-fix';
+const CACHE_NAME = 'faithwords-v55-locked-contrast';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './menu-v40.css',
   './wheel-feedback-v47.css',
-  './journey-map-v48.css',
+  './journey-map-v48.css?v=55',
   './journey-map-v48.js?v=51',
   './motion-v51.js?v=52',
   './motion-v51.css?v=52',
