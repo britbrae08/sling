@@ -14,7 +14,9 @@
   const SIGNED_OUT_KEY = 'faithWordsExplicitSignOutV50';
   const SERVER = location.origin === 'https://faithcraft.agency' && location.pathname.startsWith('/sling/');
   const AUTH_ROOT = '/sling/auth/';
-  let serverConfigured = false, serverSession = false, probing = false, flushPending = false;
+  let serverConfigured = false, firstPartyAvailable = false, serverSession = false, probing = false, flushPending = false;
+  let resumeTimer = null;
+  const PERSISTENT_KEY = 'faithWordsPersistentAccountV53';
   let ready = false, lastExitRevision = -1, lastExitAt = 0;
   const serverRequest = (operation, payload, keepalive = false) => fetch(AUTH_ROOT+operation, {
     method: payload === undefined ? 'GET' : 'POST', credentials:'same-origin', cache:'no-store',
@@ -69,7 +71,7 @@
   renew.type = 'button';
   renew.id = 'googleRenewButton';
   renew.className = 'google-auth-button';
-  renew.textContent = 'Reconnect Google';
+  renew.textContent = 'Sign in again';
   renew.hidden = true;
   status.insertAdjacentElement('afterend', renew);
   function setStatus(message) {
@@ -79,7 +81,7 @@
     button.textContent = remembered || connected ? 'Sign out' : 'Sign in';
     button.classList.toggle('connected', !!remembered || connected);
     button.disabled = busy && !remembered && !connected;
-    renew.textContent = serverConfigured ? 'Authorize automatic sync' : 'Reconnect Google';
+    renew.textContent = 'Sign in again';
     renew.hidden = !remembered || connected || !needsReconnect || probing;
     renew.disabled = busy;
   }
@@ -153,7 +155,7 @@
     accessToken = ''; expiresAt = 0; fileId = '';
     connected = false; needsReconnect = true; busy = false;
     remove(sessionStorage, SESSION_KEY);
-    setStatus('Progress saved locally. Google authorization is required.');
+    setStatus('Progress saved locally · checking your session…');
     if (serverSession) {
       serverSession = false;
       if (SERVER) void resume();
@@ -241,13 +243,13 @@
         if (result.account!==account || !result.progress) throw new Error('Account mismatch');
         const shouldRestore=initialSync || switching;
         owner=account;put(localStorage,OWNER_KEY,owner);pendingAccountSwitch=false;
-        if (revision===rev) {
+        if (revision===rev || switching) {
           if(shouldRestore) applyProgress(result.progress);
           editedAt=Number(result.editedAt)||stamp||now();
           dirty=false;persistLocal();
           setStatus(shouldRestore?'Progress restored and saved':'Progress saved ✓');
         }
-        initialSync=false;retryDelay=1500;return;
+        initialSync=revision!==rev&&!switching&&shouldRestore;retryDelay=1500;return;
       }
       const remote = await readRemote(g);
       if (g !== generation || !normal()) return;
@@ -322,7 +324,27 @@
       put(localStorage, LOGIN_KEY, remembered);
       pendingAccountSwitch = !!owner && owner !== account;
       connected = true; needsReconnect = false; initialSync = true; dirty = true;
-      rememberSession(); scheduleExpiry();
+      if (SERVER && firstPartyAvailable) {
+        try {
+          const response=await serverRequest('exchange',{token:accessToken,account});
+          if(g!==generation) {
+            if(read(localStorage,SIGNED_OUT_KEY,false))serverRequest('logout',{},true).catch(()=>{});
+            return;
+          }
+          if(!response.ok)throw Error('Persistent sign-in unavailable');
+          const data=await response.json();
+          if(g!==generation)return;
+          if(data.account!==account)throw Error('Account mismatch');
+          serverSession=true;
+          put(localStorage,PERSISTENT_KEY,account);
+          accessToken='';expiresAt=0;remove(sessionStorage,SESSION_KEY);
+          clearTimeout(expiryTimer);
+        }catch {
+          // Preserve the existing Google save path while a temporary cloud error is retried.
+          if(g!==generation)return;
+          rememberSession();scheduleExpiry();
+        }
+      } else {rememberSession(); scheduleExpiry();}
       setStatus('Checking saved progress…');
       busy = false; renderButton(); queue(0);
     } catch (e) {
@@ -340,7 +362,7 @@
   }
   function signIn() {
     if (busy || probing) return;
-    if (SERVER && serverConfigured) {
+    if (SERVER && serverConfigured && !firstPartyAvailable) {
       remove(localStorage,SIGNED_OUT_KEY);
       const hint=remembered?'?account='+encodeURIComponent(remembered):'';
       location.assign(AUTH_ROOT+'login'+hint);return;
@@ -348,7 +370,7 @@
     if (!CLIENT_ID) {setStatus('Google sign-in needs OAuth setup'); return;}
     if (!window.google?.accounts?.oauth2) {
       setStatus('Loading Google sign-in…');
-      loadGoogleIdentity().then(()=>setStatus(remembered?'Google is ready. Tap Reconnect Google.':'Google is ready. Tap Sign in.')).catch(()=>setStatus('Google could not load. Try again.'));
+      loadGoogleIdentity().then(()=>setStatus(remembered?'Google is ready. Tap Sign in again.':'Google is ready. Tap Sign in.')).catch(()=>setStatus('Google could not load. Try again.'));
       return;
     }
     busy = true; renderButton();
@@ -385,6 +407,8 @@
     connected=false; needsReconnect=false; busy=false; pendingAccountSwitch=false;
     remembered='';
     remove(localStorage,LOGIN_KEY);
+    remove(localStorage,PERSISTENT_KEY);
+    clearTimeout(resumeTimer);
     remove(sessionStorage,SESSION_KEY);
     renderButton(); setStatus('Save progress across devices');
   }
@@ -398,11 +422,13 @@
     } else {
       remove(sessionStorage,SESSION_KEY);
       needsReconnect = !!remembered; renderButton();
-      if (needsReconnect) setStatus(serverConfigured?'One-time authorization enables automatic cloud saves.':'Progress saved locally. Google authorization is required.');
+      if (needsReconnect) setStatus((firstPartyAvailable||serverConfigured)?'Sign in once to enable automatic cloud saves.':'Progress saved locally. Google sign-in is required.');
     }
   }
   async function resume() {
     if (probing || busy || !ready) return;
+    clearTimeout(resumeTimer);
+    if(connected&&serverSession)return;
     if (!SERVER) {resumeLegacy();return;}
     probing=true;renderButton();
     const g=generation;
@@ -417,20 +443,34 @@
       const data=await response.json();
       if(g!==generation)return;
       serverConfigured=!!data.configured;
-      if(data.account && serverConfigured && !read(localStorage,SIGNED_OUT_KEY,false) &&
+      firstPartyAvailable=!!data.persistent;
+      if(data.account && (serverConfigured||firstPartyAvailable) && !read(localStorage,SIGNED_OUT_KEY,false) &&
          (!remembered || remembered===data.account)) {
         generation++;controller.abort();controller=new AbortController();
         clearTimeout(expiryTimer);
         account=remembered=data.account;put(localStorage,LOGIN_KEY,remembered);
+        put(localStorage,PERSISTENT_KEY,account);
         remove(sessionStorage,SESSION_KEY);
         accessToken='';expiresAt=0;fileId='';
         serverSession=connected=true;needsReconnect=false;initialSync=true;dirty=true;
         pendingAccountSwitch=!!owner&&owner!==account;
         setStatus('Checking saved progress…');queue(0);return;
       }
-      if(!connected)resumeLegacy();
+      if(!connected) {
+        remove(localStorage,PERSISTENT_KEY);
+        resumeLegacy();
+      } else if(firstPartyAvailable&&accessToken&&expiresAt>now()+15000) {
+        // Upgrade a valid browser-only Google session automatically.
+        void connect(accessToken,expiresAt,account);
+      }
     } catch {
-      if(g===generation && !connected)resumeLegacy();
+      if(g===generation && !connected) {
+        if(remembered && read(localStorage,PERSISTENT_KEY,'')===remembered) {
+          needsReconnect=false;
+          setStatus('Saved locally · cloud will reconnect automatically');
+          resumeTimer=setTimeout(resume,15000);
+        } else resumeLegacy();
+      }
     } finally {probing=false;renderButton();}
   }
   function foreground() {
@@ -439,6 +479,7 @@
     if(connected) {
       // Pull changes from other devices only when entering/resuming, not after each word.
       if(!busy)initialSync=true;
+      if(SERVER&&!serverSession&&!busy)void resume();
       queue(0);
     } else if(remembered || SERVER) void resume();
   }

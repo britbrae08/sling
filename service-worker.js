@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v52-double-motion';
+const CACHE_NAME = 'faithwords-v53-persistent-account';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './menu-v40.css',
@@ -44,7 +44,7 @@ const APP_SHELL = [
   './word-feedback-v10.js',
   './mix-animation-v11.js?v=52',
   './board-pan-v13.js?v=52',
-  './account-sync-v13.js?v=50',
+  './account-sync-v13.js?v=53',
   './hud-v33.js?v=35',
   './manifest.webmanifest',
   './icon.svg',
