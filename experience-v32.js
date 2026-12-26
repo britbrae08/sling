@@ -393,6 +393,7 @@
     temporary.hintedByLevel ||= {};
     delete temporary.foundWords[index];
     delete temporary.hintedByLevel[index];
+    if(temporary.rewards?.attempts)delete temporary.rewards.attempts[index];
     game.importProgress(temporary);
     completionHintUses = 0;
     applySpecialModeUI();
@@ -418,6 +419,11 @@
     // but temporary level completion never skips the normal journey.
     restored.hintPoints = Math.max(0, Math.min(config.maxHintPoints, Number(current.hintPoints) || 0));
     restored.bonusWords = mergeBonusWords(restored.bonusWords, current.bonusWords);
+    if(window.FaithWordsRewardsCore){
+      const attempts=restored.rewards?.attempts||{};
+      restored.rewards=window.FaithWordsRewardsCore.merge(restored.rewards,current.rewards,true);
+      restored.rewards.attempts=attempts;
+    }
 
     specialMode = null;
     sessionStorage.removeItem(SPECIAL_SESSION_KEY);
@@ -442,6 +448,8 @@
     }
     if (backup?.progress && window.FaithWordsGame?.importProgress) {
       window.FaithWordsSessionMode = 'normal';
+      const interrupted=window.FaithWordsGame.exportProgress();
+      if(window.FaithWordsRewardsCore){const attempts=backup.progress.rewards?.attempts||{};backup.progress.rewards=window.FaithWordsRewardsCore.merge(backup.progress.rewards,interrupted.rewards,true);backup.progress.rewards.attempts=attempts;}
       window.FaithWordsGame.importProgress(backup.progress);
       localStorage.removeItem(SPECIAL_BACKUP_KEY);
       sessionStorage.removeItem(SPECIAL_SESSION_KEY);
@@ -597,6 +605,10 @@
     const hintsUsed = Number(detail.hintsUsed ?? completionHintUses) || 0;
     const statParts = [`<span>${bonusCount} extra word${bonusCount === 1 ? '' : 's'}</span>`, `<span>${hintsUsed} hint${hintsUsed === 1 ? '' : 's'} used</span>`];
     if (detail.hardBonus > 0) statParts.push(`<span class="hard-reward">HARD +${detail.hardBonus} Hint Points</span>`);
+    if(detail.stars)statParts.unshift(`<span class="fw-review-stars">${'★'.repeat(detail.stars)}${'☆'.repeat(3-detail.stars)}</span>`);
+    if(detail.longestCombo)statParts.push(`<span>Best combo ${detail.longestCombo}</span>`);
+    statParts.push(`<span>${Number(detail.invalidGuesses)||0} invalid guesses</span>`);
+    if(detail.sectionDone)statParts.push(`<span class="hard-reward">Journey milestone${detail.sectionBonus?` • +${detail.sectionBonus} Hint Points`:''}</span>`);
     extras.stats.innerHTML = statParts.join('');
 
     const saveButton = extras.actions.querySelector('#saveVerseButton');

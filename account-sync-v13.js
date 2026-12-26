@@ -134,6 +134,7 @@
     }
     result.unlocked = Math.max(Number(local.unlocked)||1,Number(remote.unlocked)||1);
     result.hintPoints = Math.max(0,Math.min(200,Number(preferred.hintPoints)||0));
+    if(window.FaithWordsRewardsCore)result.rewards=window.FaithWordsRewardsCore.merge(local.rewards,remote.rewards,preferLocal);
     return result;
   }
   function applyProgress(progress) {

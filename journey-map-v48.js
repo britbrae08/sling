@@ -244,6 +244,13 @@
       const number=el('strong','journey-stop-number',String(n+1));
       const marker=el('span','journey-stop-marker',state==='completed'?'✓':state==='next'?'▶':'🔒');marker.setAttribute('aria-hidden','true');
       button.append(number,marker);
+      if(state==='completed'){
+        const stars=Math.max(1,Math.min(3,Number(normal?.rewards?.stars?.[n])||1));
+        marker.textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+        marker.classList.add('journey-stars');
+        button.setAttribute('aria-label',button.getAttribute('aria-label')+', '+stars+' stars');
+      }
+      if(state==='completed'&&window.FaithWordsLastCompletion?.levelNumber===n+1)button.classList.add('fw-map-earned');
       if(hard){const tag=el('span','journey-stop-hard','HARD');tag.setAttribute('aria-hidden','true');button.append(tag);}
       if(state!=='locked')button.addEventListener('click',()=>{
         const latest=normalSnapshot(window.FaithWordsGame?.exportProgress?.()||normal);
@@ -258,7 +265,8 @@
     const legend=el('div','journey-map-legend');
     for(const [cls,label] of [['completed','Completed'],['next','Next'],['locked','Locked']]){const item=el('span','journey-legend-item');item.append(el('i','journey-dot '+cls),el('span','',label));legend.append(item);}
     const hint=el('p','journey-map-hint','Swipe left or right for more maps · Tap an unlocked stop to play.');
-    host.append(nav,heading,map,legend,hint);
+    const milestone=el('div','fw-map-milestone',completed===end-first?'✦ Journey reward earned · +50 XP'+(end%50===0?' · major milestone':''):'◆ Section reward · complete all '+(end-first)+' levels for +50 XP and bonus hints');
+    host.append(nav,heading,map,legend,milestone,hint);
     host.scrollTop=0;
   }
   function render(data) {

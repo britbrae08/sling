@@ -695,6 +695,49 @@
     if(toneStart<0||toneEnd<4)throw new Error('Tone renderer missing');
     source=source.slice(0,toneStart)+"  function tone() {\n    if (soundEnabled) window.FaithWordsHarp?.play('gentle');\n  }"+source.slice(toneEnd);
 
+    // Reward state is part of normal progress, not a separate local account.
+    completionReplace('        hardRewards: raw.hardRewards || {}','        hardRewards: raw.hardRewards || {},\n        rewards: raw.rewards || null');
+    completionReplace(
+      '  function currentLevel() { return levels[levelIndex]; }',
+      `  function rewardNote(type,word='') {
+    const result=window.FaithWordsRewardsCore?.note(save,levelIndex,{type,word,mode:window.FaithWordsSessionMode||'normal'},levels);
+    if(result)window.dispatchEvent(new CustomEvent('faithwords-reward-event',{detail:{type,word,index:levelIndex,attempt:result,mode:window.FaithWordsSessionMode||'normal'}}));
+    return result;
+  }
+  function currentLevel() { return levels[levelIndex]; }`
+    );
+    completionReplace(
+      '    hintUseCount = 0;\n    selected = [];',
+      '    hintUseCount = 0;\n    window.FaithWordsRewardsCore?.start(save,levelIndex,!!(found.size||hintedCells.size),!!save.completed[levelIndex]);\n    selected = [];'
+    );
+    completionReplace('      found.add(index);\n      flashMessage(word, false);',
+      "      found.add(index);\n      rewardNote('word',word);\n      flashMessage(word, false);");
+    completionReplace('      save.bonusWords[levelIndex] = [...bonusWords];',
+      "      save.bonusWords[levelIndex] = [...bonusWords];\n      rewardNote('bonus',word);");
+    completionReplace("    flashMessage(penalty ? 'Not in the dictionary • -1 HINT POINT' : 'Not in the dictionary', true, 1600);",
+      "    rewardNote('invalid');\n    flashMessage(penalty ? 'Not in the dictionary • -1 HINT POINT' : 'Not in the dictionary', true, 1600);");
+    completionReplace('    hintUseCount += 1;',
+      "    hintUseCount += 1;\n    rewardNote('hint');");
+    completionReplace('    save.completed[levelIndex] = true;\n    delete save.foundWords?.[levelIndex];',
+      `    save.completed[levelIndex] = true;
+    const rewardAttempt=rewardNote('complete');
+    let sectionBonus=0;
+    const sectionFirst=Math.floor(levelIndex/10)*10;
+    const sectionEnd=Math.min(levels.length,sectionFirst+10);
+    const sectionDone=hardEligible&&!wasCompleted&&Array.from({length:sectionEnd-sectionFirst},(_,i)=>save.completed[sectionFirst+i]).every(Boolean);
+    if(sectionDone){
+      const previous=save.hintPoints;
+      save.hintPoints=Math.min(MAX_HINT_POINTS,previous+(sectionEnd%50===0?15:5));
+      sectionBonus=save.hintPoints-previous;
+      ui.bonusCount.textContent=save.hintPoints;
+    }
+    delete save.foundWords?.[levelIndex];`
+    );
+    completionReplace('      hintsUsed: hintUseCount,\n      bonusWordsFound: levelBonusSet().size,',
+      '      hintsUsed: rewardAttempt?.h ?? hintUseCount,\n      invalidGuesses: rewardAttempt?.e || 0,\n      longestCombo: rewardAttempt?.best || 0,\n      attemptBonusWords: rewardAttempt?.b || 0,\n      stars: hardEligible ? Math.max(1,save.rewards?.stars?.[levelIndex]||1) : 0,\n      sectionDone,sectionBonus,\n      bonusWordsFound: levelBonusSet().size,');
+    completionReplace('    exportProgress() {',
+      '    updateRewards(change) {\n      if ((window.FaithWordsSessionMode||"normal")!=="normal" || typeof change!=="function" || !window.FaithWordsRewardsCore)return false;\n      change(window.FaithWordsRewardsCore.ensure(save));\n      persist();return true;\n    },\n    applyCloudRewards(rewards) {\n      if ((window.FaithWordsSessionMode||"normal")!=="normal" || !window.FaithWordsRewardsCore)return false;\n      const merged=window.FaithWordsRewardsCore.merge(save.rewards,rewards,true);\n      if(JSON.stringify(save.rewards)===JSON.stringify(merged))return false;\n      save.rewards=merged;persist();return true;\n    },\n    exportProgress() {');
+
     const script = document.createElement('script');
     script.textContent = `${source}\n//# sourceURL=faithwords-runtime-v32.js`;
     document.head.appendChild(script);
