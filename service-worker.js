@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v74-grand-prize';
+const CACHE_NAME = 'faithwords-v75-search-about';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -41,6 +41,7 @@ const APP_SHELL = [
   './completion-fit-v69.css',
   './header-v70.css',
   './grand-prize-v74.css',
+  './about-faithwords-v75.css',
   './grand-prize-certificate-v74.svg',
   './grand-prize-trophy-v74.svg',
   './reward-core-v60.js?v=74',
