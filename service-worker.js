@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v73-leaderboard';
+const CACHE_NAME = 'faithwords-v74-grand-prize';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -40,15 +40,18 @@ const APP_SHELL = [
   './menu-skins-v68.css',
   './completion-fit-v69.css',
   './header-v70.css',
-  './reward-core-v60.js?v=68',
-  './rewards-ui-v60.js?v=73',
+  './grand-prize-v74.css',
+  './grand-prize-certificate-v74.svg',
+  './grand-prize-trophy-v74.svg',
+  './reward-core-v60.js?v=74',
+  './rewards-ui-v60.js?v=74',
   './levels-v12.js',
   './levels-tuning-v13.js',
   './levels-extra-v37.js?v=37',
   './level-quality-v32.js?v=32.1',
   './faithwords-config-v32.js?v=68',
   './lexicon-v32.js?v=32.1',
-  './game-runtime-v3.js?v=71',
+  './game-runtime-v3.js?v=74',
   './gesture-trace-v36.js?v=36',
   './experience-v32.js?v=71',
   './game-v3.js',

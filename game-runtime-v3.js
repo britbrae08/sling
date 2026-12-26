@@ -722,6 +722,7 @@
       "    hintUseCount += 1;\n    rewardNote('hint');");
     completionReplace('    save.completed[levelIndex] = true;\n    delete save.foundWords?.[levelIndex];',
       `    save.completed[levelIndex] = true;
+    if((window.FaithWordsSessionMode||'normal')==='normal')window.FaithWordsRewardsCore?.awardGrandPrize(save);
     const rewardAttempt=rewardNote('complete');
     let sectionBonus=0;
     const sectionFirst=Math.floor(levelIndex/10)*10;

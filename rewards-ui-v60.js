@@ -52,11 +52,61 @@ function refresh({silent=false}={}){
   comboChip.hidden=c<2;comboChip.textContent=c+' WORD COMBO';
  }
  if(dialog?.open&&tab!=='rush'&&tab!=='friends')render();
+ checkGrand(p);
 }
 function closeMenu(){const menu=$('audioMenu');if(menu?.classList.contains('open')){$('menuButton')?.click();}}
 function open(which='overview'){if(!dialog)return;closeMenu();tab=which;if(!dialog.open){try{dialog.showModal()}catch{dialog.setAttribute('open','')}}if(tab==='friends'){leaderboard=null;loadLeaderboard();}else render();}
 function changeTab(which){if(rush&&which!=='rush')finishRush('Run ended');tab=which;if(tab==='friends'){leaderboard=null;loadLeaderboard();}else render();}
+// All 300 normal journey levels are required; daily modes never qualify.
+const certificate='grand-prize-certificate-v74.svg',trophy='grand-prize-trophy-v74.svg';
+const dateLabel=value=>{const d=new Date(value);return Number.isFinite(d.getTime())?d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):''};
+function prizeImage(src,alt,cls){const img=el('img',cls);img.src=src;img.alt=alt;return img;}
+function grandProgress(p){
+ const n=R.grandCount(p),card=panel('Journey to Level 300',n+' / 300 levels completed');
+ const progress=bar(n,300);progress.classList.add('fw-grand-progress');progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','Completed journey levels');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax','300');progress.setAttribute('aria-valuenow',String(n));
+ card.append(progress,el('p','fw-reward-muted',n===300?'100% · Journey complete':(n/3).toFixed(1)+'% · '+(300-n)+' levels remaining'));return card;
+}
+function grandAchievement(p){
+ if(R.grandCount(p)!==300||!p.rewards?.grandPrize?.at)return null;
+ const card=panel('Grand Prize · 300 levels complete','Achieved '+dateLabel(p.rewards.grandPrize.at));
+ card.classList.add('fw-grand-achievement');
+ const frame=el('div','fw-grand-frame');frame.append(prizeImage(certificate,'FaithWords Grand Prize Certificate — 300 levels complete','fw-grand-cert'),el('div','fw-grand-shimmer'));
+ card.append(frame,prizeImage(trophy,'Grand Prize trophy','fw-grand-trophy'),el('p','fw-grand-honor','Grand Prize Winner · Master of the Journey'));
+ return card;
+}
+let grandShowing=false;
+function showGrandPrize(){
+ if(grandShowing)return;
+ grandShowing=true;
+ const overlay=el('dialog','fw-grand-reveal');
+ overlay.setAttribute('aria-label','Congratulations! You completed all 300 levels of FaithWords.');
+ const stage=el('div','fw-grand-stage');
+ stage.append(el('h2','','Congratulations!'),prizeImage(trophy,'Grand Prize trophy','fw-grand-reveal-trophy'),prizeImage(certificate,'FaithWords Grand Prize Certificate','fw-grand-reveal-cert'),el('p','','All 300 levels complete'));
+ const rays=el('div','fw-grand-rays');rays.setAttribute('aria-hidden','true');overlay.append(rays);
+ for(let i=0;i<48;i++){const spark=el('i','fw-grand-star');spark.style.setProperty('--x',((i*37)%101)+'%');spark.style.setProperty('--y',((i*61+11)%101)+'%');spark.style.setProperty('--d',(i%9)*.23+'s');spark.style.setProperty('--size',(6+i%5*3)+'px');overlay.append(spark)}
+ overlay.append(stage);document.body.append(overlay);
+ let endTimer,fadeTimer;
+ const close=()=>{clearTimeout(endTimer);clearTimeout(fadeTimer);overlay.remove();grandShowing=false;};
+ overlay.addEventListener('cancel',e=>{e.preventDefault();close()});overlay.addEventListener('close',close,{once:true});
+ try{overlay.showModal()}catch{overlay.setAttribute('open','')}
+ window.FaithWordsWordFanfare?.clear();
+ window.FaithWordsHarp?.play('grand');
+ fadeTimer=setTimeout(()=>overlay.classList.add('fw-grand-exit'),7000);
+ endTimer=setTimeout(close,7600);
+}
+let prizeUpdating=false;
+function checkGrand(p){
+ if(prizeUpdating||grandShowing||!normal()||R.grandCount(p)!==300||p.rewards?.grandPrize?.seen)return;
+ // Persist the one-time flag before displaying to prevent a reload/replay from duplicating it.
+ prizeUpdating=true;
+ try{
+  const award=R.awardGrandPrize(p);
+  if(award&&game()?.updateRewards?.(r=>{r.grandPrize={...award,seen:true}}))showGrandPrize();
+ }finally{prizeUpdating=false;}
+}
+
 function overview(p,r,s){
+ body.append(grandProgress(p));
  const rank=R.ranks[s.rank],next=R.ranks[s.rank+1];
  const card=panel('✦ '+rank[0],s.xp.toLocaleString()+' lifetime XP');
  card.append(bar(s.xp-rank[1],next?next[1]-rank[1]:1),el('p','fw-reward-muted',next?(next[1]-s.xp).toLocaleString()+' XP to '+next[0]:'Highest rank reached'));
@@ -68,6 +118,7 @@ function overview(p,r,s){
  guide.append(el('p','fw-reward-muted','Earn 1 XP per letter, +6 for Brilliant Words, combo milestones, 30 XP per completed level, extra XP for stars, and fixed challenge rewards. Repeating an already credited answer does not earn its word XP again.'));body.append(guide);
 }
 function trophyRoom(s){
+ const p=progress();body.append(grandProgress(p));const prize=grandAchievement(p);if(prize)body.append(prize);
  const earned=new Set(owned(s).map(t=>t.id)),card=panel('Trophy room',earned.size+' of '+R.trophies.length+' collected');
  const grid=el('div','fw-trophy-grid');
  for(const t of R.trophies){const ok=earned.has(t.id),tile=el('div','fw-trophy'+(ok?' earned':'')),icon=el('div','fw-trophy-medal',ok?t.icon:'◇');
@@ -193,7 +244,7 @@ function friendsPage(){
  const table=el('table','fw-leaderboard-table');table.setAttribute('aria-label','Global FaithWords leaderboard');
  const thead=el('thead'),tr=el('tr');for(const label of ['Rank','Name','Points']){const th=el('th','',label);th.scope='col';tr.append(th)}thead.append(tr);table.append(thead);
  const tbody=el('tbody');
- for(const row of leaderboard.rows||[]){const tr=el('tr');tr.append(el('td','',String(row.rank)),el('td','',String(row.name)),el('td','',Number(row.points).toLocaleString()));tbody.append(tr)}
+ for(const row of leaderboard.rows||[]){const tr=el('tr'),name=el('td','',String(row.name));if(row.grandPrizeAwardedAt&&dateLabel(row.grandPrizeAwardedAt)){const award=el('div','fw-grand-leaderboard');award.append(prizeImage(certificate,'Grand Prize certificate','fw-grand-mini'),el('small','','Achieved '+dateLabel(row.grandPrizeAwardedAt)));name.append(award);}tr.append(el('td','',String(row.rank)),name,el('td','',Number(row.points).toLocaleString()));tbody.append(tr)}
  table.append(tbody);p.append(table);
  if(!leaderboard.rows?.length)p.append(el('p','fw-reward-muted','No players have chosen a display name yet.'));
  const controls=el('div','fw-reward-row');
