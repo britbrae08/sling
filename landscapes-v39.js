@@ -16,7 +16,7 @@
     ['#b7bbd7','#f0d8d0','#c1b9ce','#9b9fb8','#777f9c','#abbad2','#fff0d1']
   ];
   const style = document.createElement('style');
-  style.textContent = `body::before{inset:-9px!important;background-image:var(--level-landscape)!important;background-size:cover!important;background-position:center!important;filter:blur(2.5px)!important;transform:none!important;transition:opacity .4s ease!important}body::after{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(246,243,225,.06) 55%,rgba(22,43,40,.12))!important}`;
+  style.textContent = `body::before{inset:-9px!important;background-image:var(--level-landscape)!important;background-size:cover!important;background-position:center!important;filter:blur(2.5px)!important;transform:none!important;transition:opacity .8s ease!important}body::after{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(246,243,225,.06) 55%,rgba(22,43,40,.12))!important}`;
   document.head.append(style);
   let previous = 0;
   function draw() {

@@ -44,7 +44,7 @@
     // Do not disable the button. Older mobile browsers can fail while starting
     // a Web Animation; disabling first could leave the Mix control stuck.
     clearTimeout(unlockTimer);
-    unlockTimer = setTimeout(clearMixState, reduced ? 260 : 900);
+    unlockTimer = setTimeout(clearMixState, reduced ? 260 : 1800);
 
     let longest = 0;
 
@@ -65,8 +65,8 @@
       const length = Math.max(1, distance);
       const perpX = (-dy / length) * curve;
       const perpY = (dx / length) * curve;
-      const delay = reduced ? 0 : index * 42;
-      const duration = reduced ? 180 : 500 + Math.min(130, distance * .45);
+      const delay = reduced ? 0 : index * 84;
+      const duration = reduced ? 180 : 1000 + Math.min(260, distance * .9);
       longest = Math.max(longest, delay + duration);
 
       if (typeof button.animate !== 'function') return;
@@ -99,7 +99,7 @@
     });
 
     clearTimeout(unlockTimer);
-    unlockTimer = setTimeout(clearMixState, Math.max(240, longest + 60));
+    unlockTimer = setTimeout(clearMixState, Math.max(240, longest + 120));
   }
 
   // Capture old positions before the game engine performs its synchronous mix.

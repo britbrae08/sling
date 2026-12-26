@@ -34,7 +34,7 @@
       spark.style.setProperty('--x', `${Math.cos(angle) * distance}px`);
       spark.style.setProperty('--y', `${Math.sin(angle) * distance}px`);
       document.body.append(spark);
-      setTimeout(() => spark.remove(), 700);
+      setTimeout(() => spark.remove(), 1400);
     }
   }
 
@@ -64,7 +64,7 @@
       spark.className = 'hint-reward-spark';
       spark.style.setProperty('--angle', `${i * 30}deg`);
       spark.style.setProperty('--distance', `${46 + (i % 4) * 8}px`);
-      spark.style.setProperty('--delay', `${i * 16}ms`);
+      spark.style.setProperty('--delay', `${i * 32}ms`);
       flyer.append(spark);
     }
 
@@ -83,20 +83,20 @@
         { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.56) rotate(12deg)`, opacity: .95, offset: .88 },
         { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.2) rotate(20deg)`, opacity: 0 }
       ],
-      { duration: reduced ? 480 : 1120, easing: 'cubic-bezier(.18,.82,.24,1)', fill: 'forwards' }
+      { duration: reduced ? 480 : 2240, easing: 'cubic-bezier(.18,.82,.24,1)', fill: 'forwards' }
     );
 
-    const impactDelay = reduced ? 250 : 940;
+    const impactDelay = reduced ? 250 : 1880;
     setTimeout(() => {
       pill.classList.remove('hint-reward-hit');
       void pill.offsetWidth;
       pill.classList.add('hint-reward-hit');
       burstAtTarget(targetRect);
-      setTimeout(() => pill.classList.remove('hint-reward-hit'), 820);
+      setTimeout(() => pill.classList.remove('hint-reward-hit'), reduced ? 820 : 1640);
     }, impactDelay);
 
     animation.addEventListener('finish', () => flyer.remove(), { once: true });
-    setTimeout(() => flyer.remove(), 1500);
+    setTimeout(() => flyer.remove(), reduced ? 1500 : 3000);
   }
 
   const observer = new MutationObserver(() => {

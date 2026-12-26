@@ -70,7 +70,7 @@
         { transform: `translate3d(${fromX}px, ${fromY}px, 0)` },
         { transform: 'translate3d(0,0,0)' }
       ], {
-        duration: 240,
+        duration: 480,
         easing: 'cubic-bezier(.2,.8,.2,1)',
         fill: 'none'
       });

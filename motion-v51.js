@@ -10,7 +10,7 @@
     for(const c of [...node.classList])if(c.startsWith('fw-motion-'))node.classList.remove(c);
     void node.offsetWidth;
     node.classList.add(cls);
-    timers.set(node,setTimeout(()=>node.classList.remove(cls),duration));
+    timers.set(node,setTimeout(()=>node.classList.remove(cls),duration*2));
   }
   function observeText(id,handler) {
     const node=byId(id);if(!node)return;
@@ -35,9 +35,9 @@
       p.style.left=(rect.left+rect.width/2)+'px';p.style.top=(rect.top+rect.height/2)+'px';
       p.style.setProperty('--particle-x',Math.cos(angle)*distance+'px');
       p.style.setProperty('--particle-y',Math.sin(angle)*distance+'px');
-      p.style.setProperty('--particle-delay',(n%4)*18+'ms');
+      p.style.setProperty('--particle-delay',(n%4)*36+'ms');
       document.body.appendChild(p);
-      setTimeout(()=>p.remove(),700);
+      setTimeout(()=>p.remove(),1400);
     }
   }
   let initialized=false, lastLevel='';

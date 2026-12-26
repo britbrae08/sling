@@ -67,7 +67,7 @@
     toast.classList.remove('show');
     void toast.offsetWidth;
     toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 1600);
+    setTimeout(() => toast.classList.remove('show'), 3200);
   }
 
   /* ---------- Preferences ---------- */
@@ -587,7 +587,7 @@
     if (!extras || !level) return;
 
     document.body.classList.add('level-reveal-glow');
-    setTimeout(() => document.body.classList.remove('level-reveal-glow'), 760);
+    setTimeout(() => document.body.classList.remove('level-reveal-glow'), 1520);
 
     const prompt = config.carryPrompt(level);
     extras.carry.innerHTML = `<strong>Carry this with you</strong>${prompt}`;
