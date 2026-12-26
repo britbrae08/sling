@@ -164,7 +164,7 @@ window.addEventListener('faithwords-reward-event',e=>{
  const d=e.detail||{};if(!normal())return;
  if(['word','bonus'].includes(d.type)){
   const name=R.classify(d.word,levels),n=d.attempt?.c||0;
-  if([3,5,10,20].includes(n)){announce(n+' WORD COMBO',({3:'On a roll!',5:'Wonderful!',10:'Unstoppable!',20:'Masterful!'})[n]);window.FaithWordsHarp?.play('combo');}
+  if([3,5,10,20].includes(n)){announce(n+' WORD COMBO',({3:'On a roll!',5:'Wonderful!',10:'Unstoppable!',20:'Masterful!'})[n]);if(d.word.length<5)window.FaithWordsHarp?.play('combo');}
   if(d.word.length<5&&comboChip){comboChip.textContent=name+' · '+n+' combo';comboChip.hidden=false;}
   if(comboChip&&n>=2){comboChip.textContent=n+' WORD COMBO';comboChip.hidden=false;}
  }else if(d.type==='invalid'&&comboChip){comboChip.hidden=true;}
@@ -172,11 +172,7 @@ window.addEventListener('faithwords-reward-event',e=>{
 window.addEventListener('faithwords-level-completed',e=>{
  const d=e.detail||{};if(!d.stars)return;
  if(d.sectionDone)announce('Journey section complete!','+50 XP'+(d.sectionBonus?' · +'+d.sectionBonus+' Hint Points':''),'major');
- const overlay=$('completeOverlay');if(!overlay)return;
- const parent=$('completeLevelLabel')?.parentElement||overlay;
- review?.remove();review=el('div','fw-level-review');
- const stars=el('strong','fw-review-stars','★'.repeat(d.stars)+'☆'.repeat(3-d.stars));review.append(stars,el('span','',d.stars===3?'Outstanding!':'Journey completed'),el('small','',(d.attemptBonusWords||0)+' bonus words · '+(d.longestCombo||0)+' best combo'));
- parent.append(review);
+ if(d.stars===3&&!d.sectionDone)announce('★ ★ ★  Outstanding!','Perfect level · no hints or invalid guesses');
 });
 function ready(n=0){if(game()?.exportProgress)install();else if(n<160)setTimeout(()=>ready(n+1),50);}
 window.FaithWordsRewardsUI={open,refresh};ready();

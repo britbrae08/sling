@@ -30,7 +30,9 @@
     const inner=document.createElement('div');inner.className='fw-fanfare-ring inner';
     const glow=document.createElement('div');glow.className='fw-fanfare-glow';
     const badge=document.createElement('div');badge.className='fw-fanfare-badge';
-    badge.textContent='✦ '+word.length+'-LETTER WORD! ✦';
+    const classification=window.FaithWordsRewardsCore?.classify(word,window.FaithWordsLevels)||'Excellent';
+    layer.dataset.classification=classification.toLowerCase();
+    badge.textContent='✦ '+classification.toUpperCase()+' · '+word.length+' ✦';
     layer.append(glow,ring,inner,badge);
     for(let i=0;i<18;i++){
       const spark=document.createElement('i');spark.className='fw-fanfare-spark';
@@ -51,6 +53,6 @@
     // temporary dictionary outages which are not a player's mistake.
     if(/Dictionary unavailable/i.test(text))return;
     if(result.kind==='fanfare')showFanfare(result.word);
-    if(result.kind)window.FaithWordsHarp?.play(result.kind);
+    if(result.kind){const special=result.kind==='fanfare'&&window.FaithWordsRewardsCore?.classify(result.word,window.FaithWordsLevels)==='Brilliant';window.FaithWordsHarp?.play(special?'brilliant':result.kind);}
   });
 })();

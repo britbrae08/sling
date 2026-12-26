@@ -42,3 +42,7 @@ body.reduced-motion .fw-longword-fanfare :is(.fw-fanfare-glow,.fw-fanfare-ring,.
   .fw-longword-fanfare .fw-fanfare-badge{animation:none!important;transform:translateX(-50%)}
   .fw-longword-fanfare :is(.fw-fanfare-glow,.fw-fanfare-ring,.fw-fanfare-spark){display:none!important;animation:none!important}
 }
+
+.fw-longword-fanfare[data-classification=brilliant] .fw-fanfare-badge{background:linear-gradient(135deg,#d9ffef,#8fcdbf);border-color:#e7fff6;color:#18574d}
+.fw-longword-fanfare[data-classification=brilliant] .fw-fanfare-ring{border-color:#c7fff0;box-shadow:0 0 18px #60c1af99}
+.fw-longword-fanfare[data-classification=amazing] .fw-fanfare-badge{background:linear-gradient(135deg,#f4eaff,#d2b8ef);color:#583d74}
