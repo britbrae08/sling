@@ -225,6 +225,14 @@
     const detail=el('span','journey-map-count',completed+' / '+(end-first)+' completed');
     heading.append(title,detail);
     const map=el('div','journey-map');map.setAttribute('role','group');map.setAttribute('aria-label',name+' journey, '+routeName+', levels '+(first+1)+' to '+end);map.innerHTML=svg;
+    const art=map.querySelector('svg');
+    if(art){
+      const ns='http://www.w3.org/2000/svg';
+      const frontier=levels.findIndex((_,n)=>!normal?.completed?.[n]);
+      const lit=frontier<0?stops.length:Math.max(0,Math.min(stops.length,frontier-first+1));
+      if(lit>1){const line=document.createElementNS(ns,'path');line.setAttribute('d',pathForStops(stops.slice(0,lit)));line.setAttribute('fill','none');line.setAttribute('stroke','#fff0a3');line.setAttribute('stroke-width','7');line.setAttribute('stroke-linecap','round');line.setAttribute('class','fw-lit-trail');art.append(line);}
+      if(frontier>=first&&frontier<end){const [x,y]=stops[frontier-first];const lantern=document.createElementNS(ns,'g');lantern.setAttribute('transform','translate('+x+' '+(y-43)+')');lantern.setAttribute('class','fw-map-lantern');lantern.innerHTML='<circle r="17" fill="#ffdc75" opacity=".22"/><path d="M-7 -5H7L5 10H-5Z" fill="#ffe19a" stroke="#956a35" stroke-width="2"/><path d="M-8 -5H8M-6 10H6M-3 -6V-11H3V-6" stroke="#805529" stroke-width="2" fill="none"/>';art.append(lantern);}
+    }
     map.tabIndex=0;
     map.setAttribute('aria-roledescription','Swipeable journey map');
     if(direction)map.classList.add(direction>0?'journey-slide-next':'journey-slide-prev');
@@ -265,7 +273,7 @@
     const legend=el('div','journey-map-legend');
     for(const [cls,label] of [['completed','Completed'],['next','Next'],['locked','Locked']]){const item=el('span','journey-legend-item');item.append(el('i','journey-dot '+cls),el('span','',label));legend.append(item);}
     const hint=el('p','journey-map-hint','Swipe left or right for more maps · Tap an unlocked stop to play.');
-    const milestone=el('div','fw-map-milestone',completed===end-first?'✦ Journey reward earned · +50 XP'+(end%50===0?' · major milestone':''):'◆ Section reward · complete all '+(end-first)+' levels for +50 XP and bonus hints');
+    const milestone=el('div','fw-map-milestone',completed===end-first?'🏆 Journey reward earned · +50 XP'+(end%50===0?' · major milestone +100 XP':''):'▣ Section treasure · complete all '+(end-first)+' levels for +50 XP and bonus hints');
     host.append(nav,heading,map,legend,milestone,hint);
     host.scrollTop=0;
   }

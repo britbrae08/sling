@@ -607,6 +607,8 @@
     if (detail.hardBonus > 0) statParts.push(`<span class="hard-reward">HARD +${detail.hardBonus} Hint Points</span>`);
     if(detail.stars)statParts.unshift(`<span class="fw-review-stars">${'★'.repeat(detail.stars)}${'☆'.repeat(3-detail.stars)}</span>`);
     if(detail.longestCombo)statParts.push(`<span>Best combo ${detail.longestCombo}</span>`);
+    if(detail.bestStars>detail.stars)statParts.push(`<span>Personal best: ${detail.bestStars} stars</span>`);
+    if(detail.xpEarned)statParts.push(`<span class="hard-reward">+${detail.xpEarned} XP</span>`);
     statParts.push(`<span>${Number(detail.invalidGuesses)||0} invalid guesses</span>`);
     if(detail.sectionDone)statParts.push(`<span class="hard-reward">Journey milestone${detail.sectionBonus?` • +${detail.sectionBonus} Hint Points`:''}</span>`);
     extras.stats.innerHTML = statParts.join('');

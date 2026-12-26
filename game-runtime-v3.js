@@ -738,6 +738,11 @@
     completionReplace('    exportProgress() {',
       '    updateRewards(change) {\n      if ((window.FaithWordsSessionMode||"normal")!=="normal" || typeof change!=="function" || !window.FaithWordsRewardsCore)return false;\n      change(window.FaithWordsRewardsCore.ensure(save));\n      persist();return true;\n    },\n    applyCloudRewards(rewards) {\n      if ((window.FaithWordsSessionMode||"normal")!=="normal" || !window.FaithWordsRewardsCore)return false;\n      const merged=window.FaithWordsRewardsCore.merge(save.rewards,rewards,true);\n      if(JSON.stringify(save.rewards)===JSON.stringify(merged))return false;\n      save.rewards=merged;persist();return true;\n    },\n    exportProgress() {');
 
+    completionReplace('    const wasCompleted = !!save.completed[levelIndex];',
+      '    const xpBeforeCompletion=window.FaithWordsRewardsCore?.stats(save,levels).xp||0;\n    const wasCompleted = !!save.completed[levelIndex];');
+    completionReplace('      stars: hardEligible ? Math.max(1,save.rewards?.stars?.[levelIndex]||1) : 0,',
+      '      stars: hardEligible ? (rewardAttempt?.h?1:rewardAttempt?.e?2:3) : 0,\n      bestStars: hardEligible?Math.max(1,save.rewards?.stars?.[levelIndex]||1):0,\n      xpEarned: hardEligible?Math.max(0,(window.FaithWordsRewardsCore?.stats(save,levels).xp||0)-xpBeforeCompletion):0,');
+
     const script = document.createElement('script');
     script.textContent = `${source}\n//# sourceURL=faithwords-runtime-v32.js`;
     document.head.appendChild(script);
