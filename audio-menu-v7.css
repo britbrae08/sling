@@ -59,7 +59,7 @@
   opacity: 0;
   visibility: hidden;
   transform: translateY(-6px) scale(.97);
-  transition: opacity .16s ease, transform .16s ease, visibility .16s ease;
+  transition: opacity 0.32s ease, transform 0.32s ease, visibility 0.32s ease;
 }
 
 .audio-menu.open {
@@ -128,7 +128,7 @@
   border-radius: 999px;
   background: #ddd4c8;
   box-shadow: inset 0 1px 3px rgba(65,50,42,.12);
-  transition: background .16s ease;
+  transition: background 0.32s ease;
 }
 .audio-switch-track::after {
   content: "";
@@ -140,7 +140,7 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 2px 7px rgba(65,50,42,.18);
-  transition: transform .16s ease;
+  transition: transform 0.32s ease;
 }
 .audio-switch input:checked + .audio-switch-track { background: #8fa58d; }
 .audio-switch input:checked + .audio-switch-track::after { transform: translateX(22px); }

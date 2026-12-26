@@ -37,7 +37,7 @@
   font-size: 1rem;
   font-style: normal;
   filter: drop-shadow(0 1px 2px rgba(104,75,24,.22));
-  animation: tokenTwinkle .7s ease-in-out infinite alternate;
+  animation: tokenTwinkle 1.4s ease-in-out infinite alternate;
 }
 
 @keyframes tokenTwinkle {
@@ -55,7 +55,7 @@
   border-radius: 50%;
   background: #f1c45f;
   box-shadow: 0 0 13px rgba(241, 196, 95, .92);
-  animation: hintRewardSpark .78s ease-out forwards;
+  animation: hintRewardSpark 1.56s ease-out forwards;
   animation-delay: var(--delay, 0ms);
 }
 
@@ -66,7 +66,7 @@
 }
 
 .bonus-pill.hint-reward-hit {
-  animation: hintCounterHit .72s cubic-bezier(.18,.9,.25,1.25);
+  animation: hintCounterHit 1.44s cubic-bezier(.18,.9,.25,1.25);
 }
 
 .bonus-pill.hint-reward-hit::after {
@@ -76,11 +76,11 @@
   border-radius: 999px;
   border: 3px solid rgba(224, 179, 83, .8);
   pointer-events: none;
-  animation: hintCounterRing .75s ease-out forwards;
+  animation: hintCounterRing 1.5s ease-out forwards;
 }
 
 .bonus-pill.hint-reward-hit strong {
-  animation: hintCountPop .72s cubic-bezier(.18,.9,.25,1.28);
+  animation: hintCountPop 1.44s cubic-bezier(.18,.9,.25,1.28);
 }
 
 @keyframes hintCounterHit {
@@ -109,7 +109,7 @@
   background: #f1c45f;
   pointer-events: none;
   box-shadow: 0 0 11px rgba(241,196,95,.92);
-  animation: hintImpactBurst .58s ease-out forwards;
+  animation: hintImpactBurst 1.16s ease-out forwards;
 }
 
 @keyframes hintImpactBurst {
@@ -120,5 +120,5 @@
 @media (prefers-reduced-motion: reduce) {
   .hint-reward-spark, .hint-impact-spark { display: none; }
   .hint-reward-token > i { animation: none; }
-  .bonus-pill.hint-reward-hit, .bonus-pill.hint-reward-hit strong { animation-duration: .15s; }
+  .bonus-pill.hint-reward-hit, .bonus-pill.hint-reward-hit strong { animation-duration: 0.3s; }
 }
