@@ -32,7 +32,7 @@ const APP_SHELL = [
   './experience-utils-v32.css?v=52',
   './hud-v33.css?v=34',
   './audio-settings-v12.js',
-  './harp-audio-v58.js?v=65',
+  './harp-audio-v58.js?v=74',
   './longword-fanfare-v59.css?v=65',
   './rewards-v60.css?v=73',
   './night-theme-v64.css?v=67',
