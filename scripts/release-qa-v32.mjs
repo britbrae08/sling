@@ -37,6 +37,7 @@ for (const file of [
   'levels-tuning-v13.js',
   'levels-extra-v37.js',
   'levels-extra-v41.js',
+  'levels-extra-v56.js',
   'level-quality-v32.js',
   'faithwords-config-v32.js',
   'lexicon-v32.js'
@@ -49,12 +50,17 @@ const quality = sandbox.FaithWordsLevelQuality;
 const config = sandbox.FaithWordsConfig;
 const lexicon = sandbox.FaithWordsLexicon;
 
-check(Array.isArray(levels) && levels.length === 200, '200 level definitions load');
+check(Array.isArray(levels) && levels.length === 300, '300 level definitions load');
 check(quality?.version === 32, 'v32 puzzle-quality layer loads');
 check(quality?.summary?.errorCount === 0, 'puzzle-quality audit has zero errors');
 check(config?.version === 32, 'v32 central configuration loads');
 check(lexicon?.version === 32, 'v32 local lexicon loads');
 
+const expansion=levels.slice(200);
+check(expansion.length===100,'100 additional puzzles');
+check(expansion.every((level,i)=>level.letters.length===(i<50?8:9)),'Eight-letter and nine-letter progression');
+check(expansion.every((level,i)=>level.words.length===20+Math.floor(i*6/99)),'Gradual answer-count progression from 20 to 26');
+check(new Set(expansion.map(l=>[...l.letters].sort().join(''))).size===100,'New racks have distinct letter combinations');
 const allowedTiers = new Set(['gentle','steady','challenging','advanced','hard']);
 levels.forEach((level, index) => {
   const number = index + 1;
@@ -79,8 +85,8 @@ check(quality.rules.bonusOnlyWords.includes('PEE'), 'questionable word PEE is cl
 check(lexicon.isBonusOnly('PEE') && lexicon.isAccepted('PEE'), 'bonus-only words validate locally without becoming board answers');
 check(lexicon.excluded.every(word => !lexicon.isAccepted(word)), 'excluded lexicon words cannot be locally accepted');
 
-const expectedHard = Array.from({length:37},(_,i)=>20+i*5);
-check(JSON.stringify([...config.hardLevels]) === JSON.stringify(expectedHard), 'HARD cadence continues every five levels through 200');
+const expectedHard = Array.from({length:57},(_,i)=>20+i*5);
+check(JSON.stringify([...config.hardLevels]) === JSON.stringify(expectedHard), 'HARD cadence continues every five levels through 300');
 check(config.hardCompletionBonus === 2, 'HARD first-completion reward is +2 Hint Points');
 check(config.maxHintPoints === 200, 'Hint Points are capped at 200');
 check(config.hints.nudge === 3 && config.hints.letter === 5 && config.hints.word === 15, 'three hint costs are 3/5/15');
@@ -207,7 +213,7 @@ for(const level of levels) {
     revealCases++;
   }
 }
-check(revealCases>0,'All 200 levels checked for fully revealed final answers');
+check(revealCases>0,'All 300 levels checked for fully revealed final answers');
 
 const monetizationSurface = `${index}\n${experience}`;
 for (const forbidden of ['loot box','loot boxes','diamond currency','energy currency']) {

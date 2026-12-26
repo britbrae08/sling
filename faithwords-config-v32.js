@@ -15,7 +15,7 @@
     window.FaithWordsSessionMode = 'normal';
   }
 
-  const HARD_LEVELS = Object.freeze(Array.from({ length: 37 }, (_, i) => 20 + i * 5));
+  const HARD_LEVELS = Object.freeze(Array.from({ length: Math.max(0, Math.floor(((window.FaithWordsLevels?.length || 300) - 20) / 5) + 1) }, (_, i) => 20 + i * 5));
 
   const journeys = Object.freeze([
     Object.freeze({

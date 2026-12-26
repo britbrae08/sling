@@ -657,6 +657,15 @@
       '    const k = coords.find(coord => !cellIsRevealed(coord));'
     );
 
+    // Larger racks keep distinct hit regions on small touchscreens.
+    completionReplace(
+      '    const count = wheelOrder.length;\n    const radius = count <= 3 ? 104 : count === 4 ? 108 : 112;',
+      '    const count = wheelOrder.length;\n    ui.wheel.dataset.rackSize = String(count);\n    ui.wheel.classList.toggle("dense-rack", count >= 8);\n    const radius = count >= 8 ? 116 : count <= 3 ? 104 : count === 4 ? 108 : 112;'
+    );
+    completionReplace(
+      '    return bestDistance <= maxDistance ? best : null;',
+      '    const hitRadius = wheelOrder.length >= 8 ? Math.min(maxDistance, 33) : maxDistance;\n    return bestDistance <= hitRadius ? best : null;'
+    );
     const script = document.createElement('script');
     script.textContent = `${source}\n//# sourceURL=faithwords-runtime-v32.js`;
     document.head.appendChild(script);

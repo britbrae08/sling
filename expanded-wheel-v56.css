@@ -1,0 +1,9 @@
+/* Larger letter racks: use proportional, clearly separated targets. */
+#letterWheel.dense-rack{container-type:inline-size}
+#letterWheel.dense-rack .letter-btn{
+  --dense-letter:clamp(38px,18cqw,56px);
+  width:var(--dense-letter)!important;height:var(--dense-letter)!important;
+  margin:calc(-.5 * var(--dense-letter)) 0 0 calc(-.5 * var(--dense-letter))!important;
+  font-size:clamp(1.05rem,6.2cqw,1.45rem)!important;
+}
+@supports not (width:1cqw){#letterWheel.dense-rack .letter-btn{width:44px!important;height:44px!important;margin:-22px 0 0 -22px!important;font-size:1.2rem!important}}

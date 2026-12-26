@@ -1,10 +1,12 @@
-const CACHE_NAME = 'faithwords-v55-locked-contrast';
+const CACHE_NAME = 'faithwords-v56-300-levels';
 const APP_SHELL = [
   './levels-extra-v41.js',
+  './levels-extra-v56.js',
+  './expanded-wheel-v56.css',
   './menu-v40.css',
   './wheel-feedback-v47.css',
   './journey-map-v48.css?v=55',
-  './journey-map-v48.js?v=51',
+  './journey-map-v48.js?v=56',
   './motion-v51.js?v=52',
   './motion-v51.css?v=52',
   './landscapes-v39.js?v=52',
@@ -34,9 +36,9 @@ const APP_SHELL = [
   './levels-tuning-v13.js',
   './levels-extra-v37.js?v=37',
   './level-quality-v32.js?v=32.1',
-  './faithwords-config-v32.js?v=41',
+  './faithwords-config-v32.js?v=56',
   './lexicon-v32.js?v=32.1',
-  './game-runtime-v3.js?v=54',
+  './game-runtime-v3.js?v=56',
   './gesture-trace-v36.js?v=36',
   './experience-v32.js?v=52',
   './game-v3.js',
