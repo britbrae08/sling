@@ -18,7 +18,7 @@
 .journey-stop.completed{background:#e6eccc;color:#365842;border-color:#f9f6df;box-shadow:0 5px 0 #67845b,0 8px 10px #28312e40}
 .journey-stop.next{background:#ffdc83;color:#553e15;border-color:#fff2c6;box-shadow:0 5px 0 #bb8a37,0 8px 10px #28312e40}
 .journey-stop.current{outline:3px solid #fff8da;outline-offset:3px;z-index:3}
-.journey-map .journey-stop.locked{background:#30343a;color:#f5f5f5;border-color:#171a1e;opacity:1;cursor:default;box-shadow:0 5px 0 #171a1e,0 8px 10px #0005}
+.journey-map .journey-stop.locked{background:#62666b;color:#f5f5f5;border-color:#484c51;opacity:1;cursor:default;box-shadow:0 5px 0 #484c51,0 8px 10px #34383d40}
 .journey-map .journey-stop.locked .journey-stop-number{color:#f5f5f5}
 .journey-map .journey-stop.locked .journey-stop-marker{font-family:Arial,sans-serif;color:#f5f5f5;filter:grayscale(1) brightness(1.8)}
 .journey-stop-hard{position:absolute;top:-9px;right:-11px;border-radius:6px;padding:3px 4px;background:#9d4941;color:#fff;font:900 8px/1 system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 2px 3px #0003}
@@ -26,7 +26,7 @@
 .journey-map-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:12px 0 0;font:700 11px/1.3 system-ui,sans-serif;color:#655b4d}
 .journey-legend-item{display:flex;align-items:center;gap:5px}
 .journey-dot{width:11px;height:11px;border:1px solid #999;border-radius:50%;background:#d8d7d0}
-.journey-dot.completed{background:#a8c18e}.journey-dot.next{background:#f0c966}.journey-dot.locked{background:#30343a;border-color:#171a1e}
+.journey-dot.completed{background:#a8c18e}.journey-dot.next{background:#f0c966}.journey-dot.locked{background:#62666b;border-color:#484c51}
 .journey-map-hint{text-align:center;margin:6px 0 3px;font:12px/1.3 system-ui,sans-serif;color:#74695c}
 @media(max-width:340px){.journey-map-nav{grid-template-columns:44px minmax(0,1fr) 44px;gap:5px}.journey-stop-hard{right:-7px}.journey-map-count{font-size:10px}}
 @media(prefers-reduced-motion:reduce){#levelDrawer{transition:none!important}}

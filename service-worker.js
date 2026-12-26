@@ -1,11 +1,11 @@
-const CACHE_NAME = 'faithwords-v56-300-levels';
+const CACHE_NAME = 'faithwords-v57-gray-locked-markers';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
   './expanded-wheel-v56.css',
   './menu-v40.css',
   './wheel-feedback-v47.css',
-  './journey-map-v48.css?v=55',
+  './journey-map-v48.css?v=57',
   './journey-map-v48.js?v=56',
   './motion-v51.js?v=52',
   './motion-v51.css?v=52',
