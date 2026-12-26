@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v69-fit-completion';
+const CACHE_NAME = 'faithwords-v70-header-install';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -39,6 +39,7 @@ const APP_SHELL = [
   './clear-level-v66.css',
   './menu-skins-v68.css',
   './completion-fit-v69.css',
+  './header-v70.css',
   './reward-core-v60.js?v=68',
   './rewards-ui-v60.js?v=68',
   './levels-v12.js',
@@ -59,7 +60,7 @@ const APP_SHELL = [
   './hud-v33.js?v=35',
   './manifest.webmanifest',
   './icon.svg',
-  './install-game-v42.js?v=46',
+  './install-game-v42.js?v=70',
   './progress-migration-v46.js',
   './install-game-v42.css',
   './faithcraft-icon-192.png',

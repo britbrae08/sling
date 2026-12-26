@@ -1,0 +1,24 @@
+/* Header: left-aligned identity, compact central install control, right-side HUD. */
+.topbar{display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:clamp(4px,1.3vw,9px)!important;text-align:left!important}
+.topbar>.fw-title-stack{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;text-align:left!important;min-width:0!important;overflow:visible!important;gap:3px!important}
+.topbar>.fw-title-stack h1{align-self:flex-start!important;text-align:left!important;margin:0!important;font-size:clamp(16px,4.65vw,27px)!important;line-height:1.05!important;white-space:nowrap!important}
+.topbar>.fw-title-stack .fw-reward-chip{align-self:flex-start!important;text-align:left!important;margin:0!important;padding:2px 4px!important;font-size:clamp(8px,2.1vw,11px)!important;max-width:100%!important}
+.topbar>#installGameButton{flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:auto!important;min-height:40px!important;max-width:90px!important;margin:0!important;padding:5px 8px!important;border:1px solid #b99a58!important;border-radius:12px!important;background:#f1e3bb!important;color:#523d1c!important;font:800 clamp(10px,2.7vw,13px)/1.2 system-ui,sans-serif!important;text-align:center!important;text-shadow:none!important;white-space:nowrap!important}
+.topbar>#installGameButton:disabled{opacity:1!important;cursor:default;background:#e2ebde!important;color:#37543c!important;border-color:#a6baa1!important}
+.topbar>.topbar-tools{flex:0 0 auto!important;margin-left:0!important;gap:clamp(4px,1.1vw,8px)!important;align-items:center!important}
+.topbar .hint-stack .bonus-pill{min-width:0!important;min-height:34px!important;height:34px!important;padding:0 8px!important;gap:4px!important}
+.topbar .hint-stack .bonus-pill span{font-size:clamp(8px,2.1vw,11px)!important}
+.topbar .hint-stack .bonus-pill strong{font-size:clamp(13px,3.4vw,18px)!important}
+.topbar #menuButton{width:42px!important;height:42px!important;flex-basis:42px!important}
+body.dark-ui .topbar>#installGameButton{background:#ead9ab!important;color:#29301e!important;border-color:#c6ac6c!important}
+body.dark-ui .topbar>#installGameButton:disabled{background:#324c3b!important;color:#e0f4db!important;border-color:#809e88!important}
+.topbar>#installGameButton:focus-visible{outline:3px solid #b98b32!important;outline-offset:2px}
+@media(max-width:380px){
+ .topbar{padding-inline:8px!important;gap:4px!important}
+ .topbar>.fw-title-stack h1{font-size:clamp(15px,4.4vw,19px)!important}
+ .topbar>#installGameButton{padding-inline:5px!important;min-height:36px!important;font-size:10px!important}
+ .topbar .hint-stack .bonus-pill{padding-inline:5px!important;gap:2px!important}
+ .topbar .hint-stack .bonus-pill span{font-size:8px!important}
+ .topbar #menuButton{width:38px!important;height:38px!important;flex-basis:38px!important}
+}
+@media(max-width:325px){.topbar{padding-inline:5px!important;gap:3px!important}.topbar>.fw-title-stack .fw-reward-chip{font-size:8px!important}.topbar>#installGameButton{font-size:9px!important;padding-inline:4px!important}.topbar .hint-stack .bonus-pill span{font-size:7px!important}}

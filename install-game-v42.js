@@ -26,7 +26,9 @@
       ? ['In Chrome, tap the three-dot menu (⋮).', 'Tap Install app or Add to Home screen, then confirm.']
       : ['Open the game in Chrome or Edge.', 'Use the install icon in the address bar, or open the browser menu and find Install this page as an app.', 'On Mac Safari, choose File → Add to Dock.'];
   function refresh() {
-    button.textContent = installed ? '✓ Game installed' : '↓ Install Game';
+    button.textContent = installed ? '✓ Installed' : '↓ Install';
+    button.setAttribute('aria-label',installed?'FaithWords is installed':'Install FaithWords');
+    button.title=installed?'FaithWords is installed':'Install FaithWords';
     button.disabled = installed;
     status.textContent = installed ? 'Installed! Open FaithWords from your device.' : '';
     nativeButton.hidden = installed || framed || !pendingPrompt;
