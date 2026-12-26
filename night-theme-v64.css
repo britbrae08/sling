@@ -1,0 +1,51 @@
+/* Full nighttime theme. Keep artwork separate from readable controls. */
+body.dark-ui{color-scheme:dark;background:#14232e!important;color:#f0f2ef}
+body.dark-ui::after,body.dark-ui[data-fw-landscape]::after{background:linear-gradient(180deg,#07131e44,#0d192126 55%,#07151b33)!important}
+body.dark-ui .topbar h1,body.dark-ui .scene #wordProgress{color:#f5f7fa!important;text-shadow:0 2px 5px #061018!important}
+body.dark-ui #levelPickerButton,body.dark-ui #hintButton,body.dark-ui .hint-stack .bonus-pill,body.dark-ui #menuButton,body.dark-ui #shuffleButton{background:#263746!important;color:#f5f6ef!important;border:1px solid #64788b!important;box-shadow:0 3px 12px #0006!important}
+body.dark-ui #levelPickerButton #levelLabel,body.dark-ui #levelPickerButton::after,body.dark-ui #hintCostLabel,body.dark-ui .bonus-pill strong,body.dark-ui .bonus-pill span{color:#f5f6ef!important}
+body.dark-ui #menuButton .menu-bars i{background:#e9edf3!important}
+body.dark-ui #shuffleButton svg{color:#e9edf3;stroke:#e9edf3}
+body.dark-ui #crossword .cross-cell{background:#25333d!important;color:#f5f7fa!important;border:1px solid #687c8c!important;box-shadow:0 3px 8px #07121c99,inset 0 -2px 0 #0003!important;backdrop-filter:none!important}
+body.dark-ui #crossword .cross-cell.revealed{background:#3c505a!important;color:#f7ffed!important;border-color:#82958b!important}
+body.dark-ui #crossword .cross-cell.hint{background:#594561!important;color:#fff0bf!important;border-color:#b99bc0!important}
+body.dark-ui.high-contrast #crossword .cross-cell{border:2px solid #aebdc6!important}
+body.dark-ui #letterWheel{background:#20323fd9!important;border-color:#71879a!important;box-shadow:inset 0 0 0 9px #c0d6eb0b,0 8px 25px #0007!important}
+body.dark-ui #letterWheel .letter-btn:not(.active){background:#e3e9eb!important;color:#192c36!important;border:1px solid #b0c0c5!important}
+body.dark-ui[data-fw-wheel=olive] #letterWheel .letter-btn:not(.active){background:#cfbf99!important;color:#28271f!important}
+body.dark-ui[data-fw-wheel=marble] #letterWheel .letter-btn:not(.active){background:#dce1e3!important;color:#22343d!important}
+body.dark-ui[data-fw-wheel=gold] #letterWheel .letter-btn:not(.active){background:#e9cd83!important;color:#302513!important}
+body.dark-ui #letterWheel .letter-btn.active{background:#775d91!important;color:#fff!important;border-color:#c3acd8!important}
+body.dark-ui #traceLine{stroke:#c2dbef!important}
+body.dark-ui .word-readout:not(.idle){background:#293c49!important;color:#fff!important;text-shadow:none!important}
+body.dark-ui .word-readout.idle{color:#c4d1d9!important}
+body.dark-ui #letterWheel>#message.wheel-feedback{background:#223c35!important;color:#e5ffdd!important;border-color:#7baf94!important}
+body.dark-ui #letterWheel>#message.wheel-feedback.bad{background:#432e39!important;color:#ffdbe4!important;border-color:#b77b92!important}
+body.dark-ui #message[data-fw-grade]:not(:empty)::after{color:#f3d58c!important}
+body.dark-ui #message[data-fw-grade=Brilliant]:not(:empty)::after{color:#a9f3df!important}
+body.dark-ui .special-mode-badge{background:#2a3a46;color:#edf5fa;border-color:#6a8191}
+body.dark-ui .special-mode-badge button{background:#435663;color:#fff}
+body.dark-ui #levelDrawer,body.dark-ui .fw-reward-dialog,body.dark-ui #completeCard,body.dark-ui #installGameDialog{background:#1c2933!important;color:#f0f3f2!important;border-color:#536775!important}
+body.dark-ui #levelDrawer .drawer-header h2,body.dark-ui .journey-map-heading h3,body.dark-ui .journey-map-count,body.dark-ui .journey-map-legend,body.dark-ui .journey-map-hint{color:#e0e8e9!important}
+body.dark-ui .journey-map-arrow,body.dark-ui .journey-map-select{background:#344653;color:#f4f7f8;border-color:#6e818c}
+body.dark-ui .journey-map{background:#20333b;border-color:#6c8088}
+body.dark-ui .journey-map-art{filter:brightness(.48) saturate(.85) hue-rotate(12deg)}
+body.dark-ui .journey-map .journey-stop.locked{background:#62666b!important;color:#fff!important}
+body.dark-ui .fw-map-milestone{background:#3e3827;color:#f4dda2}
+body.dark-ui .fw-reward-panel,body.dark-ui .fw-reward-stat,body.dark-ui .fw-trophy,body.dark-ui .fw-cosmetic,body.dark-ui .fw-reward-button,body.dark-ui .fw-reward-panel input,body.dark-ui .fw-reward-panel textarea{background:#293b46;color:#eff4f5;border-color:#536b78}
+body.dark-ui .fw-reward-panel h3,body.dark-ui .fw-reward-muted,body.dark-ui .fw-reward-stat span{color:#cbdcde!important}
+body.dark-ui .fw-reward-nav [aria-pressed=true]{background:#4b7566;color:#fff}
+body.dark-ui .fw-trophy.earned{background:#504329;color:#ffe2a1}
+body.dark-ui .fw-reward-bar{background:#14232d}
+body.dark-ui .fw-rush-letter{background:#dce7e9;color:#1b303a;border-color:#9cbbc5}
+body.dark-ui .fw-day strong{background:#405463;color:#f0f4f7}
+body.dark-ui .fw-day.done strong{background:#426a50;color:#fff}
+body.dark-ui #completeCard :is(h2,h3,p,.eyebrow,.reading-text,.reward-line){color:#edf4f2!important}
+body.dark-ui #completeCard .scripture-panel,body.dark-ui .completion-stats span,body.dark-ui .carry-prompt{background:#32434a!important;color:#f0f6e9!important}
+body.dark-ui #completeCard .scripture-panel *,body.dark-ui .carry-prompt strong{color:#f2dfad!important}
+body.dark-ui #completeCard .completion-actions button,body.dark-ui #closeVerseButton{background:#344953!important;color:#f4f8fa!important}
+body.dark-ui .fw-review-stars{color:#f4cb6a!important}
+body.dark-ui .dictionary-credit{background:#263746!important;color:#d2e1e7!important}
+body.dark-ui .dictionary-credit a{color:#bde4ff!important}
+body.dark-ui #audioMenu .fw-clear-level strong{color:#f4e9d8!important}
+body.dark-ui .fw-daily-error{color:#ffbfc9!important}

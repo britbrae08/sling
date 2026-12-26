@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v63-persistent-crosswords';
+const CACHE_NAME = 'faithwords-v64-night-and-rush';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -9,7 +9,7 @@ const APP_SHELL = [
   './journey-map-v48.js?v=61',
   './motion-v51.js?v=52',
   './motion-v51.css?v=52',
-  './landscapes-v39.js?v=52',
+  './landscapes-v39.js?v=64',
   './',
   './index.html',
   './styles.css?v=52',
@@ -35,8 +35,9 @@ const APP_SHELL = [
   './harp-audio-v58.js?v=60',
   './longword-fanfare-v59.css?v=60',
   './rewards-v60.css?v=63',
+  './night-theme-v64.css',
   './reward-core-v60.js',
-  './rewards-ui-v60.js?v=63',
+  './rewards-ui-v60.js?v=64',
   './levels-v12.js',
   './levels-tuning-v13.js',
   './levels-extra-v37.js?v=37',

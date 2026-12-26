@@ -100,7 +100,30 @@ function stylesPage(r,s){
 const wordSet=new Set(levels.flatMap(l=>l.words||[]));for(const w of window.FaithWordsLexicon?.accepted||[])wordSet.add(w);
 const canSpell=(word,rack)=>{const a=[...rack];for(const c of word){const i=a.indexOf(c);if(i<0)return false;a.splice(i,1);}return true;};
 const modes={'3':'3-Minute Rush','5':'5-Minute Rush',survival:'Survival'};
-function rushRack(n){const i=Math.min(levels.length-1,4+n*7);return levels[i].letters;}
+function shuffleRushRack(source,previous='',random=Math.random){
+ const rack=String(source||'').toUpperCase();
+ const excluded=value=>value===rack||value===previous||wordSet.has(value);
+ // Fisher-Yates, preserving repeated letters. Reject actual full-length words.
+ for(let n=0;n<48;n++){
+  const a=[...rack];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  const candidate=a.join('');if(!excluded(candidate))return candidate;
+ }
+ // Deterministic swaps guarantee a scrambled result if random attempts fail.
+ let fallback='';
+ for(let i=0;i<rack.length;i++)for(let j=i+1;j<rack.length;j++){
+  const a=[...rack];[a[i],a[j]]=[a[j],a[i]];const candidate=a.join('');
+  if(candidate!==rack&&!fallback)fallback=candidate;
+  if(!excluded(candidate))return candidate;
+ }
+ return fallback||rack;
+}
+let previousRushRack='';
+function rushRack(n){
+ const i=Math.min(levels.length-1,4+n*7);
+ const result=shuffleRushRack(levels[i].letters,previousRushRack);
+ previousRushRack=result;return result;
+}
 function startRush(mode){
  if(!normal()){announce('Return to journey','Word Rush keeps your main journey separate');return}
  rush={mode,start:Date.now(),deadline:mode==='survival'?Infinity:Date.now()+Number(mode)*60000,score:0,mistakes:0,stage:0,used:new Set(),rack:rushRack(0),selected:[],onRack:0,message:'Find words of three letters or more.'};tab='rush';render();clearInterval(rushTimer);rushTimer=setInterval(tickRush,200);
