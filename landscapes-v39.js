@@ -35,12 +35,19 @@
   function draw() {
     const level = Number(label.textContent.match(/\d+/)?.[0]) || 1;
     const dark=document.body.classList.contains('dark-ui');
-    const key=level+':'+dark;
+    const skin=document.body.dataset.fwLandscape||'classic';
+    const key=level+':'+dark+':'+skin;
     if (key === previous) return;
     previous = key;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#14232e':'#fbf4e8');
     const biome = Math.floor((level - 1) / 10) % palettes.length;
-    const [sky,horizon,far,mid,near,water,sun] = (dark?nightPalettes:palettes)[biome];
+    // Distinct nighttime palettes for each earned landscape, with unchanged terrain.
+    const skinNight={
+      dawn:['#30223a','#63443b','#5b4942','#403d32','#262c26','#4b484c','#ffe0aa'],
+      blue:['#101d38','#314870','#3b5477','#2b405b','#1b3047','#244d6d','#d9ecff'],
+      rose:['#2c1e36','#573d55','#614657','#453749','#302635','#3d425c','#ffe1ed']
+    };
+    const [sky,horizon,far,mid,near,water,sun] = dark&&skinNight[skin]?skinNight[skin]:(dark?nightPalettes:palettes)[biome];
     let seed = level * 7919;
     const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const mountain = [4,6,9].includes(biome);
@@ -85,6 +92,6 @@
     document.body.style.setProperty('--level-landscape', `url("data:image/svg+xml,${encodeURIComponent(scene)}")`);
   }
   new MutationObserver(draw).observe(label,{childList:true,subtree:true,characterData:true});
-  new MutationObserver(draw).observe(document.body,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(draw).observe(document.body,{attributes:true,attributeFilter:['class','data-fw-landscape']});
   draw();
 })();

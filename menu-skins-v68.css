@@ -1,0 +1,51 @@
+/* Distinct groups, calmer links, and paired day/night reward skins. */
+#audioMenu .fw-menu-section-title,#audioMenu .fw-menu-settings-title{grid-column:1/-1;margin:9px 2px 2px;font:800 10px/1.3 system-ui;letter-spacing:.10em;text-transform:uppercase;color:#6a7168!important}
+#audioMenu .experience-menu-grid{gap:7px;margin-bottom:7px}
+#audioMenu .fw-reward-menu{background:#dcebd8!important;color:#294d37!important;border:1px solid #a7bfa3!important;font-weight:800;font-size:.94rem;box-shadow:none}
+#audioMenu :is(#dailyMenuAction,#miniMenuAction){background:#e4edf4!important;border-color:#b6c9d6!important;box-shadow:none!important}
+#audioMenu :is(#dailyMenuAction,#miniMenuAction) strong{color:#28475d!important}
+#audioMenu :is(#dailyMenuAction,#miniMenuAction) span{color:#476171!important}
+#audioMenu :is(#journeysMenuAction,#journalMenuAction,#savedMenuAction){background:#f6f3eb!important;border-color:#e2ded4!important;box-shadow:none!important}
+#audioMenu .daily-menu-stat{background:transparent!important;border:0!important;padding:3px 2px!important;color:#5b665c!important}
+#audioMenu .fw-menu-settings-title{border-top:1px solid #d4d4c9;padding-top:10px;margin:10px 0 0}
+#audioMenu .fw-theme-row{border-top:0!important}
+#audioMenu .fw-theme-row .audio-switch-track{background:#d6dce0}
+#audioMenu #darkThemeToggle:checked+.audio-switch-track{background:#42656f}
+#audioMenu .faithwords-menu-links{gap:0!important;border-top:1px solid #d4d4c9;padding-top:6px}
+#audioMenu .faithwords-menu-links a{padding:7px 2px!important;font:700 13px/1.35 system-ui!important;color:#35566a!important;text-decoration:none!important}
+#audioMenu .faithwords-menu-links a:hover{text-decoration:underline!important}
+#audioMenu .faithwords-menu-links a:last-child{font-size:12px!important;color:#616b62!important}
+#audioMenu .menu-credit{font-size:11px!important;background:transparent!important;color:#59665e!important}
+body.dark-ui #audioMenu .fw-menu-section-title,body.dark-ui #audioMenu .fw-menu-settings-title{color:#b7cad3!important;border-color:#536572!important}
+body.dark-ui #audioMenu .fw-reward-menu{background:#345a46!important;color:#f1f9e9!important;border-color:#7da58a!important}
+body.dark-ui #audioMenu :is(#dailyMenuAction,#miniMenuAction){background:#304b60!important;border-color:#65869b!important}
+body.dark-ui #audioMenu :is(#dailyMenuAction,#miniMenuAction) strong{color:#f1f7ff!important}
+body.dark-ui #audioMenu :is(#dailyMenuAction,#miniMenuAction) span{color:#c5ddeb!important}
+body.dark-ui #audioMenu :is(#journeysMenuAction,#journalMenuAction,#savedMenuAction){background:#2b3941!important;border-color:#52616a!important}
+body.dark-ui #audioMenu .daily-menu-stat{background:transparent!important;color:#c9d7ce!important}
+body.dark-ui #audioMenu .faithwords-menu-links{border-color:#536572}
+body.dark-ui #audioMenu .faithwords-menu-links a{color:#b9d9f0!important}
+body.dark-ui #audioMenu .faithwords-menu-links a:last-child,body.dark-ui #audioMenu .menu-credit{color:#b8c7ca!important}
+body.dark-ui #audioMenu .menu-credit a{color:#b9d9f0!important}
+body.dark-ui #audioMenu .fw-theme-row .audio-switch-track{background:#52636c}
+body.dark-ui #audioMenu #darkThemeToggle:checked+.audio-switch-track{background:#67938a}
+/* Dark visual editions are unlocked together with their light counterparts. */
+body.dark-ui[data-fw-wheel=olive] #letterWheel .letter-btn:not(.active){background:linear-gradient(135deg,#49563b,#2f3e2c)!important;color:#f5efcf!important;border-color:#8b9b75!important}
+body.dark-ui[data-fw-wheel=marble] #letterWheel .letter-btn:not(.active){background:linear-gradient(135deg,#43515e 35%,#677785 48%,#303e4d 58%)!important;color:#fff!important;border-color:#9cabb6!important}
+body.dark-ui[data-fw-wheel=gold] #letterWheel .letter-btn:not(.active){background:linear-gradient(145deg,#66512b,#493819)!important;color:#fff0c1!important;border-color:#c6a667!important}
+body.dark-ui[data-fw-landscape=dawn]::after{background:linear-gradient(180deg,#76522c18,#5e382620 65%,#080f1940)!important}
+body.dark-ui[data-fw-landscape=blue]::after{background:linear-gradient(180deg,#3b6f9f17,#162e5026 65%,#080f1940)!important}
+body.dark-ui[data-fw-landscape=rose]::after{background:linear-gradient(180deg,#9e5e8f15,#592f5826 65%,#080f1940)!important}
+body.dark-ui[data-fw-verse=parchment] #completeCard{background:#3c3528!important;color:#f6e6c5!important;border-color:#9e8965!important}
+body.dark-ui[data-fw-verse=illuminated] #completeCard{background:#342b22!important;color:#ffeab9!important;border:4px double #c9a35d!important}
+body.dark-ui[data-fw-verse=parchment] #completeCard .scripture-panel{background:#524632!important;color:#f7e6c4!important}
+body.dark-ui[data-fw-verse=illuminated] #completeCard .scripture-panel{background:#4c3c25!important;color:#fff0cc!important}
+body.dark-ui .fw-cosmetic[data-preview=olive]{background:linear-gradient(135deg,#49563b,#2f3e2c)!important;color:#f5efcf!important}
+body.dark-ui .fw-cosmetic[data-preview=marble]{background:linear-gradient(135deg,#43515e 35%,#677785 48%,#303e4d 58%)!important;color:white!important}
+body.dark-ui .fw-cosmetic[data-preview=gold],body.dark-ui .fw-cosmetic[data-preview=illuminated]{background:linear-gradient(145deg,#66512b,#493819)!important;color:#fff0c1!important}
+body.dark-ui .fw-cosmetic[data-preview=dawn]{background:linear-gradient(145deg,#503344,#654637)!important;color:#ffe0aa!important}
+body.dark-ui .fw-cosmetic[data-preview=blue]{background:linear-gradient(145deg,#263b60,#304c68)!important;color:#d9ecff!important}
+body.dark-ui .fw-cosmetic[data-preview=rose]{background:linear-gradient(145deg,#49344d,#573d55)!important;color:#ffe1ed!important}
+body.dark-ui .fw-cosmetic[data-preview=parchment]{background:#524632!important;color:#f7e6c4!important}
+.fw-cosmetic[aria-pressed=true]{outline:2px solid #61876b;outline-offset:2px}
+body.dark-ui .fw-cosmetic[aria-pressed=true]{outline-color:#9ed2a5}

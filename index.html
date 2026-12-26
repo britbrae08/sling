@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="experience-v32.css?v=52" />
   <link rel="stylesheet" href="experience-utils-v32.css?v=52" />
   <link rel="stylesheet" href="hud-v33.css?v=34" />
-<style>#audioMenu .faithwords-menu-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}#audioMenu .faithwords-menu-links a{display:block;width:100%;box-sizing:border-box}#googleAccountStatus{overflow-wrap:anywhere}#googleRenewButton{display:block;margin-top:8px;white-space:normal;min-height:44px;font-size:12px}#googleRenewButton[hidden]{display:none!important}</style><link rel="stylesheet" href="menu-v40.css"><link rel="stylesheet" href="wheel-feedback-v47.css"><link rel="stylesheet" href="journey-map-v48.css?v=57"><link rel="stylesheet" href="motion-v51.css?v=52"><link rel="stylesheet" href="expanded-wheel-v56.css"><link rel="stylesheet" href="longword-fanfare-v59.css?v=65"><link rel="stylesheet" href="rewards-v60.css?v=63"><link rel="stylesheet" href="night-theme-v64.css?v=67"><link rel="stylesheet" href="clear-level-v66.css"></head>
+<style>#audioMenu .faithwords-menu-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}#audioMenu .faithwords-menu-links a{display:block;width:100%;box-sizing:border-box}#googleAccountStatus{overflow-wrap:anywhere}#googleRenewButton{display:block;margin-top:8px;white-space:normal;min-height:44px;font-size:12px}#googleRenewButton[hidden]{display:none!important}</style><link rel="stylesheet" href="menu-v40.css"><link rel="stylesheet" href="wheel-feedback-v47.css"><link rel="stylesheet" href="journey-map-v48.css?v=57"><link rel="stylesheet" href="motion-v51.css?v=52"><link rel="stylesheet" href="expanded-wheel-v56.css"><link rel="stylesheet" href="longword-fanfare-v59.css?v=65"><link rel="stylesheet" href="rewards-v60.css?v=63"><link rel="stylesheet" href="night-theme-v64.css?v=67"><link rel="stylesheet" href="clear-level-v66.css"><link rel="stylesheet" href="menu-skins-v68.css"></head>
 <body class="world-1">
   <main class="app-shell" aria-label="FaithWords game">
     <header class="topbar">
@@ -58,6 +58,11 @@
           <span>Settings</span>
         </div>
         <button id="levelsButton" class="menu-levels-button" type="button" aria-hidden="true" tabindex="-1">Levels</button>
+        <p class="fw-menu-settings-title">Preferences</p>
+        <div class="audio-row fw-theme-row">
+          <div class="audio-row-copy"><strong>Appearance</strong><span>Light / Dark</span></div>
+          <label class="audio-switch" aria-label="Dark mode"><input id="darkThemeToggle" type="checkbox" role="switch" /><span class="audio-switch-track" aria-hidden="true"></span></label>
+        </div>
         <div class="audio-row">
           <div class="audio-row-copy">
             <strong>Game sounds</strong>
@@ -78,6 +83,7 @@
         <button id="installGameButton" type="button">↓ Install Game</button>
         <nav class="faithwords-menu-links" aria-label="FaithWords links">
           <a href="https://tryjesusmedia.com/" target="_blank" rel="noreferrer">View Try Jesus Media <span aria-hidden="true">↗</span></a>
+          <a href="https://theFFB.com/" target="_blank" rel="noopener noreferrer">View the Financial Freedom Blueprint <span aria-hidden="true">↗</span></a>
           <a href="https://faithcraft.agency/" target="_blank" rel="noreferrer">Powered by FaithCraft <span aria-hidden="true">↗</span></a>
         </nav>
         <p class="dictionary-credit menu-credit">Dictionary validation by <a href="https://freedictionaryapi.com/" target="_blank" rel="noreferrer">FreeDictionaryAPI.com</a> using Wiktionary data.</p>
@@ -103,7 +109,7 @@
           </button>
           <span id="wordProgress">0 / 2 words</span>
           <button id="hintButton" class="soft-button hint-button" type="button" aria-label="Use hint">
-            💡 HINT <span id="hintCostLabel">5</span>
+            💡 HINT <span id="hintCostLabel">3</span>
           </button>
         </div>
       </div>
@@ -179,20 +185,20 @@
 
   <!-- FaithWords v32 core architecture: keep this order intentional. -->
   <script src="level-quality-v32.js?v=32.1"></script>
-  <script src="faithwords-config-v32.js?v=56"></script>
+  <script src="faithwords-config-v32.js?v=68"></script>
   <script src="lexicon-v32.js?v=32.1"></script>
   <script src="journey-map-v48.js?v=61"></script>
   <script src="motion-v51.js?v=52"></script>
-  <script src="reward-core-v60.js"></script>
-  <script src="game-runtime-v3.js?v=63"></script>
+  <script src="reward-core-v60.js?v=68"></script>
+  <script src="game-runtime-v3.js?v=68"></script>
   <script src="gesture-trace-v36.js?v=36"></script>
-  <script src="experience-v32.js?v=63"></script>
+  <script src="experience-v32.js?v=68"></script>
 
   <script src="hint-reward-v8.js?v=52"></script>
   <script src="word-feedback-v10.js?v=65"></script>
   <script src="mix-animation-v11.js?v=52"></script>
   <script src="board-pan-v13.js?v=66"></script>
-  <script src="rewards-ui-v60.js?v=66"></script>
+  <script src="rewards-ui-v60.js?v=68"></script>
   <script src="account-sync-v13.js?v=63"></script>
   <script src="hud-v33.js?v=35"></script>
   <script>
@@ -200,7 +206,7 @@
       window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').then(registration => registration.update()).catch(() => {}));
     }
   </script>
-<script src="landscapes-v39.js?v=64"></script>
+<script src="landscapes-v39.js?v=68"></script>
 <dialog id="clearLevelDialog" class="fw-clear-dialog" aria-labelledby="clearLevelQuestion">
   <p id="clearLevelQuestion">Would you like to erase all the words in this puzzle?</p>
   <div class="fw-clear-actions">

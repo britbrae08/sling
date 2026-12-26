@@ -89,7 +89,7 @@ const expectedHard = Array.from({length:57},(_,i)=>20+i*5);
 check(JSON.stringify([...config.hardLevels]) === JSON.stringify(expectedHard), 'HARD cadence continues every five levels through 300');
 check(config.hardCompletionBonus === 2, 'HARD first-completion reward is +2 Hint Points');
 check(config.maxHintPoints === 200, 'Hint Points are capped at 200');
-check(config.hints.nudge === 3 && config.hints.letter === 5 && config.hints.word === 15, 'three hint costs are 3/5/15');
+check(config.hints.nudge === 5 && config.hints.letter === 3 && config.hints.word === 15, 'three hint costs are 5/3/15');
 
 const date = '2026-09-01';
 const dailyA = config.dailyIndex(date, levels.length);
@@ -142,7 +142,7 @@ check(!index.includes('hud-layout-v18.css'), 'legacy HUD relocator stylesheet is
 check(index.includes('id="levelPickerButton"'), 'current-level pill is the level-picker entry point');
 check(index.includes('aria-hidden="true" tabindex="-1">Levels</button>'), 'legacy Levels hook is hidden from the 3-bar menu');
 
-for (const text of ['Daily FaithWords','Daily Mini','Scripture Journeys','Word Journal','Saved Verses','Display & Accessibility']) {
+for (const text of ['Daily FaithWords','Daily Mini','Scripture Journeys','Word Journal','Saved Verses']) {
   check(experience.includes(text), `premium menu includes ${text}`);
 }
 for (const text of ['Starting Tile','Whole Word','faithWordsSpecialBackupV32','faithWordsSpecialSessionV32','Challenge a Friend','Save Verse']) {
@@ -265,3 +265,7 @@ if (failures.length) {
   failures.forEach(item => console.error(` - ${item}`));
   process.exit(1);
 }
+
+// Sunday week boundary and simplified appearance controls.
+if(sandbox.FaithWordsRewardsCore.weekKey('2026-12-27')!=='2026-12-27'||sandbox.FaithWordsRewardsCore.weekKey('2027-01-02')!=='2026-12-27')throw Error('Sunday week boundary');
+if(!index.includes('id="darkThemeToggle"')||experience.includes('accessibilityMenuAction')||!index.includes('https://theFFB.com/'))throw Error('Menu simplification');
