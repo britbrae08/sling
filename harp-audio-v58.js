@@ -5,6 +5,32 @@
   let context=null, master=null, compressor=null;
   const samples=new Map(), active=new Set();
   let fanfareUntil=0;
+  const fanfareVoices=new Set();
+  // Reward intensity follows the actual number of letters, not word rarity.
+  // The longest currently available rack is nine letters.
+  function fanfareProfile(length){
+    const letters=Math.max(5,Math.min(12,Math.floor(Number(length)||5)));
+    const tier=letters-5;
+    return {letters,duration:2000+tier*350,notes:10+tier*3,sparks:18+tier*9,rings:2+tier,spread:1+tier*.12};
+  }
+  function fanfarePattern(length){
+    const p=fanfareProfile(length),tier=p.letters-5;
+    const run=[60,64,67,72,76,79,84,88,91,96,91,88,84,79,76,72,76,79,84,88,91,96,91,88];
+    const bass=[48,55,60,55,48,52,55,60,55];
+    const bassCount=1+tier;
+    const chordCount=2+Math.min(3,tier);
+    const runCount=p.notes-bassCount-chordCount;
+    const ending=.68+tier*.20;
+    const pattern=[];
+    for(let i=0;i<bassCount;i++)pattern.push([bass[i%bass.length],i*.085,.12,1.4]);
+    for(let i=0;i<runCount;i++){
+      const when=.04+i*(ending-.12)/Math.max(1,runCount-1);
+      pattern.push([run[i%run.length],when,.15+(i%3)*.012,Math.min(1.78,p.duration/1000-when-.025)]);
+    }
+    for(let i=0;i<chordCount;i++)pattern.push([[72,76,79,84,88][i],ending,.105,Math.min(1.78,p.duration/1000-ending-.025)]);
+    return pattern.sort((a,b)=>a[1]-b[1]);
+  }
+
   const enabled=()=>window.FaithWordsPrefs?.sfxEnabled!==false;
   function prepare(){
     if(!enabled())return null;
@@ -50,14 +76,14 @@
     if(peak>0)for(let i=0;i<length;i++)data[i]*=.82/peak;
     samples.set(key,buffer);return buffer;
   }
-  function pluck(midi,when,volume,tail=1.5){
+  function pluck(midi,when,volume,tail=1.5,isFanfare=false){
     const ctx=context;
     if(!ctx||!enabled())return;
     // Cap overlapping strings so rapid swipes never accumulate excessive volume.
-    if(active.size>=24){
+    if(active.size>=48){
       const oldest=active.values().next().value;
       try{oldest.stop(ctx.currentTime+.012);}catch{}
-      active.delete(oldest);
+      active.delete(oldest);fanfareVoices.delete(oldest);
     }
     const source=ctx.createBufferSource(), gain=ctx.createGain();
     source.buffer=stringSample(midi);
@@ -65,8 +91,8 @@
     gain.gain.setValueAtTime(volume,when+Math.max(.03,tail-.13));
     gain.gain.linearRampToValueAtTime(0,when+tail);
     source.connect(gain);gain.connect(master);
-    active.add(source);
-    source.onended=()=>{active.delete(source);try{source.disconnect();gain.disconnect();}catch{}};
+    active.add(source);if(isFanfare)fanfareVoices.add(source);
+    source.onended=()=>{active.delete(source);fanfareVoices.delete(source);try{source.disconnect();gain.disconnect();}catch{}};
     source.start(when);source.stop(when+tail+.015);
   }
   function play(kind,index=1){
@@ -75,7 +101,17 @@
       const at=ctx.currentTime+.009;
       // A final long word already supplies a full celebration; avoid layering two arpeggios.
       if(['complete','rank','achievement'].includes(kind) && at<fanfareUntil)return;
-      if(kind==='fanfare'||kind==='brilliant')fanfareUntil=at+2;
+      if(kind==='fanfare'||kind==='brilliant'){
+        const length=kind==='brilliant'?Math.max(8,Number(index)||8):Math.max(5,Number(index)||5);
+        const profile=fanfareProfile(length),pattern=fanfarePattern(length);
+        for(const voice of fanfareVoices){try{voice.stop(ctx.currentTime+.025);}catch{}active.delete(voice);}
+        fanfareVoices.clear();
+        // Prepare samples before scheduling so first-time high notes don't arrive late.
+        for(const [midi] of pattern)stringSample(midi);
+        const start=ctx.currentTime+.025;fanfareUntil=start+profile.duration/1000;
+        for(const [midi,delay,volume,tail] of pattern)pluck(midi,start+delay,volume,tail,true);
+        return;
+      }
       const n=Math.max(0,Math.min(scale.length-1,Math.floor(index)-1));
       const patterns={
         select:[[scale[n],0,.135,.54]],
@@ -83,13 +119,11 @@
         correct:[[60,0,.18,1.08],[64,.09,.16,1.18],[67,.18,.16,1.35]],
         bonus:[[64,0,.17,1.1],[67,.08,.16,1.25],[72,.16,.17,1.4],[76,.25,.125,1.45]],
         // Original ascending harp run, resolving into a bright ringing chord.
-        fanfare:[[48,0,.15,1.75],[60,.04,.18,1.65],[64,.12,.19,1.55],[67,.20,.18,1.52],[72,.28,.19,1.5],[76,.37,.18,1.45],[79,.47,.17,1.4],[84,.60,.16,1.38],[72,.68,.13,1.3],[76,.68,.13,1.3]],
         negative:[[55,0,.10,.7],[52,.14,.085,.84]],
         duplicate:[[57,0,.085,.55],[55,.12,.07,.55]],
         hint:[[62,0,.14,.9],[67,.12,.13,1.15]],
         shuffle:[[60,0,.09,.65],[64,.045,.09,.65],[67,.09,.09,.7],[72,.135,.09,.8]],
         complete:[[48,0,.15,1.6],[55,.09,.17,1.6],[60,.18,.17,1.6],[64,.27,.16,1.55],[67,.36,.16,1.5],[72,.45,.17,1.5],[76,.56,.13,1.5]],
-        brilliant:[[48,0,.16,1.75],[55,.04,.14,1.7],[60,.1,.19,1.65],[64,.18,.18,1.55],[67,.26,.18,1.5],[71,.34,.16,1.5],[74,.42,.18,1.45],[79,.53,.18,1.4],[84,.65,.16,1.3],[72,.72,.12,1.22],[76,.72,.12,1.22],[79,.72,.12,1.22]],
         combo:[[67,0,.10,.65],[72,.09,.12,.85],[76,.18,.12,.9]],
         rank:[[48,0,.15,1.6],[60,.12,.18,1.5],[64,.24,.17,1.5],[67,.36,.18,1.4],[72,.48,.18,1.4],[76,.60,.16,1.3],[79,.72,.15,1.2]],
         achievement:[[60,0,.14,1.1],[67,.13,.15,1.2],[72,.26,.16,1.35],[76,.39,.14,1.2]],
@@ -100,10 +134,10 @@
   }
   function silence(){
     for(const source of active){try{source.stop();}catch{}}
-    active.clear();fanfareUntil=0;
+    active.clear();fanfareVoices.clear();fanfareUntil=0;
   }
   document.addEventListener('pointerdown',prepare,{capture:true,passive:true});
   document.addEventListener('keydown',prepare,{capture:true,passive:true});
   document.addEventListener('change',event=>{if(event.target?.id==='sfxToggle'&&!enabled())silence();});
-  window.FaithWordsHarp=Object.freeze({play,silence});
+  window.FaithWordsHarp=Object.freeze({play,silence,fanfareProfile});
 })();

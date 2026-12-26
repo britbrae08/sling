@@ -136,13 +136,13 @@ function submitRush(raw){
  if(!/^[A-Z]{3,}$/.test(word)||!canSpell(word,rush.rack)||!wordSet.has(word)){
   rush.mistakes++;rush.message='Not in the Rush word list.';window.FaithWordsHarp?.play('negative');if(rush.mode==='survival'&&rush.mistakes>=3){finishRush('Three mistakes');return}
  }else if(rush.used.has(word)){rush.message='Already found in this run.';window.FaithWordsHarp?.play('duplicate');}
- else{rush.used.add(word);rush.score++;rush.onRack++;rush.message=word+' ✓';window.FaithWordsHarp?.play(word.length>=5?'fanfare':'correct');if(rush.onRack>=4){rush.stage++;rush.rack=rushRack(rush.stage);rush.onRack=0;rush.message=word+' ✓ · New rack!';}}
+ else{rush.used.add(word);rush.score++;rush.onRack++;rush.message=word+' ✓';if(word.length>=5){if(!window.FaithWordsWordFanfare?.celebrate(word,{rush:true}))window.FaithWordsHarp?.play('fanfare',word.length);}else window.FaithWordsHarp?.play('correct');if(rush.onRack>=4){rush.stage++;rush.rack=rushRack(rush.stage);rush.onRack=0;rush.message=word+' ✓ · New rack!';}}
  rush.selected=[];render();
 }
 let rushResult=null;
 function finishRush(reason){
  if(!rush)return;
- const result=rush;rush=null;clearInterval(rushTimer);const prior=R.ensure(progress()).rush[result.mode]||0;
+ const result=rush;rush=null;window.FaithWordsWordFanfare?.clear();clearInterval(rushTimer);const prior=R.ensure(progress()).rush[result.mode]||0;
  game()?.updateRewards?.(r=>{r.rush[result.mode]=Math.max(r.rush[result.mode]||0,result.score)});
  rushResult={mode:result.mode,score:result.score,best:Math.max(prior,result.score),record:result.score>prior,reason};if(tab==='rush'&&dialog?.open)render();if(rushResult.record)window.FaithWordsHarp?.play('achievement');
 }
