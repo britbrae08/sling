@@ -350,7 +350,7 @@
           if (revealedByHint && !revealedByWord) el.classList.add('hint');
           if (newWordIndex !== null && cell.words.has(newWordIndex)) {
             el.classList.add('word-pop');
-            el.style.animationDelay = `${revealOrder * 55}ms`;
+            el.style.animationDelay = `${revealOrder * 110}ms`;
             revealOrder++;
           }
         }
@@ -679,11 +679,11 @@
       const piece = document.createElement('i');
       piece.className = 'confetti';
       piece.style.left = `${10 + Math.random() * 80}%`;
-      piece.style.animationDelay = `${Math.random() * 260}ms`;
+      piece.style.animationDelay = `${Math.random() * 520}ms`;
       piece.style.setProperty('--drift', `${-60 + Math.random() * 120}px`);
       piece.style.setProperty('--spin', `${180 + Math.random() * 540}deg`);
       host.append(piece);
-      setTimeout(() => piece.remove(), 1900);
+      setTimeout(() => piece.remove(), 3800);
     }
   }
 
