@@ -1,10 +1,10 @@
-const CACHE_NAME = 'faithwords-v48-journey-map';
+const CACHE_NAME = 'faithwords-v49-unique-journeys';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './menu-v40.css',
   './wheel-feedback-v47.css',
   './journey-map-v48.css',
-  './journey-map-v48.js',
+  './journey-map-v48.js?v=49',
   './landscapes-v39.js',
   './',
   './index.html',

@@ -10,11 +10,55 @@
     ['Highland Pass','#d8eaf3','#a2b9cc','#7c9db4','#536f89','#f3e0be'],
     ['Golden Hills','#f5e2c4','#c9b68b','#a39665','#786c46','#f5dfb1'],
     ['River Garden','#d8efe3','#8fbca9','#5c9d8c','#397568','#f4dfb1'],
-    ['Starlight Ridge','#e4ddf0','#aea6cf','#8588b4','#5c608e','#f5dbb8']
+    ['Starlight Ridge','#e4ddf0','#aea6cf','#8588b4','#5c608e','#f5dbb8'],
+    ['Terrace Gardens','#e9ecd5','#b2c295','#82966f','#536e50','#f5e4b3'],
+    ['Eden Passage','#d5e9cf','#9fbc99','#6f9e78','#49775b','#f6dfa5'],
+    ['Copper Canyon','#f3d6bb','#d7a17b','#ba7653','#89523f','#ffe0b4'],
+    ['Quiet Harbour','#d0e8ef','#91bfb9','#629b9d','#467982','#f2d8ad'],
+    ['Snowcap Heights','#dce9f4','#aebccf','#819bb3','#536e89','#f1e6d0'],
+    ['Wildflower Meadow','#f1dfd8','#bdc68d','#93a46a','#617c4c','#f8dfb3'],
+    ['Clifftop Path','#e6d9cf','#c1ac9b','#9a8f86','#706d71','#f5dbb9'],
+    ['Orchard of Peace','#e7eccd','#b5c18a','#829b65','#4c7151','#f2d6a3'],
+    ['Waterfall Valley','#d6eceb','#97c5b5','#689e91','#467e75','#f3dfb5'],
+    ['Promised Horizon','#f3e2ca','#b6bfa4','#899e93','#576e70','#f9dfab']
   ];
-  // Coordinates are shared by the SVG route and the real accessible buttons.
-  const stops = [[112,504],[270,467],[299,398],[135,362],[88,292],[252,253],[302,190],[151,154],[92,88],[252,57]];
-  const mapPath = stops.map(([x,y],i)=>i===0?'M'+x+' '+y:'C'+stops[i-1][0]+' '+((stops[i-1][1]+y)/2)+' '+x+' '+((stops[i-1][1]+y)/2)+' '+x+' '+y).join(' ');
+  // Every section has its own ten-stop route. Coordinates drive both the trail and buttons.
+  const routes = [["Valley bend",[[80,502],[195,506],[306,466],[302,365],[179,340],[83,277],[93,178],[213,174],[312,113],[240,55]]],["Forest switchbacks",[[290,500],[105,484],[105,390],[295,368],[288,276],[105,253],[107,161],[291,146],[291,58],[180,60]]],["Desert zigzag",[[80,506],[190,474],[302,425],[212,379],[101,333],[195,282],[306,230],[218,178],[106,122],[202,58]]],["Shoreline sweep",[[85,502],[187,472],[285,413],[315,322],[260,237],[155,206],[82,144],[176,119],[283,117],[320,43]]],["Mountain hairpins",[[105,506],[224,477],[309,401],[209,350],[98,390],[83,285],[189,258],[302,202],[240,113],[117,65]]],["Grove horseshoe",[[75,507],[190,503],[303,485],[320,385],[310,280],[280,181],[196,116],[89,99],[97,208],[200,216]]],["Highland staircase",[[305,507],[212,455],[112,470],[74,368],[180,330],[291,285],[310,183],[192,203],[95,137],[176,54]]],["Rolling hills",[[92,506],[90,402],[200,428],[307,393],[302,289],[197,270],[85,231],[97,126],[209,101],[311,60]]],["River meander",[[200,508],[99,464],[82,367],[190,337],[305,379],[316,275],[202,236],[87,192],[160,105],[282,55]]],["Ridge ascent",[[295,505],[299,403],[192,374],[89,414],[78,307],[177,258],[285,221],[308,121],[195,142],[88,56]]],["Terraced steps",[[82,508],[82,401],[83,293],[194,306],[307,319],[312,218],[210,189],[103,171],[112,69],[233,62]]],["Garden spiral",[[300,508],[186,506],[78,470],[78,370],[190,371],[301,360],[299,255],[195,214],[100,151],[237,60]]],["Canyon bend",[[202,507],[309,458],[305,355],[200,309],[90,353],[82,252],[190,206],[302,154],[221,65],[105,60]]],["Harbour curve",[[75,505],[187,458],[300,500],[315,392],[215,352],[107,386],[83,285],[180,213],[295,151],[305,55]]],["Summit traverse",[[306,508],[196,480],[85,512],[80,401],[170,341],[291,359],[312,257],[207,207],[101,163],[115,57]]],["Meadow trail",[[92,508],[214,506],[315,452],[309,351],[198,366],[91,313],[82,208],[193,174],[304,125],[190,54]]],["Cliffside climb",[[309,507],[309,397],[309,287],[201,247],[91,279],[80,177],[185,129],[296,163],[299,61],[170,43]]],["Orchard switchback",[[77,507],[197,492],[317,505],[309,395],[199,349],[90,400],[91,290],[104,183],[211,129],[306,57]]],["Waterfall steps",[[190,507],[87,441],[87,336],[197,300],[313,325],[308,221],[202,180],[89,163],[103,59],[220,57]]],["Final pilgrimage",[[310,508],[205,467],[96,505],[78,396],[187,350],[303,385],[300,275],[194,215],[84,158],[205,57]]]];
+  function routeForGroup(group) {
+    const [name,stops] = routes[group % routes.length];
+    return {name,stops};
+  }
+  function pathForStops(stops) {
+    // Soft bends without overshooting stop locations, including horizontal traverses.
+    return stops.map(([x,y],i)=>{
+      if(!i)return 'M'+x+' '+y;
+      const [px,py]=stops[i-1];
+      const mid=(py+y)/2;
+      return 'C'+px+' '+mid+' '+x+' '+mid+' '+x+' '+y;
+    }).join(' ');
+  }
+  function randomFor(group) {
+    let seed=(group+1)*7919;
+    return ()=>((seed=seed*16807%2147483647)/2147483647);
+  }
+  function ridgeFor(rand,mountain) {
+    let d='M0 128';
+    for(let x=0;x<=400;x+=50) {
+      const height=Math.round(28+rand()*(mountain?80:55));
+      d+=mountain?' L'+x+' '+height:' Q'+(x-25)+' '+(height-12)+' '+x+' '+height;
+    }
+    return d+' V230H0Z';
+  }
+  function edgeFor(rand,side) {
+    const left=side==='left';
+    const x=left?0:400, sign=left?1:-1;
+    let d='M'+x+' 115';
+    for(let y=145;y<=565;y+=70) {
+      const bulge=Math.round(15+rand()*48);
+      d+=' Q'+(x+sign*bulge)+' '+(y-35)+' '+(x+sign*Math.round(bulge*.55))+' '+y;
+    }
+    return d+' L'+x+' 560Z';
+  }
   function groupFor(index,length) {
     return Math.min(Math.max(0,Math.ceil(length/10)-1),Math.max(0,Math.floor((Number(index)||0)/10)));
   }
@@ -29,25 +73,42 @@
   }
   function scenery(group) {
     const [name,sky,ground,hill,dark,sand]=palettes[group%palettes.length];
-    const mountain=[2,4,6,9].includes(group%palettes.length);
-    const water=[3,8].includes(group%palettes.length);
+    const {name:routeName,stops}=routeForGroup(group);
+    const mapPath=pathForStops(stops);
+    const rand=randomFor(group);
+    const mountain=[2,4,6,9,12,14,16,19].includes(group%palettes.length);
+    const water=[3,8,13,18].includes(group%palettes.length);
+    const desert=[2,12].includes(group%palettes.length);
+    const ridge=ridgeFor(rand,mountain);
+    const leftEdge=edgeFor(rand,'left'), rightEdge=edgeFor(rand,'right');
     let svg='<svg class="journey-map-art" viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="journey-sky" x2="0" y2="1"><stop stop-color="'+sky+'"/><stop offset="1" stop-color="'+ground+'"/></linearGradient><linearGradient id="journey-land" x2=".25" y2="1"><stop stop-color="'+ground+'"/><stop offset="1" stop-color="'+hill+'"/></linearGradient></defs>';
-    svg+='<rect width="400" height="560" fill="url(#journey-sky)"/><circle cx="324" cy="38" r="28" fill="#fff5ce" opacity=".9"/><path d="M0 108L45 33 91 91 153 20 218 105 288 50 355 90 400 44V230H0Z" fill="'+hill+'" opacity=".55"/>';
-    if(mountain)svg+='<path d="M45 33L91 91 59 72 45 82 28 65Z M153 20L218 105 170 74 153 85 127 65Z" fill="#f8f1e7" opacity=".85"/>';
-    svg+='<path d="M0 145Q120 89 202 116T400 115V560H0Z" fill="url(#journey-land)"/>';
-    svg+='<path d="M0 330Q90 271 0 188V560H400V479Q326 512 400 390V560H0Z" fill="'+dark+'" opacity=".18"/>';
+    svg+='<rect width="400" height="560" fill="url(#journey-sky)"/><circle cx="'+Math.round(45+rand()*310)+'" cy="38" r="'+Math.round(19+rand()*12)+'" fill="#fff5ce" opacity=".9"/><path d="'+ridge+'" fill="'+hill+'" opacity=".6"/>';
+    const crest=Math.round(85+rand()*35);
+    svg+='<path d="M0 '+(crest+30)+' Q100 '+(crest-25)+' 200 '+crest+' T400 '+(crest-10)+' V560H0Z" fill="url(#journey-land)"/>';
+    svg+='<path d="'+leftEdge+'" fill="'+dark+'" opacity=".24"/><path d="'+rightEdge+'" fill="'+dark+'" opacity=".22"/>';
+    // A few individual contour terraces create different land profiles in every section.
+    for(let n=0;n<4;n++){
+      const x=25+rand()*350,y=135+rand()*380;
+      if(stops.some(([sx,sy])=>Math.hypot(x-sx,y-sy)<42))continue;
+      svg+='<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+(22+rand()*34).toFixed(1)+'" ry="'+(9+rand()*10).toFixed(1)+'" fill="none" stroke="'+dark+'" stroke-width="2" opacity=".24"/>';
+    }
     if(water)svg+='<path d="M0 170Q56 207 32 267T0 340Z M400 300Q355 359 374 420T400 480Z" fill="#7dbdc9"/><path d="M8 210h19M8 245h14M378 395h15M380 426h12" stroke="#e7faf7" stroke-width="2" stroke-linecap="round"/>';
     for(let j=0;j<12;j++){
-      const x=j%2?365-(j%3)*14:21+(j%3)*12;
-      const y=117+j*35, scale=.55+y/1050;
+      const x=j%2?365-Math.round(rand()*18):21+Math.round(rand()*18);
+      const y=Math.round(119+j*34+rand()*15), scale=.5+y/1050;
+      if(stops.some(([sx,sy])=>Math.hypot(x-sx,y-sy)<37))continue;
       svg+='<g transform="translate('+x+' '+y+') scale('+scale+')"><ellipse cy="10" rx="16" ry="6" fill="'+dark+'" opacity=".22"/>';
-      if(group%palettes.length===2)svg+='<path d="M-13 8L-7-8 5-12 15 6 8 12H-8Z" fill="'+dark+'"/><path d="M-7-8L5-12 4 5-13 8Z" fill="'+sand+'"/>';
+      if(desert)svg+='<path d="M-13 8L-7-8 5-12 15 6 8 12H-8Z" fill="'+dark+'"/><path d="M-7-8L5-12 4 5-13 8Z" fill="'+sand+'"/>';
       else svg+='<path d="M-3 0H3V12H-3Z" fill="#7d624d"/><path d="M0-37L-15-11H-8L-20 5H20L8-11H15Z" fill="'+dark+'"/><path d="M0-37V5H20L8-11H15Z" fill="'+hill+'"/></g>';
-      if(group%palettes.length===2)svg+='</g>';
+      if(desert)svg+='</g>';
     }
     svg+='<path d="'+mapPath+'" fill="none" stroke="'+dark+'" opacity=".3" stroke-width="30" stroke-linecap="round" transform="translate(0 5)"/><path d="'+mapPath+'" fill="none" stroke="'+sand+'" stroke-width="23" stroke-linecap="round"/><path d="'+mapPath+'" fill="none" stroke="#fff5dc" stroke-width="2" stroke-dasharray="4 8" opacity=".8" stroke-linecap="round"/>';
-    svg+='<g transform="translate(252 18)"><path d="M0 0V28" stroke="#6f5941" stroke-width="3"/><path d="M2 1H27L20 8 27 15H2Z" fill="#d3a653"/></g></svg>';
-    return {name,svg};
+    const [finishX,finishY]=stops[stops.length-1];
+    // Destination flag follows the final stop, even on returning or looped routes.
+    const flagX=finishX>285?finishX-46:finishX+40;
+    const flagY=Math.max(13,finishY-36);
+    svg+='<g transform="translate('+flagX+' '+flagY+')"><ellipse cx="0" cy="29" rx="9" ry="4" fill="'+dark+'" opacity=".25"/><path d="M0 0V28" stroke="#6f5941" stroke-width="3"/><path d="M2 1H27L20 8 27 15H2Z" fill="#d3a653"/></g></svg>';
+    return {name,routeName,svg,stops};
   }
   const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
   let snapshot=null, group=0, observer=null;
@@ -60,7 +121,7 @@
     group=Math.min(count-1,Math.max(0,group));
     const first=group*10,end=Math.min(first+10,levels.length);
     const completed=levels.slice(first,end).filter((_,n)=>normal?.completed?.[first+n]).length;
-    const {name,svg}=scenery(group);
+    const {name,routeName,svg,stops}=scenery(group);
     host.replaceChildren();
     host.classList.add('journey-map-picker');
     const nav=el('div','journey-map-nav');
@@ -77,7 +138,7 @@
     const title=el('h3','',name);
     const detail=el('span','journey-map-count',completed+' / '+(end-first)+' completed');
     heading.append(title,detail);
-    const map=el('div','journey-map');map.setAttribute('role','group');map.setAttribute('aria-label',name+' journey, levels '+(first+1)+' to '+end);map.innerHTML=svg;
+    const map=el('div','journey-map');map.setAttribute('role','group');map.setAttribute('aria-label',name+' journey, '+routeName+', levels '+(first+1)+' to '+end);map.innerHTML=svg;
     for(let n=first;n<end;n++){
       const state=progressState(normal,levels,n);
       const active=n===current;
