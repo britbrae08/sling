@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v64-night-and-rush';
+const CACHE_NAME = 'faithwords-v65-length-fanfare';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -32,12 +32,12 @@ const APP_SHELL = [
   './experience-utils-v32.css?v=52',
   './hud-v33.css?v=34',
   './audio-settings-v12.js',
-  './harp-audio-v58.js?v=60',
-  './longword-fanfare-v59.css?v=60',
+  './harp-audio-v58.js?v=65',
+  './longword-fanfare-v59.css?v=65',
   './rewards-v60.css?v=63',
   './night-theme-v64.css',
   './reward-core-v60.js',
-  './rewards-ui-v60.js?v=64',
+  './rewards-ui-v60.js?v=65',
   './levels-v12.js',
   './levels-tuning-v13.js',
   './levels-extra-v37.js?v=37',
@@ -49,7 +49,7 @@ const APP_SHELL = [
   './experience-v32.js?v=63',
   './game-v3.js',
   './hint-reward-v8.js?v=52',
-  './word-feedback-v10.js?v=61',
+  './word-feedback-v10.js?v=65',
   './mix-animation-v11.js?v=52',
   './board-pan-v13.js?v=62',
   './account-sync-v13.js?v=63',
