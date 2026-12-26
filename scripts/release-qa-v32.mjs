@@ -249,7 +249,10 @@ check(generatedRuntime.includes('boardClearedAt: raw.boardClearedAt') && generat
 check(generatedRuntime.includes('const restoreFull = !!save.completed[levelIndex]') && generatedRuntime.includes('currentLevel().words.map((_,i)=>i)'), 'Legacy completed boards restore every answer');
 check(generatedRuntime.includes('if (found.size || save.boardClearedAt[levelIndex]) save.foundWords[levelIndex]'), 'Solved tiles remain saved even after completion');
 check(generatedRuntime.includes('completionNext.hidden = !(completionPending || clearedOrRestored)'), 'Completed levels retain Next after clearing or reopening');
-check(index.includes('id="clearLevelButton"'), 'Clear Level button is visible in the menu');
+check(index.includes('id="clearLevelButton"') && index.includes('aria-controls="clearLevelDialog" hidden>Clear</button>'), 'Completed board Clear button is hidden until eligible');
+check(index.includes('Would you like to erase all the words in this puzzle?')&&index.includes('id="clearLevelYes"')&&index.includes('id="clearLevelClose"'),'Clear confirmation offers Yes and Close');
+check(read('rewards-ui-v60.js').includes('clear.hidden=index===null'),'Clear visibility follows current completion');
+check(serviceWorker.includes('clear-level-v66.css'),'Clear dialog styling cached offline');
 
 const monetizationSurface = `${index}\n${experience}`;
 for (const forbidden of ['loot box','loot boxes','diamond currency','energy currency']) {

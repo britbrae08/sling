@@ -174,6 +174,40 @@ function render(){
  body.replaceChildren();
  if(tab==='overview')overview(p,r,s);else if(tab==='trophies')trophyRoom(s);else if(tab==='challenges')challengePage(r,s);else if(tab==='styles')stylesPage(r,s);else if(tab==='rush')rushPage(r);else friendsPage(r);
 }
+// The clear action is only available for the current, permanently completed journey level.
+function installBoardClear(){
+ const clear=$('clearLevelButton'),popup=$('clearLevelDialog'),yes=$('clearLevelYes'),close=$('clearLevelClose');
+ if(!clear||!popup||!yes||!close)return;
+ let target=null;
+ function eligible(){
+  const g=game(),index=g?.getCurrentLevelIndex?.();
+  return normal()&&Number.isInteger(index)&&!!g.exportProgress()?.completed?.[index]?index:null;
+ }
+ function update(){
+  const index=eligible();
+  clear.hidden=index===null;
+  if(popup.open&&target!==index)popup.close();
+ }
+ clear.addEventListener('click',()=>{
+  target=eligible();if(target===null)return;
+  if(!popup.open)popup.showModal();
+ });
+ close.addEventListener('click',()=>popup.close());
+ yes.addEventListener('click',()=>{
+  const index=eligible();
+  // Prevent a delayed confirmation from clearing a different level.
+  if(target===null||index!==target){popup.close();return;}
+  popup.close();
+  game()?.clearLevel?.();
+  update();
+ });
+ popup.addEventListener('close',()=>{target=null;});
+ window.addEventListener('faithwords-progress-changed',update);
+ window.addEventListener('faithwords-level-completed',update);
+ window.addEventListener('faithwords-mode-changed',update);
+ update();
+}
+
 function install(){
  if(dialog)return;
  dialog=el('dialog','fw-reward-dialog');dialog.id='fwRewardDialog';heading=el('h2','','FaithWords Rewards');heading.id='fwRewardsTitle';dialog.setAttribute('aria-labelledby',heading.id);
@@ -187,12 +221,7 @@ function install(){
  comboChip=el('span','fw-combo-chip');comboChip.id='fwComboChip';comboChip.hidden=true;document.querySelector('.scene')?.append(comboChip);
  toast=el('div','fw-reward-toast');toast.hidden=true;toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.append(toast);
  const menu=$('audioMenu');const item=button('✦ Rewards, trophies & Word Rush',()=>open(),'experience-menu-action wide fw-reward-menu');$('levelsButton')?.insertAdjacentElement('afterend',item);
- const clear=$('clearLevelButton');
- clear?.addEventListener('click',()=>{
-  const ok=window.confirm('Clear the letters in this crossword? Your completed levels, unlocked levels, bonus words, hint points, XP, trophies and best star ratings will stay saved.');
-  if(!ok)return;
-  if(game()?.clearLevel?.()){closeMenu();refresh({silent:true});announce('Level cleared','Your progress and rewards are preserved.');}
- });
+ installBoardClear();
  refresh({silent:true});
 }
 window.addEventListener('faithwords-progress-changed',()=>refresh());

@@ -1,0 +1,21 @@
+/* Explicit replay control: anchored above the left edge of the wheel area. */
+.wheel-zone>#clearLevelButton.fw-board-clear{
+ position:absolute!important;left:max(12px,env(safe-area-inset-left))!important;bottom:calc(100% + 5px)!important;
+ min-height:44px;min-width:66px;max-width:84px;padding:8px 12px;
+ border-radius:999px;border:1px solid #fff6e0;background:#fffdf6;color:#5b4a37;
+ font:800 13px/1.15 system-ui,sans-serif;box-shadow:0 4px 12px #17251e30;
+ cursor:pointer;pointer-events:auto!important;touch-action:manipulation;z-index:2;
+}
+#clearLevelButton[hidden]{display:none!important}
+body:has(#clearLevelButton:not([hidden])) .word-readout-wrap{width:min(calc(100vw - 166px),354px)!important}
+.fw-clear-dialog{box-sizing:border-box;width:min(88vw,365px);max-width:calc(100vw - 32px);padding:24px 20px 20px;border:1px solid #dfcfae;border-radius:20px;background:#fffaf0;color:#40382f;box-shadow:0 16px 60px #0006;text-align:center}
+.fw-clear-dialog::backdrop{background:#15221e88;backdrop-filter:blur(3px)}
+.fw-clear-dialog p{font:700 1.12rem/1.45 system-ui,sans-serif;margin:0 0 21px}
+.fw-clear-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fw-clear-actions button{min-height:46px;border-radius:12px;border:1px solid #bdc6b1;background:#f0f2e6;color:#40523d;font:800 14px/1.25 system-ui,sans-serif;cursor:pointer}
+#clearLevelYes{background:#42654d;color:#fff;border-color:#42654d}
+.fw-clear-actions button:focus-visible,#clearLevelButton:focus-visible{outline:3px solid #b99139;outline-offset:3px}
+body.dark-ui .wheel-zone>#clearLevelButton.fw-board-clear{background:#263746;color:#f5f6ef;border-color:#64788b}
+body.dark-ui .fw-clear-dialog{background:#1c2933;color:#f0f3f2;border-color:#64788b}
+body.dark-ui .fw-clear-actions button{background:#344953;color:#f4f8fa;border-color:#64788b}
+body.dark-ui #clearLevelYes{background:#42654d;color:#fff;border-color:#8fb69a}

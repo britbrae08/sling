@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="experience-v32.css?v=52" />
   <link rel="stylesheet" href="experience-utils-v32.css?v=52" />
   <link rel="stylesheet" href="hud-v33.css?v=34" />
-<style>#audioMenu .faithwords-menu-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}#audioMenu .faithwords-menu-links a{display:block;width:100%;box-sizing:border-box}#googleAccountStatus{overflow-wrap:anywhere}#googleRenewButton{display:block;margin-top:8px;white-space:normal;min-height:44px;font-size:12px}#googleRenewButton[hidden]{display:none!important}</style><link rel="stylesheet" href="menu-v40.css"><link rel="stylesheet" href="wheel-feedback-v47.css"><link rel="stylesheet" href="journey-map-v48.css?v=57"><link rel="stylesheet" href="motion-v51.css?v=52"><link rel="stylesheet" href="expanded-wheel-v56.css"><link rel="stylesheet" href="longword-fanfare-v59.css?v=65"><link rel="stylesheet" href="rewards-v60.css?v=63"><link rel="stylesheet" href="night-theme-v64.css"></head>
+<style>#audioMenu .faithwords-menu-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}#audioMenu .faithwords-menu-links a{display:block;width:100%;box-sizing:border-box}#googleAccountStatus{overflow-wrap:anywhere}#googleRenewButton{display:block;margin-top:8px;white-space:normal;min-height:44px;font-size:12px}#googleRenewButton[hidden]{display:none!important}</style><link rel="stylesheet" href="menu-v40.css"><link rel="stylesheet" href="wheel-feedback-v47.css"><link rel="stylesheet" href="journey-map-v48.css?v=57"><link rel="stylesheet" href="motion-v51.css?v=52"><link rel="stylesheet" href="expanded-wheel-v56.css"><link rel="stylesheet" href="longword-fanfare-v59.css?v=65"><link rel="stylesheet" href="rewards-v60.css?v=63"><link rel="stylesheet" href="night-theme-v64.css"><link rel="stylesheet" href="clear-level-v66.css"></head>
 <body class="world-1">
   <main class="app-shell" aria-label="FaithWords game">
     <header class="topbar">
@@ -58,7 +58,6 @@
           <span>Settings</span>
         </div>
         <button id="levelsButton" class="menu-levels-button" type="button" aria-hidden="true" tabindex="-1">Levels</button>
-        <button id="clearLevelButton" class="experience-menu-action wide fw-clear-level" type="button"><strong>Clear Level</strong><span>Start this crossword again · keep your rewards</span></button>
         <div class="audio-row">
           <div class="audio-row-copy">
             <strong>Game sounds</strong>
@@ -119,6 +118,7 @@
         </div>
 
         <div class="wheel-zone">
+          <button id="clearLevelButton" class="fw-board-clear" type="button" aria-haspopup="dialog" aria-controls="clearLevelDialog" hidden>Clear</button>
           <button id="shuffleButton" class="round-action shuffle-side" type="button" aria-label="Scramble letters" title="Scramble letters">
             <svg class="shuffle-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 7h2.8c4.6 0 5.2 10 10 10H20M17 14l3 3-3 3M4 17h2.8c4.6 0 5.2-10 10-10H20M17 4l3 3-3 3" />
@@ -191,8 +191,8 @@
   <script src="hint-reward-v8.js?v=52"></script>
   <script src="word-feedback-v10.js?v=65"></script>
   <script src="mix-animation-v11.js?v=52"></script>
-  <script src="board-pan-v13.js?v=62"></script>
-  <script src="rewards-ui-v60.js?v=65"></script>
+  <script src="board-pan-v13.js?v=66"></script>
+  <script src="rewards-ui-v60.js?v=66"></script>
   <script src="account-sync-v13.js?v=63"></script>
   <script src="hud-v33.js?v=35"></script>
   <script>
@@ -201,6 +201,13 @@
     }
   </script>
 <script src="landscapes-v39.js?v=64"></script>
+<dialog id="clearLevelDialog" class="fw-clear-dialog" aria-labelledby="clearLevelQuestion">
+  <p id="clearLevelQuestion">Would you like to erase all the words in this puzzle?</p>
+  <div class="fw-clear-actions">
+    <button id="clearLevelYes" type="button">Yes</button>
+    <button id="clearLevelClose" type="button" autofocus>Close</button>
+  </div>
+</dialog>
 <dialog id="installGameDialog" aria-labelledby="installGameTitle">
   <img src="faithcraft-icon-192.png" alt="FaithCraft" />
   <h2 id="installGameTitle">Install FaithWords</h2>

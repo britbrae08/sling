@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v65-length-fanfare';
+const CACHE_NAME = 'faithwords-v66-completed-clear';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -36,8 +36,9 @@ const APP_SHELL = [
   './longword-fanfare-v59.css?v=65',
   './rewards-v60.css?v=63',
   './night-theme-v64.css',
+  './clear-level-v66.css',
   './reward-core-v60.js',
-  './rewards-ui-v60.js?v=65',
+  './rewards-ui-v60.js?v=66',
   './levels-v12.js',
   './levels-tuning-v13.js',
   './levels-extra-v37.js?v=37',
@@ -51,7 +52,7 @@ const APP_SHELL = [
   './hint-reward-v8.js?v=52',
   './word-feedback-v10.js?v=65',
   './mix-animation-v11.js?v=52',
-  './board-pan-v13.js?v=62',
+  './board-pan-v13.js?v=66',
   './account-sync-v13.js?v=63',
   './hud-v33.js?v=35',
   './manifest.webmanifest',

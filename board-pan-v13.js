@@ -34,7 +34,9 @@
     const height=document.documentElement.clientHeight||window.innerHeight;
     // Reserve the actual wheel dimensions, not a breakpoint guess.
     const top=Math.ceil(s.bottom+5);
-    const bottom=Math.max(0,Math.ceil(height-w.top+10));
+    const clear=document.getElementById('clearLevelButton');
+    const clearTop=clear&&!clear.hidden?clear.getBoundingClientRect().top:w.top;
+    const bottom=Math.max(0,Math.ceil(height-Math.min(w.top,clearTop)+8));
     root.style.setProperty('--fw-measured-board-top',top+'px');
     root.style.setProperty('--fw-measured-board-bottom',bottom+'px');
     root.style.setProperty('--fw-wheel-clearance',Math.max(0,Math.ceil(height-w.top))+'px');
@@ -198,6 +200,8 @@
     observer.observe(viewport);if(wheel)observer.observe(wheel);if(scene)observer.observe(scene);
   }
   new MutationObserver(queueLayout).observe(board,{childList:true});
+  const clear=document.getElementById('clearLevelButton');
+  if(clear)new MutationObserver(queueLayout).observe(clear,{attributes:true,attributeFilter:['hidden']});
   window.addEventListener('resize',queueLayout,{passive:true});
   window.visualViewport?.addEventListener('resize',queueLayout,{passive:true});
   window.addEventListener('faithwords-mode-changed',queueLayout);
