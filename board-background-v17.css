@@ -34,6 +34,11 @@
   padding:12px!important;
   filter:drop-shadow(0 6px 10px rgba(18,28,30,.22));
   will-change:transform;
+  transform-origin:center center!important;
+  touch-action:none!important;
+  transition:transform 0s!important;
+  user-select:none;
+  -webkit-user-select:none;
 }
 
 /* Everything interactive stays above the freely moving background puzzle. */

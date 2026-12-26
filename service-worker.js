@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v71-persistent-dailies';
+const CACHE_NAME = 'faithwords-v72-pinch-zoom';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -24,7 +24,7 @@ const APP_SHELL = [
   './accessibility-v12.css?v=52',
   './interface-v13.css',
   './fullscreen-v15.css?v=52',
-  './board-background-v17.css?v=34',
+  './board-background-v17.css?v=72',
   './hud-row-v23.css?v=52',
   './hard-menu-v26.css?v=26',
   './scramble-v31.css?v=52',
@@ -55,7 +55,7 @@ const APP_SHELL = [
   './hint-reward-v8.js?v=52',
   './word-feedback-v10.js?v=65',
   './mix-animation-v11.js?v=52',
-  './board-pan-v13.js?v=66',
+  './board-pan-v13.js?v=72',
   './account-sync-v13.js?v=71',
   './hud-v33.js?v=35',
   './manifest.webmanifest',
