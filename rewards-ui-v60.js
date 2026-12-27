@@ -297,11 +297,11 @@ function installBoardClear(){
  let target=null;
  function eligible(){
   const g=game(),index=g?.getCurrentLevelIndex?.();
-  return normal()&&Number.isInteger(index)&&!!g.exportProgress()?.completed?.[index]?index:null;
+  return Number.isInteger(index)&&index>=0&&index<levels.length?index:null;
  }
  function update(){
   const index=eligible();
-  clear.hidden=false;clear.disabled=index===null;
+  clear.hidden=false;clear.disabled=false;
   if(popup.open&&target!==index)popup.close();
  }
  clear.addEventListener('click',()=>{

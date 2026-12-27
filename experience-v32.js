@@ -144,9 +144,8 @@
     const game = window.FaithWordsGame;
     const progress = normalProgress();
     if (!game?.importProgress || !progress) return;
-    const next = firstUnfinished(progress);
-    const allowed = !!progress.completed?.[index] || index === next;
-    if (!allowed) return;
+    if(!Number.isInteger(index)||index<0||index>=levels.length)return;
+    if(specialMode)finishSpecialMode();
     progress.lastLevel = index;
     game.importProgress(progress);
     drawer.classList.remove('open');
@@ -154,7 +153,6 @@
 
   function renderJourneys(host) {
     const progress = normalProgress();
-    const next = firstUnfinished(progress);
     config.journeys.forEach(journey => {
       const card = document.createElement('section');
       card.className = 'journey-card';
@@ -170,14 +168,12 @@
         const level = levels[index];
         if (!level) return;
         const completed = !!progress?.completed?.[index];
-        const available = completed || index === next;
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = `journey-level${config.isHardLevel(levelNumber) ? ' hard' : ''}`;
-        button.disabled = !available;
-        button.innerHTML = `<strong>${available ? levelNumber : '🔒'}</strong><span>${level.theme}</span>`;
-        button.setAttribute('aria-label', available ? `Level ${levelNumber}, ${level.theme}` : `Level ${levelNumber}, locked`);
-        if (available) button.addEventListener('click', () => openNormalLevel(index));
+        button.className = `journey-level${completed?' completed':' unfinished'}${config.isHardLevel(levelNumber) ? ' hard' : ''}`;
+        button.innerHTML = `<strong>${levelNumber}</strong><span>${level.theme}</span>`;
+        button.setAttribute('aria-label', `Level ${levelNumber}, ${level.theme}, ${completed?'completed':'unfinished, playable'}`);
+        button.addEventListener('click', () => openNormalLevel(index));
         levelWrap.append(button);
       });
 
@@ -632,6 +628,12 @@ function mergeSpecialBoards(a,b){
     const level = levels[levelIndex];
     const extras = ensureCompletionExtras();
     if (!extras || !level) return;
+    completeCard.classList.toggle('fw-no-stats',!!detail.incomplete);
+    if(detail.incomplete){
+      extras.stats.replaceChildren();
+      const note=document.createElement('span');note.className='fw-review-note';note.textContent='No stats yet — complete this level to earn your results.';
+      extras.stats.append(note);return;
+    }
 
     if(!detail.review){document.body.classList.add('level-reveal-glow');setTimeout(()=>document.body.classList.remove('level-reveal-glow'),1520);}
     const progress=game?.exportProgress?.()||{};

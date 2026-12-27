@@ -73,9 +73,7 @@
     return Math.min(Math.max(0,Math.ceil(length/10)-1),Math.max(0,Math.floor((Number(index)||0)/10)));
   }
   function progressState(progress,levels,index) {
-    const next = levels.findIndex((_,n)=>!progress?.completed?.[n]);
-    if (progress?.completed?.[index]) return 'completed';
-    return index===next?'next':'locked';
+    return progress?.completed?.[index]?'completed':'unfinished';
   }
   function normalSnapshot(fallback) {
     try { const backup=JSON.parse(localStorage.getItem('faithWordsSpecialBackupV32')||'null'); return backup?.progress||fallback; }
@@ -258,8 +256,7 @@
     if(art){
       const ns='http://www.w3.org/2000/svg';
       const frontier=levels.findIndex((_,n)=>!normal?.completed?.[n]);
-      const lit=frontier<0?stops.length:Math.max(0,Math.min(stops.length,frontier-first+1));
-      if(lit>1){const line=document.createElementNS(ns,'path');line.setAttribute('d',pathForStops(stops.slice(0,lit)));line.setAttribute('fill','none');line.setAttribute('stroke','#fff0a3');line.setAttribute('stroke-width','7');line.setAttribute('stroke-linecap','round');line.setAttribute('class','fw-lit-trail');art.append(line);}
+      for(let n=1;n<stops.length;n++)if(normal?.completed?.[first+n-1]&&normal?.completed?.[first+n]){const line=document.createElementNS(ns,'path');line.setAttribute('d',pathForStops(stops.slice(n-1,n+1)));line.setAttribute('fill','none');line.setAttribute('stroke','#fff0a3');line.setAttribute('stroke-width','7');line.setAttribute('stroke-linecap','round');line.setAttribute('class','fw-lit-trail');art.append(line);}
       if(frontier>=first&&frontier<end){const [x,y]=stops[frontier-first];const lantern=document.createElementNS(ns,'g');lantern.setAttribute('transform','translate('+x+' '+(y-43)+')');lantern.setAttribute('class','fw-map-lantern');lantern.innerHTML='<circle r="17" fill="#ffdc75" opacity=".22"/><path d="M-7 -5H7L5 10H-5Z" fill="#ffe19a" stroke="#956a35" stroke-width="2"/><path d="M-8 -5H8M-6 10H6M-3 -6V-11H3V-6" stroke="#805529" stroke-width="2" fill="none"/>';art.append(lantern);}
     }
     map.tabIndex=0;
@@ -271,7 +268,7 @@
       const active=n===current;
       const hard=!!window.FaithWordsConfig?.isHardLevel?.(n+1);
       const button=el('button','journey-stop '+state+(active?' current':'')+(hard?' hard':''));
-      button.type='button';button.disabled=state==='locked';
+      button.type='button';button.disabled=false;
       button.dataset.level=String(n+1);
       button.style.setProperty('--stop-order',String(n-first));
       button.style.left=(stops[n-first][0]/4)+'%';
@@ -279,7 +276,7 @@
       button.setAttribute('aria-label','Level '+(n+1)+', '+(levels[n].theme||'')+', '+state+(active?', current level':'')+(hard?', hard':''));
       if(active)button.setAttribute('aria-current','step');
       const number=el('strong','journey-stop-number',String(n+1));
-      const marker=el('span','journey-stop-marker',state==='completed'?'✓':state==='next'?'▶':'🔒');marker.setAttribute('aria-hidden','true');
+      const marker=el('span','journey-stop-marker',state==='completed'?'✓':'▶');marker.setAttribute('aria-hidden','true');
       button.append(number,marker);
       if(state==='completed'){
         const stars=Math.max(1,Math.min(3,Number(normal?.rewards?.stars?.[n])||1));
@@ -289,9 +286,7 @@
       }
       if(state==='completed'&&window.FaithWordsLastCompletion?.levelNumber===n+1)button.classList.add('fw-map-earned');
       if(hard){const tag=el('span','journey-stop-hard','HARD');tag.setAttribute('aria-hidden','true');button.append(tag);}
-      if(state!=='locked')button.addEventListener('click',()=>{
-        const latest=normalSnapshot(window.FaithWordsGame?.exportProgress?.()||normal);
-        if(progressState(latest,levels,n)==='locked')return;
+      button.addEventListener('click',()=>{
         if(['daily','mini','challenge'].includes(window.FaithWordsSessionMode)) window.FaithWordsReturnToJourney?.();
         if(['daily','mini','challenge'].includes(window.FaithWordsSessionMode))return;
         window.FaithWordsGame?.openLevel(n);
@@ -301,8 +296,8 @@
     }
     if(finished)map.append(completedBadge(group,end-first));
     const legend=el('div','journey-map-legend');
-    for(const [cls,label] of [['completed','Completed'],['next','Next'],['locked','Locked']]){const item=el('span','journey-legend-item');item.append(el('i','journey-dot '+cls),el('span','',label));legend.append(item);}
-    const hint=el('p','journey-map-hint','Swipe left or right for more maps · Tap an unlocked stop to play.');
+    for(const [cls,label] of [['completed','Completed'],['unfinished','Unfinished · playable']]){const item=el('span','journey-legend-item');item.append(el('i','journey-dot '+cls),el('span','',label));legend.append(item);}
+    const hint=el('p','journey-map-hint','Swipe left or right for more maps · Tap any stop to play.');
     const milestone=el('div','fw-map-milestone',completed===end-first?'🏆 Journey reward earned · +50 XP'+(end%50===0?' · major milestone +100 XP':''):'▣ Section treasure · complete all '+(end-first)+' levels for +50 XP and bonus hints');
     host.append(nav,heading,map,legend,milestone,hint);
     host.scrollTop=0;

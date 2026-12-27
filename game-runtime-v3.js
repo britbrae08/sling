@@ -819,6 +819,15 @@
     completionReplace("  closeVerseButton.textContent = 'Close';","  closeVerseButton.textContent = 'Close Stats';");
     completionReplace('    completionNext.focus({preventScroll:true});','    statsButton.focus({preventScroll:true});');
 
+    // Open journey: map access is independent of permanent completion history.
+    completionReplace('    completionNext.disabled = true;\n    levelIndex = Math.max(0, Math.min(index, levels.length - 1));','    levelIndex = Math.max(0, Math.min(index, levels.length - 1));');
+    completionReplace('    completionNext.disabled = !save.completed[levelIndex];\n    statsButton.disabled = !save.completed[levelIndex];\n    completionNext.setAttribute("aria-label",completionNext.disabled?"Next level (complete this level first)":"Next level");','    completionNext.disabled = false;\n    statsButton.disabled = false;\n    completionNext.setAttribute("aria-label","Next level");');
+    completionReplace('    if(direction>0&&!save.completed[levelIndex])return false;\n','');
+    completionReplace('    if(target>=save.unlocked)return false;\n','');
+    completionReplace('    if(!save.completed[levelIndex])return;\n    const mode=window.FaithWordsSessionMode||"normal",level=currentLevel(),record=mode==="normal"?save.rewards?.latestCompletion?.[levelIndex]:null;','    const incomplete=!save.completed[levelIndex];\n    const mode=window.FaithWordsSessionMode||"normal",level=currentLevel(),record=!incomplete&&mode==="normal"?save.rewards?.latestCompletion?.[levelIndex]:null;');
+    completionReplace('mode,review:true,legacy:!record,bestStars:mode==="normal"?(save.rewards?.stars?.[levelIndex]||0):0','mode,review:true,incomplete,legacy:!record,bestStars:!incomplete&&mode==="normal"?(save.rewards?.stars?.[levelIndex]||0):0');
+    completionReplace('statsButton.addEventListener("click",()=>{if(!save.completed[levelIndex])return;if(ui.completeOverlay.classList.contains("visible"))closeCompletionVerse();else showSavedReview();});','statsButton.addEventListener("click",()=>{if(ui.completeOverlay.classList.contains("visible"))closeCompletionVerse();else showSavedReview();});');
+
     const script = document.createElement('script');
     script.textContent = `${source}\n//# sourceURL=faithwords-runtime-v32.js`;
     document.head.appendChild(script);
