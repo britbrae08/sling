@@ -678,7 +678,7 @@ function mergeSpecialBoards(a,b){
 
     challengeButton.onclick = () => sharePayload({
       title: 'FaithWords Friend Challenge',
-      text: `I finished FaithWords Level ${levelNumber}. Can you solve it with fewer than ${hintsUsed || 1} hint${hintsUsed === 1 ? '' : 's'}?`,
+      text: detail.legacy?`I finished FaithWords Level ${levelNumber}. Can you solve it?`:`I finished FaithWords Level ${levelNumber}. Can you solve it with fewer than ${hintsUsed || 1} hint${hintsUsed === 1 ? '' : 's'}?`,
       url: challengeUrl(levelNumber)
     });
 

@@ -258,6 +258,11 @@ check(index.includes('id="completeContent"')&&index.includes('class="fw-complete
 check(read('completion-fit-v69.css').includes('height:100dvh!important')&&read('completion-fit-v69.css').includes('overflow-y:auto!important'),'Completion card fits the current viewport');
 check(experience.includes('if(content)content.append(actions)'),'Share and save remain inside the reading scroll area');
 check(serviceWorker.includes('completion-fit-v69.css'),'Responsive completion styling cached offline');
+check(generatedRuntime.includes('recordReview(save,levelIndex')&&generatedRuntime.includes('faithwords-level-reviewed'),'Last completion stored and read-only revisit event');
+check(!experience.includes('Carry this with you')&&index.includes('id="fwNivLink"'),'Simplified completion with actual NIV passage link');
+const firstReview={at:1000,stars:3,hintsUsed:0,attemptBonusWords:8};
+const lastReview={at:2000,stars:1,hintsUsed:2,attemptBonusWords:1};
+check(sandbox.FaithWordsRewardsCore.mergeReviews({0:firstReview},{0:lastReview})[0].stars===1,'Newest completion wins even when rating is lower');
 const monetizationSurface = `${index}\n${experience}`;
 for (const forbidden of ['loot box','loot boxes','diamond currency','energy currency']) {
   check(!monetizationSurface.toLowerCase().includes(forbidden), `no disruptive monetization mechanic: ${forbidden}`);

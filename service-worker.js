@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v76-completion-reviews';
+const CACHE_NAME = 'faithwords-v77-completion-reviews';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -52,9 +52,10 @@ const APP_SHELL = [
   './level-quality-v32.js?v=32.1',
   './faithwords-config-v32.js?v=68',
   './lexicon-v32.js?v=32.1',
-  './game-runtime-v3.js?v=76',
+  './game-runtime-v3.js?v=77',
   './gesture-trace-v36.js?v=36',
-  './experience-v32.js?v=76',
+  './scripture-niv-v76.js',
+  './experience-v32.js?v=77',
   './game-v3.js',
   './hint-reward-v8.js?v=52',
   './word-feedback-v10.js?v=65',
@@ -89,7 +90,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   // Auth endpoints are never cached, even on a navigation request.
-  if (url.pathname.startsWith('/sling/auth/')) return;
+  if (url.pathname.startsWith('/sling/auth/') || url.pathname === '/sling/scripture') return;
   // Never put private OAuth or Google Drive responses in the game cache.
   if (event.request.method !== 'GET' || url.origin !== self.location.origin ||
       !url.href.startsWith(self.registration.scope) || event.request.headers.has('Authorization')) return;
