@@ -31,30 +31,28 @@
 @media(max-width:340px){.journey-map-nav{grid-template-columns:44px minmax(0,1fr) 44px;gap:5px}.journey-stop-hard{right:-7px}.journey-map-count{font-size:10px}}
 @media(prefers-reduced-motion:reduce){#levelDrawer{transition:none!important}}
 
-/* Earned map medallion sits in the heading, never over a playable stop. */
-.journey-map-heading:has(.fw-map-complete-badge){align-items:center}
-.journey-map-heading:has(.fw-map-complete-badge) h3{min-width:0;overflow-wrap:anywhere}
-.fw-map-complete-badge{
- position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:5px;flex:0 0 auto;
- padding:4px 8px 4px 3px;border:1px solid #a47725;border-radius:9px;
- background:linear-gradient(125deg,#c08b2e,#ffedaa 32%,#e2b951 56%,#fff0b3 79%,#b17b22);
- box-shadow:0 2px 0 #8a601b,0 3px 10px #b68a4240;color:#49320d;
+
+/* Circular gold coin inside the map; never catches taps or swipes. */
+.journey-map .fw-map-complete-badge{
+ position:absolute;z-index:1;isolation:isolate;overflow:hidden;
+ width:clamp(44px,16vw,66px);aspect-ratio:1;border-radius:50%;
+ background:transparent;pointer-events:none;
+ filter:drop-shadow(0 2px 3px #59401480);
 }
-.fw-map-medal{display:block;width:40px;height:40px;flex:0 0 40px;animation:fw-map-medal-breathe 3.8s ease-in-out infinite}
-.fw-map-medal svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 1px #80531570)}
-.fw-map-badge-words{display:flex;flex-direction:column;gap:3px;position:relative;z-index:1;text-align:center}
-.fw-map-badge-words strong{font:900 9px/1.1 system-ui,sans-serif;letter-spacing:.035em;color:#49320d!important;white-space:nowrap}
-.fw-map-badge-words small{font:800 10px/1.1 system-ui,sans-serif;color:#49320d!important}
-.fw-map-complete-badge::after{content:"";position:absolute;inset:-70%;background:linear-gradient(115deg,transparent 42%,#fff9db88 49%,#ffffffa6 50%,transparent 57%);pointer-events:none;animation:fw-map-gold-sweep 4.8s ease-in-out infinite}
+.fw-map-complete-badge[data-corner=tl]{top:8px;left:8px}
+.fw-map-complete-badge[data-corner=tr]{top:8px;right:8px}
+.fw-map-complete-badge[data-corner=bl]{bottom:8px;left:8px}
+.fw-map-complete-badge[data-corner=br]{bottom:8px;right:8px}
+.fw-map-medal{display:block;width:100%;height:100%;animation:fw-map-medal-breathe 3.8s ease-in-out infinite}
+.fw-map-medal svg{display:block;width:100%;height:100%}
+.fw-map-complete-badge::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 25%,#fff9db88 47%,#ffffffa6 50%,transparent 65%);background-size:250% 100%;pointer-events:none;animation:fw-map-gold-sweep 4.8s ease-in-out infinite}
 .fw-map-badge-spark{position:absolute;z-index:2;color:#fffef1;font:normal 13px/1 system-ui;text-shadow:0 0 4px #9e671e;pointer-events:none;animation:fw-map-sparkle 2.8s ease-in-out infinite}
-.fw-map-badge-spark:nth-of-type(1){top:3px;left:5px}
-.fw-map-badge-spark:nth-of-type(2){bottom:3px;left:35px;animation-delay:.85s;font-size:9px}
-.fw-map-badge-spark:nth-of-type(3){top:3px;right:4px;animation-delay:1.6s;font-size:10px}
-body.dark-ui .fw-map-complete-badge{border-color:#eccb76;box-shadow:0 2px 0 #80571c,0 0 12px #d8b75c40}
-@keyframes fw-map-gold-sweep{0%,18%{transform:translateX(-85%)}65%,100%{transform:translateX(85%)}}
-@keyframes fw-map-medal-breathe{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.06) rotate(2deg)}}
+.fw-map-badge-spark:nth-of-type(1){top:13%;left:18%}
+.fw-map-badge-spark:nth-of-type(2){bottom:15%;left:20%;animation-delay:.85s;font-size:9px}
+.fw-map-badge-spark:nth-of-type(3){top:20%;right:12%;animation-delay:1.6s;font-size:10px}
+@keyframes fw-map-gold-sweep{0%,18%{background-position:100% 0;opacity:0}28%{opacity:1}65%{background-position:0% 0;opacity:1}80%,100%{background-position:0% 0;opacity:0}}
+@keyframes fw-map-medal-breathe{0%,100%{transform:scale(.94) rotate(-2deg)}50%{transform:scale(1) rotate(2deg)}}
 @keyframes fw-map-sparkle{0%,100%{opacity:.1;transform:scale(.5)}48%{opacity:1;transform:scale(1.15)}}
-@media(max-width:350px){.fw-map-complete-badge{gap:3px;padding-right:5px}.fw-map-medal{width:34px;height:34px;flex-basis:34px}.fw-map-badge-words strong{font-size:8px}}
 body.reduced-motion .fw-map-medal,body.reduced-motion .fw-map-badge-spark,body.reduced-motion .fw-map-complete-badge::after{animation:none!important}
 body.reduced-motion .fw-map-complete-badge::after{display:none}
 @media(prefers-reduced-motion:reduce){.fw-map-medal,.fw-map-badge-spark,.fw-map-complete-badge::after{animation:none!important}.fw-map-complete-badge::after{display:none}}

@@ -203,17 +203,22 @@
     const first=section*10,end=Math.min(first+10,levels.length);
     return first<end&&levels.slice(first,end).every((_,n)=>!!progress?.completed?.[first+n]);
   }
+  // Select the least occupied map corner without altering the route or stops.
+  function badgeCorner(section){
+    const {stops}=routeForGroup(section);
+    const corners=[['tl',44,44],['tr',356,44],['bl',44,516],['br',356,516]];
+    const clearance=([_,x,y])=>Math.min(...stops.map(([sx,sy])=>Math.hypot(sx-x,sy-y)));
+    return corners.sort((a,b)=>clearance(b)-clearance(a))[0][0];
+  }
   function completedBadge(section,total){
     const badge=el('div','fw-map-complete-badge');
+    badge.dataset.corner=badgeCorner(section);
     badge.setAttribute('role','img');
     badge.setAttribute('aria-label','Map '+(section+1)+' complete — all '+total+' levels completed');
     const medal=el('span','fw-map-medal');
     medal.setAttribute('aria-hidden','true');
-    // Original gold medallion: embossed rim, emerald center, crown and check.
-    medal.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M17 40L10 61 25 56 32 62 35 43M47 40L54 61 39 56 32 62 29 43" fill="#bc8b31" stroke="#6b4817" stroke-width="1.4"/><circle cx="32" cy="28" r="26" fill="#86591e"/><circle cx="32" cy="27" r="24" fill="#f5d77c" stroke="#fff1ba" stroke-width="2"/><circle cx="32" cy="27" r="20" fill="#b7862c" stroke="#9a6a21"/><circle cx="32" cy="27" r="17.5" fill="#3c6532" stroke="#fff0ac" stroke-width="1.5"/><path d="M19 16L25 20 32 12 39 20 45 16 42 25H22Z" fill="#ffe7a0" stroke="#a57428" stroke-width="1"/><path d="M23 32L29 38 41 28" fill="none" stroke="#fff5d5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21A22 22 0 0 1 37 6" stroke="#fff9de" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M48 9L50 15 56 17 50 19 48 25 46 19 40 17 46 15Z" fill="#fff8d4"/></svg>';
-    const words=el('span','fw-map-badge-words');
-    words.append(el('strong','','MAP COMPLETE'),el('small','',total+'/'+total+' levels'));
-    badge.append(medal,words);
+    medal.innerHTML='<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false"><circle cx="40" cy="40" r="38" fill="#805315"/><circle cx="40" cy="40" r="35.5" fill="#f6d57a" stroke="#fff2b9" stroke-width="2"/><circle cx="40" cy="40" r="29.5" fill="#ba872c" stroke="#9c6b23" stroke-width="1.5"/><circle cx="40" cy="40" r="26" fill="#3c6532" stroke="#fff1b6" stroke-width="1.5"/><path d="M25 22L32 27 40 17 48 27 55 22 51 34H29Z" fill="#ffe7a0" stroke="#a57428" stroke-width="1.2"/><path d="M28 41L36 49 52 36" fill="none" stroke="#fff5d5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="40" y="59" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff1b6">'+total+'/'+total+'</text><path d="M12 29A30 30 0 0 1 46 10" stroke="#fff9de" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+    badge.append(medal);
     for(let n=0;n<3;n++){
       const spark=el('i','fw-map-badge-spark','✦');spark.setAttribute('aria-hidden','true');badge.append(spark);
     }
@@ -245,7 +250,7 @@
     const heading=el('div','journey-map-heading');
     const title=el('h3','',name);
     const detail=el('span','journey-map-count',completed+' / '+(end-first)+' completed');
-    heading.append(title,finished?completedBadge(group,end-first):detail);
+    heading.append(title,detail);
     const map=el('div','journey-map');map.setAttribute('role','group');map.setAttribute('aria-label',name+' journey, '+routeName+', levels '+(first+1)+' to '+end);map.innerHTML=svg;
     const art=map.querySelector('svg');
     if(art){
@@ -292,6 +297,7 @@
       });
       map.append(button);
     }
+    if(finished)map.append(completedBadge(group,end-first));
     const legend=el('div','journey-map-legend');
     for(const [cls,label] of [['completed','Completed'],['next','Next'],['locked','Locked']]){const item=el('span','journey-legend-item');item.append(el('i','journey-dot '+cls),el('span','',label));legend.append(item);}
     const hint=el('p','journey-map-hint','Swipe left or right for more maps · Tap an unlocked stop to play.');
@@ -310,5 +316,5 @@
       observer.observe(drawer,{attributes:true,attributeFilter:['class']});}
     }
   }
-  window.FaithWordsJourneyMap={render,groupFor,progressState,sectionComplete};
+  window.FaithWordsJourneyMap={render,groupFor,progressState,sectionComplete,badgeCorner};
 })();

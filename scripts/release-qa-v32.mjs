@@ -297,6 +297,12 @@ badgeProgress.completed[9]=true;
 check(sectionComplete(badgeProgress,levels,0)&&!sectionComplete(badgeProgress,levels,1),'Map badge requires each section to be complete');
 badgeProgress.boardClearedAt={0:1};
 check(sectionComplete(badgeProgress,levels,0),'Map badge persists after clearing a completed board');
+const badgeMapSource=read('journey-map-v48.js');
+const badgeMapCSS=read('journey-map-v48.css');
+check(badgeMapSource.includes('if(finished)map.append(completedBadge(group,end-first));')&&badgeMapSource.includes('heading.append(title,detail);'),'Completed medal belongs inside the map');
+check(badgeMapCSS.includes('aspect-ratio:1;border-radius:50%')&&badgeMapCSS.includes('pointer-events:none'),'Medal is circular and does not intercept map gestures');
+for(let section=0;section<30;section++)check(['tl','tr','bl','br'].includes(mapBadgeScope.window.FaithWordsJourneyMap.badgeCorner(section)),'Valid medal corner for section '+(section+1));
+
 const monetizationSurface = `${index}\n${experience}`;
 for (const forbidden of ['loot box','loot boxes','diamond currency','energy currency']) {
   check(!monetizationSurface.toLowerCase().includes(forbidden), `no disruptive monetization mechanic: ${forbidden}`);

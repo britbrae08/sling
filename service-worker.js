@@ -1,12 +1,12 @@
-const CACHE_NAME = 'faithwords-v83-next-collection';
+const CACHE_NAME = 'faithwords-v84-corner-medals';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
   './expanded-wheel-v56.css',
   './menu-v40.css',
   './wheel-feedback-v47.css',
-  './journey-map-v48.css?v=82',
-  './journey-map-v48.js?v=82',
+  './journey-map-v48.css?v=84',
+  './journey-map-v48.js?v=84',
   './motion-v51.js?v=52',
   './motion-v51.css?v=52',
   './landscapes-v39.js?v=68',
