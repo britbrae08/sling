@@ -254,7 +254,7 @@ check(generatedRuntime.includes('previousLevel.addEventListener("click",()=>navi
 check(generatedRuntime.includes("if(!wasCompleted)openCompletionVerse();"),'Only first completion opens results automatically');
 check(generatedRuntime.includes('statsButton.disabled = !save.completed[levelIndex]')&&generatedRuntime.includes('statsButton.addEventListener("click"'),'Stats unlocks with permanent completion');
 check(!generatedRuntime.includes('loadLevel(target);showSavedReview();'),'Navigation never opens results automatically');
-check(index.includes('id="clearLevelButton"') && index.includes('aria-controls="clearLevelDialog" hidden>Clear</button>'), 'Completed board Clear button is hidden until eligible');
+check(index.includes('id="clearLevelButton"') && index.includes('aria-controls="clearLevelDialog" disabled>Clear</button>'), 'Clear is initially visible and disabled until eligible');
 check(index.includes('Would you like to erase all the words in this puzzle?')&&index.includes('id="clearLevelYes"')&&index.includes('id="clearLevelClose"'),'Clear confirmation offers Yes and Close');
 check(read('rewards-ui-v60.js').includes('clear.hidden=false;clear.disabled=index===null'),'Clear remains visible, disabled until completion');
 check(serviceWorker.includes('clear-level-v66.css'),'Clear dialog styling cached offline');
