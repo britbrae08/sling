@@ -81,3 +81,8 @@ body.dark-ui #completeCard .completion-stats .fw-review-stars{color:#f5d477!impo
 #completeCard .completion-stats .fw-review-note{grid-column:1/-1;font-weight:500!important}
 
 #completeCard #verseText{white-space:pre-line;overflow-wrap:anywhere;font-size:clamp(15px,4vw,18px)!important;line-height:1.65!important;text-align:left}
+
+/* An uncompleted puzzle has no completion statistics or verse reward yet. */
+#completeCard.fw-no-stats :is(.scripture-panel,.reward-line,#completionActions,.complete-mark,#completeTitle){display:none!important}
+#completeCard.fw-no-stats #completionStats{display:block!important;margin:16px 0!important;text-align:center}
+#completeCard.fw-no-stats #completionStats .fw-review-note{display:block!important;font-size:16px!important;line-height:1.5!important}

@@ -25,11 +25,6 @@ body .wheel-zone>#hintButton #hintCostLabel{color:inherit!important}
 body .wheel-zone>#shuffleButton.shuffle-side{position:absolute!important;left:var(--fw-side-inset)!important;right:auto!important;top:auto!important;bottom:0!important;display:grid!important;place-items:center!important}
 body .wheel-zone>#shuffleButton svg{stroke:#fff!important;color:#fff!important}
 body .wheel-zone #levelNavigation button{position:static!important;flex:0 0 auto}
-body .wheel-zone :is(#clearLevelButton,#statsButton,#completionNextButton):disabled,
-body.dark-ui .wheel-zone :is(#clearLevelButton,#statsButton,#completionNextButton):disabled{
- background:#888780!important;color:#fff!important;border-color:#77766e!important;
- box-shadow:0 2px 0 #66655e!important;opacity:1!important;cursor:default;
-}
 body .scene>.puzzle-toolbar{grid-template-columns:max-content 1fr!important}
 body:has(#clearLevelButton:not([hidden])) .word-readout-wrap{width:min(100vw,520px)!important}
 body .wheel-zone button:focus-visible{outline:3px solid #b8d792!important;outline-offset:2px!important}

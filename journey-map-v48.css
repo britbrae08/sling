@@ -56,3 +56,10 @@
 body.reduced-motion .fw-map-medal,body.reduced-motion .fw-map-badge-spark,body.reduced-motion .fw-map-complete-badge::after{animation:none!important}
 body.reduced-motion .fw-map-complete-badge::after{display:none}
 @media(prefers-reduced-motion:reduce){.fw-map-medal,.fw-map-badge-spark,.fw-map-complete-badge::after{animation:none!important}.fw-map-complete-badge::after{display:none}}
+
+/* Gray indicates an unfinished puzzle, not restricted access. */
+body .journey-map .journey-stop.unfinished,body.dark-ui .journey-map .journey-stop.unfinished{background:#62605b!important;color:#fff!important;border-color:#85827a!important;box-shadow:0 4px 0 #45433f!important;opacity:1!important;cursor:pointer!important}
+.journey-map .journey-stop.unfinished :is(.journey-stop-number,.journey-stop-marker){color:#fff!important}
+.journey-dot.unfinished{background:#62605b;border-color:#484c51}
+body .experience-drawer .journey-level.unfinished,body.dark-ui .experience-drawer .journey-level.unfinished{background:#62605b!important;color:#fff!important;border-color:#85827a!important;cursor:pointer!important}
+body .experience-drawer .journey-level.unfinished :is(strong,span){color:#fff!important}
