@@ -30,8 +30,9 @@ function announce(title,subtitle='',kind='reward'){
 function applyCosmetics(p,s){
  const r=R.ensure(p);
  for(const type of ['wheel','landscape','sound','verse']){
-  const selected=R.cosmetics.find(c=>c.type===type&&c.id===r.cosmetics[type]&&s.rank>=c.rank);
+  const selected=R.cosmetics.find(c=>c.type===type&&c.id===r.cosmetics[type]&&R.cosmeticUnlocked(c,s));
   document.body.dataset['fw'+type[0].toUpperCase()+type.slice(1)]=selected?.id||'classic';
+  if(Number.isFinite(selected?.hue))document.body.style.setProperty('--fw-'+type+'-hue',String(selected.hue));else document.body.style.removeProperty('--fw-'+type+'-hue');
  }
 }
 function refresh({silent=false}={}){
@@ -42,6 +43,7 @@ function refresh({silent=false}={}){
  const current=owned(s),currentIds=new Set(current.map(t=>t.id));
  if(last&&!silent&&normal()&&s.xp>last.xp){
   if(s.rank>last.rank){announce('Rank achieved: '+R.ranks[s.rank][0],'New profile emblem and collection rewards','major');window.FaithWordsHarp?.play('rank');}
+  else if(R.cosmetics.some(c=>!R.cosmeticUnlocked(c,last)&&R.cosmeticUnlocked(c,s))){const newItems=R.cosmetics.filter(c=>!R.cosmeticUnlocked(c,last)&&R.cosmeticUnlocked(c,s));announce('Collection unlocked: '+newItems[0].label,newItems.length>1?'+'+(newItems.length-1)+' more rewards':'Find it in Collection','major');window.FaithWordsHarp?.play('achievement');}
   else {const newOnes=current.filter(t=>!seenTrophies.has(t.id));if(newOnes.length){announce('Trophy unlocked: '+newOnes[0].name,newOnes.length>1?'+'+(newOnes.length-1)+' more trophies':'Added to your trophy room','major');window.FaithWordsHarp?.play('achievement');}}
  }
  last=s;seenTrophies=currentIds;
@@ -141,41 +143,38 @@ function challengePage(r,s){
  daily.append(button('Play Daily FaithWords',()=>launch('daily')),button('Play Daily Mini',()=>launch('mini')));body.append(daily);
 }
 // Show all earned items, plus exactly the next reward in each category.
-function collectionItems(type,rank){
- const items=R.cosmetics.filter(c=>c.type===type).sort((a,b)=>a.rank-b.rank);
- const unlocked=items.filter(c=>rank>=c.rank);
- const next=items.find(c=>rank<c.rank);
+function collectionItems(type,s){
+ const items=R.cosmetics.filter(c=>c.type===type).sort((a,b)=>a.level-b.level);
+ const unlocked=items.filter(c=>R.cosmeticUnlocked(c,s));
+ const next=items.find(c=>!R.cosmeticUnlocked(c,s));
  return next?[...unlocked,next]:unlocked;
 }
 function stylesPage(r,s){
  for(const type of ['wheel','landscape','sound','verse']){
-  const p=panel({wheel:'Letter-wheel styles',landscape:'Landscape palettes',sound:'Sound collections',verse:'Scripture designs'}[type],type==='sound'?undefined:'Each unlocked style includes a light and dark edition.');
+  const all=R.cosmetics.filter(c=>c.type===type),count=all.filter(c=>R.cosmeticUnlocked(c,s)).length;
+  const p=panel({wheel:'Letter-wheel styles',landscape:'Landscape palettes',sound:'Sound collections',verse:'Scripture designs'}[type],count+' / '+all.length+' collected · '+(type==='sound'?'Original instrument-inspired sounds':'Light and dark editions'));
   const grid=el('div','fw-cosmetic-grid');
-  const items=collectionItems(type,s.rank);
-  for(const item of items){
-   const unlocked=s.rank>=item.rank,selected=(r.cosmetics[type]||'classic')===item.id;
+  for(const item of collectionItems(type,s)){
+   const unlocked=R.cosmeticUnlocked(item,s),selected=(r.cosmetics[type]||'classic')===item.id;
    const tile=button(item.label,()=>{
     if(!unlocked)return;
     if(!normal()){announce('Return to journey','Change your collection styles from the main journey');return}
-    game()?.updateRewards?.(v=>{v.cosmetics[type]=item.id});
-    if(type==='sound')window.FaithWordsHarp?.play('correct');
-    render();
+    game()?.updateRewards?.(v=>{v.cosmetics[type]=item.id});if(type==='sound')window.FaithWordsHarp?.play('correct');render();
    },'fw-cosmetic');
    tile.dataset.preview=item.id;tile.dataset.skinType=type;
+   if(Number.isFinite(item.hue)){tile.classList.add('fw-cosmetic-color');tile.style.setProperty('--fw-preview-hue',String(item.hue));}
    tile.setAttribute('aria-pressed',String(selected&&unlocked));tile.disabled=!unlocked;
    if(unlocked)tile.append(el('small','',selected?'✓ Equipped':'Equip'));
    else{
-    const [rankName,targetXP]=R.ranks[item.rank];
-    const remaining=Math.max(0,targetXP-s.xp);
+    const remaining=Math.max(0,item.level-s.completed);
+    const legacy=Number.isInteger(item.rank)?' or reach '+R.ranks[item.rank][0]+' ('+R.ranks[item.rank][1].toLocaleString()+' XP)':'';
     tile.classList.add('fw-cosmetic-next');
-    tile.append(el('small','fw-collection-locked','🔒 NEXT UNLOCK'),el('small','fw-collection-requirement','Reach '+rankName+' · '+targetXP.toLocaleString()+' XP'),bar(s.xp,targetXP),el('small','fw-collection-remaining',remaining.toLocaleString()+' XP to go'));
-    tile.setAttribute('aria-label',item.label+', locked. Reach '+rankName+' at '+targetXP.toLocaleString()+' XP. '+remaining.toLocaleString()+' XP remaining.');
+    tile.append(el('small','fw-collection-locked','🔒 NEXT UNLOCK'),el('small','fw-collection-requirement','Complete '+item.level+' journey level'+(item.level===1?'':'s')+legacy),bar(s.completed,item.level),el('small','fw-collection-remaining',remaining+' level'+(remaining===1?'':'s')+' to go'));
+    tile.setAttribute('aria-label',item.label+', locked. Complete '+item.level+' journey levels'+legacy+'. '+remaining+' levels remaining.');
    }
    grid.append(tile);
   }
-  p.append(grid);
-  if(items.every(c=>s.rank>=c.rank))p.append(el('p','fw-collection-complete','✓ Collection complete'));
-  body.append(p);
+  p.append(grid);if(count===all.length)p.append(el('p','fw-collection-complete','✓ Collection complete'));body.append(p);
  }
 }
 const wordSet=new Set(levels.flatMap(l=>l.words||[]));for(const w of window.FaithWordsLexicon?.accepted||[])wordSet.add(w);

@@ -96,3 +96,18 @@ body.dark-ui .fw-cosmetic-next .fw-reward-bar{background:#292825!important}
 body.dark-ui .fw-cosmetic-next .fw-reward-bar i{background:#a8a69b!important}
 .fw-collection-complete{color:#47762d!important;font-weight:800!important;font-size:.8rem!important}
 body.dark-ui .fw-collection-complete{color:#b8d792!important}
+
+body .fw-cosmetic-grid .fw-cosmetic-color:not(:disabled){background:hsl(var(--fw-preview-hue) 42% 84%)!important;color:#252821!important;border-color:hsl(var(--fw-preview-hue) 36% 59%)!important}
+body.dark-ui .fw-cosmetic-grid .fw-cosmetic-color:not(:disabled){background:hsl(var(--fw-preview-hue) 33% 29%)!important;color:#fff!important;border-color:hsl(var(--fw-preview-hue) 40% 58%)!important}
+body[data-fw-wheel^="wheel-"] #letterWheel .letter-btn:not(.active){background:hsl(var(--fw-wheel-hue) 46% 83%)!important;color:#252821!important;border-color:hsl(var(--fw-wheel-hue) 42% 52%)!important;box-shadow:0 3px 0 hsl(var(--fw-wheel-hue) 32% 48%)!important}
+body.dark-ui[data-fw-wheel^="wheel-"] #letterWheel .letter-btn:not(.active){background:hsl(var(--fw-wheel-hue) 39% 32%)!important;color:#fff!important;border-color:hsl(var(--fw-wheel-hue) 48% 61%)!important;box-shadow:0 3px 0 hsl(var(--fw-wheel-hue) 34% 20%)!important}
+body[data-fw-wheel^="wheel-"] #letterWheel{background:hsl(var(--fw-wheel-hue) 25% 93%)!important}
+body.dark-ui[data-fw-wheel^="wheel-"] #letterWheel{background:hsl(var(--fw-wheel-hue) 22% 20%)!important}
+body[data-fw-verse^="verse-"] #completeOverlay #completeCard.reading-card{background:hsl(var(--fw-verse-hue) 40% 96%)!important;color:#252821!important;border:3px double hsl(var(--fw-verse-hue) 48% 48%)!important}
+body[data-fw-verse^="verse-"] #completeOverlay #completeCard .scripture-panel{background:hsl(var(--fw-verse-hue) 38% 88%)!important;color:#252821!important;border-color:hsl(var(--fw-verse-hue) 44% 58%)!important}
+body[data-fw-verse^="verse-"] #completeOverlay #completeCard .scripture-panel :is(span,strong,p){color:#252821!important}
+body.dark-ui[data-fw-verse^="verse-"] #completeOverlay #completeCard.reading-card{background:hsl(var(--fw-verse-hue) 25% 19%)!important;color:#fff!important;border-color:hsl(var(--fw-verse-hue) 50% 67%)!important}
+body.dark-ui[data-fw-verse^="verse-"] #completeOverlay #completeCard .scripture-panel{background:hsl(var(--fw-verse-hue) 30% 27%)!important;color:#fff!important;border-color:hsl(var(--fw-verse-hue) 45% 62%)!important}
+body.dark-ui[data-fw-verse^="verse-"] #completeOverlay #completeCard .scripture-panel :is(span,strong,p){color:#fff!important}
+.journey-map-count{white-space:normal!important;text-align:right}
+.journey-map-count .fw-map-length{display:block;margin-top:4px;font-weight:850}
