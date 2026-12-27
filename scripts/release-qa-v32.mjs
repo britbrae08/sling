@@ -248,7 +248,10 @@ check(serviceWorker.includes('reward-core-v60.js')&&serviceWorker.includes('rewa
 check(generatedRuntime.includes('boardClearedAt: raw.boardClearedAt') && generatedRuntime.includes('clearLevel()'), 'Explicit board clear is separate from completion history');
 check(generatedRuntime.includes('const restoreFull = !!save.completed[levelIndex]') && generatedRuntime.includes('currentLevel().words.map((_,i)=>i)'), 'Legacy completed boards restore every answer');
 check(generatedRuntime.includes('if (found.size || save.boardClearedAt[levelIndex]) save.foundWords[levelIndex]'), 'Solved tiles remain saved even after completion');
-check(generatedRuntime.includes('completionNext.hidden = !(completionPending || clearedOrRestored)'), 'Completed levels retain Next after clearing or reopening');
+check(generatedRuntime.includes('completionNext.disabled = !save.completed[levelIndex]'), 'Next is enabled by permanent completion even after clearing or reopening');
+check(index.includes('id="previousLevelButton"')&&index.includes('id="completionNextButton"')&&index.includes('aria-label="Next level (complete this level first)" disabled'),'Navigation buttons present from startup, with Next initially disabled');
+check(generatedRuntime.includes('previousLevel.addEventListener("click",()=>navigateLevel(-1))')&&generatedRuntime.includes('completionNext.addEventListener("click",()=>navigateLevel(1))'),'Both navigation buttons use adjacent level navigation');
+check(generatedRuntime.includes("window.FaithWordsHarp?.play('complete');\n    openCompletionVerse();"),'New completions open results automatically');
 check(index.includes('id="clearLevelButton"') && index.includes('aria-controls="clearLevelDialog" hidden>Clear</button>'), 'Completed board Clear button is hidden until eligible');
 check(index.includes('Would you like to erase all the words in this puzzle?')&&index.includes('id="clearLevelYes"')&&index.includes('id="clearLevelClose"'),'Clear confirmation offers Yes and Close');
 check(read('rewards-ui-v60.js').includes('clear.hidden=index===null'),'Clear visibility follows current completion');

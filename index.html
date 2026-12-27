@@ -48,7 +48,7 @@
   <link rel="stylesheet" href="experience-v32.css?v=52" />
   <link rel="stylesheet" href="experience-utils-v32.css?v=52" />
   <link rel="stylesheet" href="hud-v33.css?v=34" />
-<style>#audioMenu .faithwords-menu-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}#audioMenu .faithwords-menu-links a{display:block;width:100%;box-sizing:border-box}#googleAccountStatus{overflow-wrap:anywhere}#googleRenewButton{display:block;margin-top:8px;white-space:normal;min-height:44px;font-size:12px}#googleRenewButton[hidden]{display:none!important}</style><link rel="stylesheet" href="menu-v40.css"><link rel="stylesheet" href="wheel-feedback-v47.css"><link rel="stylesheet" href="journey-map-v48.css?v=57"><link rel="stylesheet" href="motion-v51.css?v=52"><link rel="stylesheet" href="expanded-wheel-v56.css"><link rel="stylesheet" href="longword-fanfare-v59.css?v=65"><link rel="stylesheet" href="rewards-v60.css?v=73"><link rel="stylesheet" href="night-theme-v64.css?v=67"><link rel="stylesheet" href="clear-level-v66.css"><link rel="stylesheet" href="menu-skins-v68.css"><link rel="stylesheet" href="completion-fit-v69.css?v=78"><link rel="stylesheet" href="header-v70.css"><link rel="stylesheet" href="grand-prize-v74.css"><link rel="stylesheet" href="about-faithwords-v75.css"><link rel="stylesheet" href="boardgame-style-v79.css"></head>
+<style>#audioMenu .faithwords-menu-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}#audioMenu .faithwords-menu-links a{display:block;width:100%;box-sizing:border-box}#googleAccountStatus{overflow-wrap:anywhere}#googleRenewButton{display:block;margin-top:8px;white-space:normal;min-height:44px;font-size:12px}#googleRenewButton[hidden]{display:none!important}</style><link rel="stylesheet" href="menu-v40.css"><link rel="stylesheet" href="wheel-feedback-v47.css"><link rel="stylesheet" href="journey-map-v48.css?v=57"><link rel="stylesheet" href="motion-v51.css?v=52"><link rel="stylesheet" href="expanded-wheel-v56.css"><link rel="stylesheet" href="longword-fanfare-v59.css?v=65"><link rel="stylesheet" href="rewards-v60.css?v=73"><link rel="stylesheet" href="night-theme-v64.css?v=67"><link rel="stylesheet" href="clear-level-v66.css"><link rel="stylesheet" href="menu-skins-v68.css"><link rel="stylesheet" href="completion-fit-v69.css?v=78"><link rel="stylesheet" href="header-v70.css"><link rel="stylesheet" href="grand-prize-v74.css"><link rel="stylesheet" href="about-faithwords-v75.css"><link rel="stylesheet" href="boardgame-style-v79.css"><link rel="stylesheet" href="level-navigation-v80.css"></head>
 <body class="world-1">
   <main class="app-shell" aria-label="FaithWords game">
     <header class="topbar">
@@ -178,6 +178,11 @@
       </section>
     </section>
 
+    <nav id="levelNavigation" class="fw-level-navigation" aria-label="Journey level navigation">
+      <button id="previousLevelButton" type="button" aria-label="Previous level">Previous</button>
+      <button id="completionNextButton" class="primary-button" type="button" aria-label="Next level (complete this level first)" disabled>Next</button>
+    </nav>
+
     <!-- Hidden compatibility hooks for older cached game scripts. -->
     <section id="startOverlay" hidden aria-hidden="true" style="display:none!important">
       <button id="startButton" type="button" hidden tabindex="-1"></button>
@@ -232,7 +237,7 @@
   <script src="journey-map-v48.js?v=61"></script>
   <script src="motion-v51.js?v=52"></script>
   <script src="reward-core-v60.js?v=76"></script>
-  <script src="game-runtime-v3.js?v=77"></script>
+  <script src="game-runtime-v3.js?v=80"></script>
   <script src="gesture-trace-v36.js?v=36"></script>
   <script src="kjv-passages-a-v78.js"></script>
   <script src="kjv-passages-b-v78.js"></script>

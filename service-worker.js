@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v79-boardgame-style';
+const CACHE_NAME = 'faithwords-v80-level-navigation';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -43,6 +43,7 @@ const APP_SHELL = [
   './grand-prize-v74.css',
   './about-faithwords-v75.css',
   './boardgame-style-v79.css',
+  './level-navigation-v80.css',
   './grand-prize-certificate-v74.svg',
   './grand-prize-trophy-v74.svg',
   './reward-core-v60.js?v=76',
@@ -53,7 +54,7 @@ const APP_SHELL = [
   './level-quality-v32.js?v=32.1',
   './faithwords-config-v32.js?v=68',
   './lexicon-v32.js?v=32.1',
-  './game-runtime-v3.js?v=77',
+  './game-runtime-v3.js?v=80',
   './gesture-trace-v36.js?v=36',
   './kjv-passages-a-v78.js',
   './kjv-passages-b-v78.js',
