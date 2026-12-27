@@ -249,15 +249,18 @@ vm.runInNewContext(read('reward-core-v60.js'),collectionScope);
 const collectionCore=collectionScope.window.FaithWordsRewardsCore;
 const collectionPicker=vm.runInNewContext(collectionSource.slice(collectionSource.indexOf('function collectionItems('),collectionSource.indexOf('function stylesPage('))+';collectionItems',{R:collectionCore});
 for(const type of ['wheel','landscape','sound','verse']){
- for(let rank=0;rank<collectionCore.ranks.length;rank++){
-  const all=collectionCore.cosmetics.filter(c=>c.type===type);
-  const items=collectionPicker(type,rank);
-  const locked=items.filter(c=>c.rank>rank);
-  const next=all.find(c=>c.rank>rank);
-  check(items.filter(c=>c.rank<=rank).length===all.filter(c=>c.rank<=rank).length&&locked.length===(next?1:0)&&(!next||locked[0].id===next.id),'Collection '+type+' rank '+rank+' shows earned items and only next reward');
+ const all=collectionCore.cosmetics.filter(c=>c.type===type);
+ check(all.length>=15&&all.some(c=>c.level===300),'Expanded collection spans the journey: '+type);
+ for(let completed=0;completed<=300;completed++){
+  const status={completed,rank:0};
+  const items=collectionPicker(type,status);
+  const locked=items.filter(c=>!collectionCore.cosmeticUnlocked(c,status));
+  const next=all.filter(c=>!collectionCore.cosmeticUnlocked(c,status)).sort((a,b)=>a.level-b.level)[0];
+  check(items.filter(c=>collectionCore.cosmeticUnlocked(c,status)).length===all.filter(c=>collectionCore.cosmeticUnlocked(c,status)).length&&locked.length===(next?1:0)&&(!next||locked[0].id===next.id),'Collection '+type+' completion '+completed+' next reward');
  }
+ for(const item of all.filter(c=>Number.isInteger(c.rank)))check(collectionCore.cosmeticUnlocked(item,{completed:0,rank:item.rank}),'Legacy earned reward retained: '+item.id);
 }
-check(collectionSource.includes('remaining.toLocaleString()')&&collectionSource.includes('targetXP.toLocaleString()')&&collectionSource.includes('tile.disabled=!unlocked'),'Locked rewards show precise XP requirements and cannot equip');
+check(collectionSource.includes('item.level-s.completed')&&collectionSource.includes('tile.disabled=!unlocked'),'Locked rewards show actual journey requirements and cannot equip');
 
 
 
@@ -299,6 +302,7 @@ badgeProgress.boardClearedAt={0:1};
 check(sectionComplete(badgeProgress,levels,0),'Map badge persists after clearing a completed board');
 const badgeMapSource=read('journey-map-v48.js');
 const badgeMapCSS=read('journey-map-v48.css');
+for(let section=0;section<30;section++)check(mapBadgeScope.window.FaithWordsJourneyMap.mapMaxWordLength(levels,section)===Math.max(...levels.slice(section*10,section*10+10).flatMap(l=>l.words.map(w=>w.length))),'Accurate longest answer on map '+(section+1));
 check(badgeMapSource.includes('if(finished)map.append(completedBadge(group,end-first));')&&badgeMapSource.includes('heading.append(title,detail);'),'Completed medal belongs inside the map');
 check(badgeMapCSS.includes('aspect-ratio:1;border-radius:50%')&&badgeMapCSS.includes('pointer-events:none'),'Medal is circular and does not intercept map gestures');
 for(let section=0;section<30;section++)check(['tl','tr','bl','br'].includes(mapBadgeScope.window.FaithWordsJourneyMap.badgeCorner(section)),'Valid medal corner for section '+(section+1));
