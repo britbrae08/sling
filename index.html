@@ -48,7 +48,7 @@
   <link rel="stylesheet" href="experience-v32.css?v=52" />
   <link rel="stylesheet" href="experience-utils-v32.css?v=52" />
   <link rel="stylesheet" href="hud-v33.css?v=34" />
-<style>#audioMenu .faithwords-menu-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}#audioMenu .faithwords-menu-links a{display:block;width:100%;box-sizing:border-box}#googleAccountStatus{overflow-wrap:anywhere}#googleRenewButton{display:block;margin-top:8px;white-space:normal;min-height:44px;font-size:12px}#googleRenewButton[hidden]{display:none!important}</style><link rel="stylesheet" href="menu-v40.css"><link rel="stylesheet" href="wheel-feedback-v47.css"><link rel="stylesheet" href="journey-map-v48.css?v=57"><link rel="stylesheet" href="motion-v51.css?v=52"><link rel="stylesheet" href="expanded-wheel-v56.css"><link rel="stylesheet" href="longword-fanfare-v59.css?v=65"><link rel="stylesheet" href="rewards-v60.css?v=73"><link rel="stylesheet" href="night-theme-v64.css?v=67"><link rel="stylesheet" href="clear-level-v66.css"><link rel="stylesheet" href="menu-skins-v68.css"><link rel="stylesheet" href="completion-fit-v69.css?v=76"><link rel="stylesheet" href="header-v70.css"><link rel="stylesheet" href="grand-prize-v74.css"><link rel="stylesheet" href="about-faithwords-v75.css"></head>
+<style>#audioMenu .faithwords-menu-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}#audioMenu .faithwords-menu-links a{display:block;width:100%;box-sizing:border-box}#googleAccountStatus{overflow-wrap:anywhere}#googleRenewButton{display:block;margin-top:8px;white-space:normal;min-height:44px;font-size:12px}#googleRenewButton[hidden]{display:none!important}</style><link rel="stylesheet" href="menu-v40.css"><link rel="stylesheet" href="wheel-feedback-v47.css"><link rel="stylesheet" href="journey-map-v48.css?v=57"><link rel="stylesheet" href="motion-v51.css?v=52"><link rel="stylesheet" href="expanded-wheel-v56.css"><link rel="stylesheet" href="longword-fanfare-v59.css?v=65"><link rel="stylesheet" href="rewards-v60.css?v=73"><link rel="stylesheet" href="night-theme-v64.css?v=67"><link rel="stylesheet" href="clear-level-v66.css"><link rel="stylesheet" href="menu-skins-v68.css"><link rel="stylesheet" href="completion-fit-v69.css?v=78"><link rel="stylesheet" href="header-v70.css"><link rel="stylesheet" href="grand-prize-v74.css"><link rel="stylesheet" href="about-faithwords-v75.css"></head>
 <body class="world-1">
   <main class="app-shell" aria-label="FaithWords game">
     <header class="topbar">
@@ -100,13 +100,13 @@
             <h2 id="fwAboutHeading">FaithWords: a free Bible word game</h2>
             <p>Discover a fun word game that brings together the challenge of letter puzzles and the encouragement of Scripture. FaithWords is a Christian word puzzle game from FaithCraft, designed for anyone who enjoys finding words, solving crosswords and reflecting on the Bible. Play right in your web browser, at your own pace.</p>
             <h3>How to play the Bible word puzzle</h3>
-            <p>Connect letters around the wheel to spell words and fill the crossword. Find every answer to complete the level, then read a Scripture reference and reflection. Use hint points when you get stuck, discover extra words, and earn XP, stars and trophies as you build your word skills. You can revisit completed puzzles and clear them to play again without losing your achievements.</p>
+            <p>Connect letters around the wheel to spell words and fill the crossword. Find every answer to complete the level, then read the corresponding King James Version (KJV) Bible passage. Use hint points when you get stuck, discover extra words, and earn XP, stars and trophies as you build your word skills. You can revisit completed puzzles and clear them to play again without losing your achievements.</p>
             <h3>300 levels of Christian word puzzles</h3>
             <p>Explore a journey of 300 progressively challenging levels, with Scripture-inspired themes and changing landscapes. Complete the entire journey to earn the FaithWords Grand Prize certificate and trophy. Enjoy light and dark modes, harp-inspired sounds and increasingly spectacular celebrations for longer words.</p>
             <h3>Daily Bible word games and quick challenges</h3>
             <p>Try Daily FaithWords for a fresh daily puzzle, Daily Mini for a shorter word challenge, or Word Rush for timed and survival word games. Daily and weekly goals, collectible rewards and the optional Google-connected leaderboard give you new ways to challenge yourself.</p>
             <h3>A faith game for quiet moments</h3>
-            <p>Whether you are looking for a Bible game, a Christian game to enjoy during a break, or a relaxing alternative to ordinary word connect games, FaithWords combines word discovery with brief Scripture reflections. It is a word game with biblical themes rather than a Bible trivia quiz: you build words from the letters provided, then explore the reading associated with each level.</p>
+            <p>Whether you are looking for a Bible game, a Christian game to enjoy during a break, or a relaxing alternative to ordinary word connect games, FaithWords combines word discovery with Scripture passages from the King James Version. It is a word game with biblical themes rather than a Bible trivia quiz: you build words from the letters provided, then explore the reading associated with each level.</p>
             <h3>Frequently asked questions</h3>
             <h4>Is FaithWords free to play?</h4>
             <p>Yes. You can play the Bible word game in your browser without paying to unlock the journey.</p>
@@ -191,10 +191,9 @@
         <h2 id="completeTitle" hidden aria-hidden="true"></h2>
         <p id="readingText" class="reading-text" hidden aria-hidden="true"></p>
         <div class="scripture-panel">
-          <span>Scripture · NIV</span>
+          <span>Scripture · KJV</span>
           <strong id="verseRef"></strong>
           <p id="verseText" aria-live="polite"></p>
-          <a id="fwNivLink" href="https://www.biblegateway.com/passage/?version=NIV" target="_blank" rel="noopener noreferrer">Read the NIV verse ↗</a>
         </div>
         <div class="reward-line">Hint points: <strong id="rewardAmount">0</strong></div>
         </div>
@@ -235,8 +234,10 @@
   <script src="reward-core-v60.js?v=76"></script>
   <script src="game-runtime-v3.js?v=77"></script>
   <script src="gesture-trace-v36.js?v=36"></script>
-  <script src="scripture-niv-v76.js"></script>
-  <script src="experience-v32.js?v=77"></script>
+  <script src="kjv-passages-a-v78.js"></script>
+  <script src="kjv-passages-b-v78.js"></script>
+  <script src="kjv-passages-c-v78.js"></script>
+  <script src="experience-v32.js?v=78"></script>
 
   <script src="hint-reward-v8.js?v=52"></script>
   <script src="word-feedback-v10.js?v=65"></script>

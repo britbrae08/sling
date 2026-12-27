@@ -259,7 +259,11 @@ check(read('completion-fit-v69.css').includes('height:100dvh!important')&&read('
 check(experience.includes('if(content)content.append(actions)'),'Share and save remain inside the reading scroll area');
 check(serviceWorker.includes('completion-fit-v69.css'),'Responsive completion styling cached offline');
 check(generatedRuntime.includes('recordReview(save,levelIndex')&&generatedRuntime.includes('faithwords-level-reviewed'),'Last completion stored and read-only revisit event');
-check(!experience.includes('Carry this with you')&&index.includes('id="fwNivLink"'),'Simplified completion with actual NIV passage link');
+check(!experience.includes('Carry this with you')&&index.includes('Scripture · KJV')&&!index.includes('fwNivLink'),'Completion shows KJV text without an external link');
+const kjvContext=vm.createContext({window:{}});
+for(const asset of ["kjv-passages-a-v78.js","kjv-passages-b-v78.js","kjv-passages-c-v78.js"]){vm.runInContext(read(asset),kjvContext);check(index.includes(asset)&&serviceWorker.includes(asset),'KJV bundle available offline: '+asset);}
+check(levels.every(level=>typeof kjvContext.window.FaithWordsKJV[level.verse]==='string'&&kjvContext.window.FaithWordsKJV[level.verse].length>0),'All 300 levels have actual KJV passages');
+check(kjvContext.window.FaithWordsKJV['Exodus 20'].split('\n\n').length===26&&kjvContext.window.FaithWordsKJV['Genesis 7'].split('\n\n').length===24,'Full chapter references are complete');
 const firstReview={at:1000,stars:3,hintsUsed:0,attemptBonusWords:8};
 const lastReview={at:2000,stars:1,hintsUsed:2,attemptBonusWords:1};
 check(sandbox.FaithWordsRewardsCore.mergeReviews({0:firstReview},{0:lastReview})[0].stars===1,'Newest completion wins even when rating is lower');

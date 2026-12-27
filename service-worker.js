@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v77-completion-reviews';
+const CACHE_NAME = 'faithwords-v78-kjv-passages';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -38,7 +38,7 @@ const APP_SHELL = [
   './night-theme-v64.css?v=67',
   './clear-level-v66.css',
   './menu-skins-v68.css',
-  './completion-fit-v69.css?v=76',
+  './completion-fit-v69.css?v=78',
   './header-v70.css',
   './grand-prize-v74.css',
   './about-faithwords-v75.css',
@@ -54,8 +54,10 @@ const APP_SHELL = [
   './lexicon-v32.js?v=32.1',
   './game-runtime-v3.js?v=77',
   './gesture-trace-v36.js?v=36',
-  './scripture-niv-v76.js',
-  './experience-v32.js?v=77',
+  './kjv-passages-a-v78.js',
+  './kjv-passages-b-v78.js',
+  './kjv-passages-c-v78.js',
+  './experience-v32.js?v=78',
   './game-v3.js',
   './hint-reward-v8.js?v=52',
   './word-feedback-v10.js?v=65',

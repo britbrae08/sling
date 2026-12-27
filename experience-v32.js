@@ -251,7 +251,7 @@
       levelNumber,
       theme: level.theme,
       verse: level.verse,
-      verseText: level.verseText,
+      verseText: window.FaithWordsKJV?.[level.verse] || '',
       reading: level.reading,
       savedAt: new Date().toISOString()
     });
@@ -272,7 +272,9 @@
     items.forEach(item => {
       const card = document.createElement('article');
       card.className = 'saved-verse-card';
-      card.innerHTML = `<strong>${item.verse}</strong><p>${item.verseText}</p>`;
+      const title=document.createElement('strong');title.textContent=item.verse+' (KJV)';
+      const verse=document.createElement('p');verse.textContent=window.FaithWordsKJV?.[item.verse]||'';
+      verse.style.whiteSpace='pre-line';card.append(title,verse);
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.setAttribute('aria-label', `Remove ${item.verse}`);
@@ -649,11 +651,8 @@ function mergeSpecialBoards(a,b){
       if(detail.sectionDone)statParts.push('<span class="hard-reward">Journey milestone'+(detail.sectionBonus?' • +'+Number(detail.sectionBonus)+' Hint Points':'')+'</span>');
     }
     extras.stats.innerHTML=statParts.join('');
-    // Exact NIV source link; never label a paraphrase as Scripture.
-    const link=document.getElementById('fwNivLink');
-    if(link)link.href='https://www.biblegateway.com/passage/?search='+encodeURIComponent(level.verse)+'&version=NIV';
-    document.getElementById('verseText').textContent='';
-    window.FaithWordsScripture?.show(level.verse);
+    // Exact KJV passages, bundled locally for instant offline reading.
+    document.getElementById('verseText').textContent=window.FaithWordsKJV?.[level.verse]||'';
 
 
     const saveButton = extras.actions.querySelector('#saveVerseButton');
@@ -672,7 +671,7 @@ function mergeSpecialBoards(a,b){
 
     shareButton.onclick = () => sharePayload({
       title: `FaithWords Level ${levelNumber}`,
-      text: `FaithWords • Level ${levelNumber} ✓\n${level.verse} (NIV)\n${detail.legacy?'Completed level':`${bonusCount} extra words • ${hintsUsed} hints`}`,
+      text: `FaithWords • Level ${levelNumber} ✓\n${level.verse} (KJV)\n${detail.legacy?'Completed level':`${bonusCount} extra words • ${hintsUsed} hints`}`,
       url: new URL('.', location.href).toString()
     });
 

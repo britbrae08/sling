@@ -74,10 +74,10 @@ body.dark-ui[data-fw-verse=illuminated] #completeCard .fw-complete-footer{backgr
 #completeCard #readingText,#completeCard #carryPrompt,#completeCard .complete-mark{display:none!important}
 #completeCard .scripture-panel{margin-top:12px!important}
 #completeCard #verseText:empty{display:none}
-#completeCard #fwNivLink{display:inline-block;margin-top:8px;color:#355c69;font-size:14px;font-weight:750;text-decoration:underline}
-body.dark-ui #completeCard #fwNivLink{color:#bce2f5!important}
 #completeCard .completion-stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important;font-size:14px!important;text-align:center}
 #completeCard .completion-stats span{font-size:14px!important;line-height:1.35!important;padding:8px 6px!important;overflow-wrap:anywhere}
 #completeCard .completion-stats .fw-review-stars{grid-column:1/-1;background:transparent!important;color:#a57314!important;font-size:clamp(40px,12vw,56px)!important;letter-spacing:.1em;line-height:1.2!important;padding:6px 0!important;text-align:center}
 body.dark-ui #completeCard .completion-stats .fw-review-stars{color:#f5d477!important}
 #completeCard .completion-stats .fw-review-note{grid-column:1/-1;font-weight:500!important}
+
+#completeCard #verseText{white-space:pre-line;overflow-wrap:anywhere;font-size:clamp(15px,4vw,18px)!important;line-height:1.65!important;text-align:left}
