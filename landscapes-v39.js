@@ -47,7 +47,11 @@
       blue:['#101d38','#314870','#3b5477','#2b405b','#1b3047','#244d6d','#d9ecff'],
       rose:['#2c1e36','#573d55','#614657','#453749','#302635','#3d425c','#ffe1ed']
     };
-    const [sky,horizon,far,mid,near,water,sun] = dark&&skinNight[skin]?skinNight[skin]:(dark?nightPalettes:palettes)[biome];
+    const custom=window.FaithWordsRewardsCore?.cosmetics.find(c=>c.type==='landscape'&&c.id===skin);
+    const hue=custom?.hue;
+    const h=(offset,s,l)=>'hsl('+((hue+offset+360)%360)+' '+s+'% '+l+'%)';
+    const customPalette=Number.isFinite(hue)?(dark?[h(24,35,15),h(10,32,28),h(0,28,30),h(-12,32,23),h(-22,34,15),h(18,42,26),h(15,65,83)]:[h(18,57,86),h(0,46,76),h(-8,31,57),h(-18,35,43),h(-28,36,32),h(23,42,53),h(15,75,90)]):null;
+    const [sky,horizon,far,mid,near,water,sun] = customPalette||(dark&&skinNight[skin]?skinNight[skin]:(dark?nightPalettes:palettes)[biome]);
     let seed = level * 7919;
     const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const mountain = [4,6,9].includes(biome);

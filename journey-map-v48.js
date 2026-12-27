@@ -224,6 +224,7 @@
     }
     return badge;
   }
+  function mapMaxWordLength(levels,section){return Math.max(0,...levels.slice(section*10,section*10+10).flatMap(level=>(level.words||[]).map(word=>word.length)));}
   function draw(direction=0) {
     if(!snapshot)return;
     const {host,levels,progress,index}=snapshot;
@@ -250,6 +251,7 @@
     const heading=el('div','journey-map-heading');
     const title=el('h3','',name);
     const detail=el('span','journey-map-count',completed+' / '+(end-first)+' completed');
+    detail.append(el('small','fw-map-length','Longest word: '+mapMaxWordLength(levels,group)+' letters'));
     heading.append(title,detail);
     const map=el('div','journey-map');map.setAttribute('role','group');map.setAttribute('aria-label',name+' journey, '+routeName+', levels '+(first+1)+' to '+end);map.innerHTML=svg;
     const art=map.querySelector('svg');
@@ -316,5 +318,5 @@
       observer.observe(drawer,{attributes:true,attributeFilter:['class']});}
     }
   }
-  window.FaithWordsJourneyMap={render,groupFor,progressState,sectionComplete,badgeCorner};
+  window.FaithWordsJourneyMap={render,groupFor,progressState,sectionComplete,badgeCorner,mapMaxWordLength};
 })();

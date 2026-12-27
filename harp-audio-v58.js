@@ -50,6 +50,8 @@
   }
   function stringSample(midi){
     const style=document.body?.dataset?.fwSound||'classic';
+    const custom=window.FaithWordsRewardsCore?.cosmetics.find(c=>c.type==='sound'&&c.id===style)?.sound;
+    const [pluckPosition,decayTime,harmonicSlope]=custom||(style==='celtic'?[.16,.75,1.08]:style==='piano'?[.31,.43,1.52]:[.23,.58,1.28]);
     const key=style+':'+midi;
     if(samples.has(key))return samples.get(key);
     const hz=440*2**((midi-69)/12), rate=context.sampleRate;
@@ -58,8 +60,8 @@
     // A string plucked off-centre: upper harmonics decay faster than the fundamental.
     const partials=[1,2,3,4,5,6,7,8].map(n=>({
       hz:hz*n*Math.sqrt(1+.00009*n*n),
-      amp:Math.sin(Math.PI*n*(style==='celtic'?.16:style==='piano'?.31:.23))/n**(style==='celtic'?1.08:style==='piano'?1.52:1.28),
-      decay:Math.max(.065,(style==='celtic'?.75:style==='piano'?.43:.58)/n**.64)*(1-(midi-60)*.009)
+      amp:Math.sin(Math.PI*n*pluckPosition)/n**harmonicSlope,
+      decay:Math.max(.065,decayTime/n**.64)*(1-(midi-60)*.009)
     })).filter(p=>p.hz<rate*.45);
     let peak=0, noise=1234567;
     for(let i=0;i<length;i++){
