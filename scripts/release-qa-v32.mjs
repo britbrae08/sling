@@ -272,6 +272,15 @@ check(kjvContext.window.FaithWordsKJV['Exodus 20'].split('\n\n').length===26&&kj
 const firstReview={at:1000,stars:3,hintsUsed:0,attemptBonusWords:8};
 const lastReview={at:2000,stars:1,hintsUsed:2,attemptBonusWords:1};
 check(sandbox.FaithWordsRewardsCore.mergeReviews({0:firstReview},{0:lastReview})[0].stars===1,'Newest completion wins even when rating is lower');
+const mapBadgeScope={window:{}};
+vm.runInNewContext(read('journey-map-v48.js'),mapBadgeScope);
+const sectionComplete=mapBadgeScope.window.FaithWordsJourneyMap.sectionComplete;
+const badgeProgress={completed:Object.fromEntries(Array.from({length:9},(_,i)=>[i,true]))};
+check(!sectionComplete(badgeProgress,levels,0),'Map badge stays hidden at 9 of 10');
+badgeProgress.completed[9]=true;
+check(sectionComplete(badgeProgress,levels,0)&&!sectionComplete(badgeProgress,levels,1),'Map badge requires each section to be complete');
+badgeProgress.boardClearedAt={0:1};
+check(sectionComplete(badgeProgress,levels,0),'Map badge persists after clearing a completed board');
 const monetizationSurface = `${index}\n${experience}`;
 for (const forbidden of ['loot box','loot boxes','diamond currency','energy currency']) {
   check(!monetizationSurface.toLowerCase().includes(forbidden), `no disruptive monetization mechanic: ${forbidden}`);

@@ -198,6 +198,27 @@
       event.preventDefault();navigate(group+(event.key==='ArrowRight'?1:-1),'.journey-map');
     });
   }
+  // Completion derives from permanent journey progress, not current board contents.
+  function sectionComplete(progress,levels,section){
+    const first=section*10,end=Math.min(first+10,levels.length);
+    return first<end&&levels.slice(first,end).every((_,n)=>!!progress?.completed?.[first+n]);
+  }
+  function completedBadge(section,total){
+    const badge=el('div','fw-map-complete-badge');
+    badge.setAttribute('role','img');
+    badge.setAttribute('aria-label','Map '+(section+1)+' complete — all '+total+' levels completed');
+    const medal=el('span','fw-map-medal');
+    medal.setAttribute('aria-hidden','true');
+    // Original gold medallion: embossed rim, emerald center, crown and check.
+    medal.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M17 40L10 61 25 56 32 62 35 43M47 40L54 61 39 56 32 62 29 43" fill="#bc8b31" stroke="#6b4817" stroke-width="1.4"/><circle cx="32" cy="28" r="26" fill="#86591e"/><circle cx="32" cy="27" r="24" fill="#f5d77c" stroke="#fff1ba" stroke-width="2"/><circle cx="32" cy="27" r="20" fill="#b7862c" stroke="#9a6a21"/><circle cx="32" cy="27" r="17.5" fill="#3c6532" stroke="#fff0ac" stroke-width="1.5"/><path d="M19 16L25 20 32 12 39 20 45 16 42 25H22Z" fill="#ffe7a0" stroke="#a57428" stroke-width="1"/><path d="M23 32L29 38 41 28" fill="none" stroke="#fff5d5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21A22 22 0 0 1 37 6" stroke="#fff9de" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M48 9L50 15 56 17 50 19 48 25 46 19 40 17 46 15Z" fill="#fff8d4"/></svg>';
+    const words=el('span','fw-map-badge-words');
+    words.append(el('strong','','MAP COMPLETE'),el('small','',total+'/'+total+' levels'));
+    badge.append(medal,words);
+    for(let n=0;n<3;n++){
+      const spark=el('i','fw-map-badge-spark','✦');spark.setAttribute('aria-hidden','true');badge.append(spark);
+    }
+    return badge;
+  }
   function draw(direction=0) {
     if(!snapshot)return;
     const {host,levels,progress,index}=snapshot;
@@ -207,6 +228,7 @@
     group=Math.min(count-1,Math.max(0,group));
     const first=group*10,end=Math.min(first+10,levels.length);
     const completed=levels.slice(first,end).filter((_,n)=>normal?.completed?.[first+n]).length;
+    const finished=sectionComplete(normal,levels,group);
     const {name,routeName,svg,stops}=scenery(group);
     host.replaceChildren();
     host.classList.add('journey-map-picker');
@@ -214,7 +236,7 @@
     const prev=el('button','journey-map-arrow','‹');prev.type='button';prev.disabled=group===0;prev.setAttribute('aria-label','Previous journey section');
     const next=el('button','journey-map-arrow','›');next.type='button';next.disabled=group===count-1;next.setAttribute('aria-label','Next journey section');
     const select=el('select','journey-map-select');select.setAttribute('aria-label','Choose journey section');
-    for(let n=0;n<count;n++){const option=el('option','', 'Levels '+(n*10+1)+'–'+Math.min((n+1)*10,levels.length));option.value=String(n);select.append(option);}
+    for(let n=0;n<count;n++){const option=el('option','', (sectionComplete(normal,levels,n)?'✓ ':'')+'Levels '+(n*10+1)+'–'+Math.min((n+1)*10,levels.length));option.value=String(n);select.append(option);}
     select.value=String(group);
     prev.addEventListener('click',()=>navigate(group-1,'.journey-map-arrow:not(:disabled)'));
     next.addEventListener('click',()=>navigate(group+1,'.journey-map-arrow:not(:disabled):last-child'));
@@ -223,7 +245,7 @@
     const heading=el('div','journey-map-heading');
     const title=el('h3','',name);
     const detail=el('span','journey-map-count',completed+' / '+(end-first)+' completed');
-    heading.append(title,detail);
+    heading.append(title,finished?completedBadge(group,end-first):detail);
     const map=el('div','journey-map');map.setAttribute('role','group');map.setAttribute('aria-label',name+' journey, '+routeName+', levels '+(first+1)+' to '+end);map.innerHTML=svg;
     const art=map.querySelector('svg');
     if(art){
@@ -288,5 +310,5 @@
       observer.observe(drawer,{attributes:true,attributeFilter:['class']});}
     }
   }
-  window.FaithWordsJourneyMap={render,groupFor,progressState};
+  window.FaithWordsJourneyMap={render,groupFor,progressState,sectionComplete};
 })();
