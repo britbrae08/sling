@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v75-search-about';
+const CACHE_NAME = 'faithwords-v76-completion-reviews';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -38,13 +38,13 @@ const APP_SHELL = [
   './night-theme-v64.css?v=67',
   './clear-level-v66.css',
   './menu-skins-v68.css',
-  './completion-fit-v69.css',
+  './completion-fit-v69.css?v=76',
   './header-v70.css',
   './grand-prize-v74.css',
   './about-faithwords-v75.css',
   './grand-prize-certificate-v74.svg',
   './grand-prize-trophy-v74.svg',
-  './reward-core-v60.js?v=74',
+  './reward-core-v60.js?v=76',
   './rewards-ui-v60.js?v=74',
   './levels-v12.js',
   './levels-tuning-v13.js',
@@ -52,9 +52,9 @@ const APP_SHELL = [
   './level-quality-v32.js?v=32.1',
   './faithwords-config-v32.js?v=68',
   './lexicon-v32.js?v=32.1',
-  './game-runtime-v3.js?v=74',
+  './game-runtime-v3.js?v=76',
   './gesture-trace-v36.js?v=36',
-  './experience-v32.js?v=71',
+  './experience-v32.js?v=76',
   './game-v3.js',
   './hint-reward-v8.js?v=52',
   './word-feedback-v10.js?v=65',

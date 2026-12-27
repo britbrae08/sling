@@ -776,6 +776,22 @@
       '    closeVerseButton.focus();',
       '    const content = document.getElementById("completeContent");\n    if (content) content.scrollTop = 0;\n    closeVerseButton.focus({preventScroll:true});'
     );
+    // A review is read-only, not another completion or reward.
+    completionReplace('    save.unlocked = Math.max(save.unlocked, Math.min(levels.length, levelIndex + 2));',
+      '    if(hardEligible)window.FaithWordsRewardsCore?.recordReview(save,levelIndex,window.FaithWordsLastCompletion);\n    save.unlocked = Math.max(save.unlocked, Math.min(levels.length, levelIndex + 2));');
+    completionReplace('    ui.readingText.textContent = level.reading;\n    ui.verseText.textContent = level.verseText;',
+      '    ui.readingText.textContent = "";\n    ui.verseText.textContent = "";');
+    completionReplace('  function closeCompletionVerse() {\n    if (!completionPending) return;',
+      '  function closeCompletionVerse() {\n    if (!completionPending && !ui.completeOverlay.classList.contains("visible")) return;');
+    completionReplace('    openLevel(index) {\n      loadLevel(index);\n      return true;',
+      '    openLevel(index) {\n      loadLevel(index);\n      showSavedReview();\n      return true;');
+    completionReplace('  ui.nextButton.addEventListener(\'click\', () => loadLevel(levelIndex === levels.length - 1 ? 0 : levelIndex + 1));',
+      '  ui.nextButton.addEventListener("click", () => {loadLevel(levelIndex === levels.length - 1 ? 0 : levelIndex + 1);showSavedReview();});');
+    completionReplace('      loadLevel(levelIndex === levels.length-1 ? 0 : levelIndex+1);\n      return;',
+      '      loadLevel(levelIndex === levels.length-1 ? 0 : levelIndex+1);\n      showSavedReview();\n      return;');
+    completionReplace('  function refreshAdvanceControl() {',
+      '  function showSavedReview(){\n    if(!save.completed[levelIndex]||(window.FaithWordsSessionMode||"normal")!=="normal")return;\n    const level=currentLevel(),record=save.rewards?.latestCompletion?.[levelIndex];\n    window.FaithWordsLastCompletion={...(record||{}),levelNumber:levelIndex+1,mode:"normal",review:true,legacy:!record,bestStars:save.rewards?.stars?.[levelIndex]||0,bonusWordsFound:record?.bonusWordsFound??levelBonusSet().size};\n    document.getElementById("completeLevelLabel").textContent="LEVEL "+(levelIndex+1);\n    ui.readingText.textContent="";ui.verseText.textContent="";ui.verseRef.textContent=level.verse;\n    ui.rewardAmount.textContent=save.hintPoints;ui.nextButton.textContent=levelIndex===levels.length-1?"START AGAIN":"NEXT";\n    window.dispatchEvent(new CustomEvent("faithwords-level-reviewed",{detail:window.FaithWordsLastCompletion}));\n    ui.completeOverlay.classList.remove("celebrate");ui.completeOverlay.classList.add("visible");\n    const content=document.getElementById("completeContent");if(content)content.scrollTop=0;\n    closeVerseButton.focus({preventScroll:true});\n  }\n  function refreshAdvanceControl() {');
+
     const script = document.createElement('script');
     script.textContent = `${source}\n//# sourceURL=faithwords-runtime-v32.js`;
     document.head.appendChild(script);

@@ -48,7 +48,7 @@
   <link rel="stylesheet" href="experience-v32.css?v=52" />
   <link rel="stylesheet" href="experience-utils-v32.css?v=52" />
   <link rel="stylesheet" href="hud-v33.css?v=34" />
-<style>#audioMenu .faithwords-menu-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}#audioMenu .faithwords-menu-links a{display:block;width:100%;box-sizing:border-box}#googleAccountStatus{overflow-wrap:anywhere}#googleRenewButton{display:block;margin-top:8px;white-space:normal;min-height:44px;font-size:12px}#googleRenewButton[hidden]{display:none!important}</style><link rel="stylesheet" href="menu-v40.css"><link rel="stylesheet" href="wheel-feedback-v47.css"><link rel="stylesheet" href="journey-map-v48.css?v=57"><link rel="stylesheet" href="motion-v51.css?v=52"><link rel="stylesheet" href="expanded-wheel-v56.css"><link rel="stylesheet" href="longword-fanfare-v59.css?v=65"><link rel="stylesheet" href="rewards-v60.css?v=73"><link rel="stylesheet" href="night-theme-v64.css?v=67"><link rel="stylesheet" href="clear-level-v66.css"><link rel="stylesheet" href="menu-skins-v68.css"><link rel="stylesheet" href="completion-fit-v69.css"><link rel="stylesheet" href="header-v70.css"><link rel="stylesheet" href="grand-prize-v74.css"><link rel="stylesheet" href="about-faithwords-v75.css"></head>
+<style>#audioMenu .faithwords-menu-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}#audioMenu .faithwords-menu-links a{display:block;width:100%;box-sizing:border-box}#googleAccountStatus{overflow-wrap:anywhere}#googleRenewButton{display:block;margin-top:8px;white-space:normal;min-height:44px;font-size:12px}#googleRenewButton[hidden]{display:none!important}</style><link rel="stylesheet" href="menu-v40.css"><link rel="stylesheet" href="wheel-feedback-v47.css"><link rel="stylesheet" href="journey-map-v48.css?v=57"><link rel="stylesheet" href="motion-v51.css?v=52"><link rel="stylesheet" href="expanded-wheel-v56.css"><link rel="stylesheet" href="longword-fanfare-v59.css?v=65"><link rel="stylesheet" href="rewards-v60.css?v=73"><link rel="stylesheet" href="night-theme-v64.css?v=67"><link rel="stylesheet" href="clear-level-v66.css"><link rel="stylesheet" href="menu-skins-v68.css"><link rel="stylesheet" href="completion-fit-v69.css?v=76"><link rel="stylesheet" href="header-v70.css"><link rel="stylesheet" href="grand-prize-v74.css"><link rel="stylesheet" href="about-faithwords-v75.css"></head>
 <body class="world-1">
   <main class="app-shell" aria-label="FaithWords game">
     <header class="topbar">
@@ -189,11 +189,12 @@
         <span id="completeLevelLabel" class="eyebrow">LEVEL 1</span>
         <div class="complete-mark">✦</div>
         <h2 id="completeTitle" hidden aria-hidden="true"></h2>
-        <p id="readingText" class="reading-text"></p>
+        <p id="readingText" class="reading-text" hidden aria-hidden="true"></p>
         <div class="scripture-panel">
-          <span>READ</span>
+          <span>Scripture · NIV</span>
           <strong id="verseRef"></strong>
-          <p id="verseText"></p>
+          <p id="verseText" aria-live="polite"></p>
+          <a id="fwNivLink" href="https://www.biblegateway.com/passage/?version=NIV" target="_blank" rel="noopener noreferrer">Read the NIV verse ↗</a>
         </div>
         <div class="reward-line">Hint points: <strong id="rewardAmount">0</strong></div>
         </div>
@@ -231,10 +232,10 @@
   <script src="lexicon-v32.js?v=32.1"></script>
   <script src="journey-map-v48.js?v=61"></script>
   <script src="motion-v51.js?v=52"></script>
-  <script src="reward-core-v60.js?v=74"></script>
-  <script src="game-runtime-v3.js?v=74"></script>
+  <script src="reward-core-v60.js?v=76"></script>
+  <script src="game-runtime-v3.js?v=76"></script>
   <script src="gesture-trace-v36.js?v=36"></script>
-  <script src="experience-v32.js?v=71"></script>
+  <script src="experience-v32.js?v=76"></script>
 
   <script src="hint-reward-v8.js?v=52"></script>
   <script src="word-feedback-v10.js?v=65"></script>

@@ -574,21 +574,13 @@ function mergeSpecialBoards(a,b){
 
   function ensureCompletionExtras() {
     if (!completeCard) return null;
-    let carry = completeCard.querySelector('#carryPrompt');
-    if (!carry) {
-      carry = document.createElement('div');
-      carry.id = 'carryPrompt';
-      carry.className = 'carry-prompt';
-      const scripture = completeCard.querySelector('.scripture-panel');
-      scripture?.insertAdjacentElement('afterend', carry);
-    }
-
+    completeCard.querySelector('#carryPrompt')?.remove();
     let stats = completeCard.querySelector('#completionStats');
     if (!stats) {
       stats = document.createElement('div');
       stats.id = 'completionStats';
       stats.className = 'completion-stats';
-      carry.insertAdjacentElement('afterend', stats);
+      completeCard.querySelector('.scripture-panel')?.insertAdjacentElement('afterend', stats);
     }
 
     let actions = completeCard.querySelector('#completionActions');
@@ -604,7 +596,7 @@ function mergeSpecialBoards(a,b){
       if(content)content.append(actions);
       else nextButton?.insertAdjacentElement('beforebegin', actions);
     }
-    return { carry, stats, actions };
+    return { stats, actions };
   }
 
   function challengeUrl(levelNumber) {
@@ -639,24 +631,30 @@ function mergeSpecialBoards(a,b){
     const extras = ensureCompletionExtras();
     if (!extras || !level) return;
 
-    document.body.classList.add('level-reveal-glow');
-    setTimeout(() => document.body.classList.remove('level-reveal-glow'), 1520);
+    if(!detail.review){document.body.classList.add('level-reveal-glow');setTimeout(()=>document.body.classList.remove('level-reveal-glow'),1520);}
+    const progress=game?.exportProgress?.()||{};
+    const bonusCount=detail.attemptBonusWords??(progress.bonusWords?.[levelIndex]||[]).length;
+    const hintsUsed=Number(detail.hintsUsed??completionHintUses)||0;
+    const statParts=[];
+    const stars=Math.max(0,Math.min(3,Number(detail.legacy?detail.bestStars:detail.stars)||0));
+    if(stars)statParts.push('<span class="fw-review-stars" aria-label="'+stars+' out of 3 stars">'+ '★'.repeat(stars)+'☆'.repeat(3-stars)+'</span>');
+    if(detail.legacy){
+      statParts.push('<span class="fw-review-note">Earlier completion · detailed results were not saved</span>');
+      statParts.push('<span>'+Number(detail.bonusWordsFound||0)+' lifetime extra words</span>');
+      if(stars)statParts.push('<span>Best rating: '+stars+'/3</span>');
+    }else{
+      statParts.push('<span>'+bonusCount+' extra words</span>','<span>'+hintsUsed+' hints used</span>','<span>Best combo '+(Number(detail.longestCombo)||0)+'</span>','<span>+'+(Number(detail.xpEarned)||0)+' XP</span>','<span>'+(Number(detail.invalidGuesses)||0)+' invalid guesses</span>');
+      if(detail.bestStars>stars)statParts.push('<span>Personal best: '+Number(detail.bestStars)+' stars</span>');
+      if(detail.hardBonus>0)statParts.push('<span class="hard-reward">HARD +'+Number(detail.hardBonus)+' Hint Points</span>');
+      if(detail.sectionDone)statParts.push('<span class="hard-reward">Journey milestone'+(detail.sectionBonus?' • +'+Number(detail.sectionBonus)+' Hint Points':'')+'</span>');
+    }
+    extras.stats.innerHTML=statParts.join('');
+    // Exact NIV source link; never label a paraphrase as Scripture.
+    const link=document.getElementById('fwNivLink');
+    if(link)link.href='https://www.biblegateway.com/passage/?search='+encodeURIComponent(level.verse)+'&version=NIV';
+    document.getElementById('verseText').textContent='';
+    window.FaithWordsScripture?.show(level.verse);
 
-    const prompt = config.carryPrompt(level);
-    extras.carry.innerHTML = `<strong>Carry this with you</strong>${prompt}`;
-
-    const progress = game?.exportProgress?.() || {};
-    const bonusCount = (progress.bonusWords?.[levelIndex] || []).length;
-    const hintsUsed = Number(detail.hintsUsed ?? completionHintUses) || 0;
-    const statParts = [`<span>${bonusCount} extra word${bonusCount === 1 ? '' : 's'}</span>`, `<span>${hintsUsed} hint${hintsUsed === 1 ? '' : 's'} used</span>`];
-    if (detail.hardBonus > 0) statParts.push(`<span class="hard-reward">HARD +${detail.hardBonus} Hint Points</span>`);
-    if(detail.stars)statParts.unshift(`<span class="fw-review-stars">${'★'.repeat(detail.stars)}${'☆'.repeat(3-detail.stars)}</span>`);
-    if(detail.longestCombo)statParts.push(`<span>Best combo ${detail.longestCombo}</span>`);
-    if(detail.bestStars>detail.stars)statParts.push(`<span>Personal best: ${detail.bestStars} stars</span>`);
-    if(detail.xpEarned)statParts.push(`<span class="hard-reward">+${detail.xpEarned} XP</span>`);
-    statParts.push(`<span>${Number(detail.invalidGuesses)||0} invalid guesses</span>`);
-    if(detail.sectionDone)statParts.push(`<span class="hard-reward">Journey milestone${detail.sectionBonus?` • +${detail.sectionBonus} Hint Points`:''}</span>`);
-    extras.stats.innerHTML = statParts.join('');
 
     const saveButton = extras.actions.querySelector('#saveVerseButton');
     const shareButton = extras.actions.querySelector('#shareResultButton');
@@ -674,7 +672,7 @@ function mergeSpecialBoards(a,b){
 
     shareButton.onclick = () => sharePayload({
       title: `FaithWords Level ${levelNumber}`,
-      text: `FaithWords • Level ${levelNumber} ✓\n${level.verse} — ${level.verseText}\n${bonusCount} extra words • ${hintsUsed} hints`,
+      text: `FaithWords • Level ${levelNumber} ✓\n${level.verse} (NIV)\n${detail.legacy?'Completed level':`${bonusCount} extra words • ${hintsUsed} hints`}`,
       url: new URL('.', location.href).toString()
     });
 
@@ -691,13 +689,14 @@ function mergeSpecialBoards(a,b){
         completeLabel.textContent = `${prefix} • LEVEL ${levelNumber}`;
       }
       nextButton.textContent = 'RETURN TO JOURNEY';
-      recordDailyCompletion(specialMode.type, levelNumber, hintsUsed);
+      if(!detail.review)recordDailyCompletion(specialMode.type, levelNumber, hintsUsed);
     }
 
     completionHintUses = 0;
   }
 
   window.addEventListener('faithwords-level-completed', event => handleCompletion(event.detail || {}));
+  window.addEventListener('faithwords-level-reviewed', event => handleCompletion(event.detail || {}));
 
   nextButton?.addEventListener('click', event => {
     if (!specialMode) return;
@@ -778,7 +777,7 @@ function mergeSpecialBoards(a,b){
       new MutationObserver(() => {
         if (completeOverlay.classList.contains('visible')) {
           const detail = window.FaithWordsLastCompletion || {};
-          handleCompletion(detail);
+          if(!detail.review)handleCompletion(detail);
         }
       }).observe(completeOverlay, { attributes: true, attributeFilter: ['class'] });
     }
