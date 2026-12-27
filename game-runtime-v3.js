@@ -792,8 +792,7 @@
     completionReplace('  function refreshAdvanceControl() {',
       '  function showSavedReview(){\n    if(!save.completed[levelIndex]||(window.FaithWordsSessionMode||"normal")!=="normal")return;\n    const level=currentLevel(),record=save.rewards?.latestCompletion?.[levelIndex];\n    window.FaithWordsLastCompletion={...(record||{}),levelNumber:levelIndex+1,mode:"normal",review:true,legacy:!record,bestStars:save.rewards?.stars?.[levelIndex]||0,bonusWordsFound:record?.bonusWordsFound??levelBonusSet().size};\n    document.getElementById("completeLevelLabel").textContent="LEVEL "+(levelIndex+1);\n    ui.readingText.textContent="";ui.verseText.textContent="";ui.verseRef.textContent=level.verse;\n    ui.rewardAmount.textContent=save.hintPoints;ui.nextButton.textContent=levelIndex===levels.length-1?"START AGAIN":"NEXT";\n    window.dispatchEvent(new CustomEvent("faithwords-level-reviewed",{detail:window.FaithWordsLastCompletion}));\n    ui.completeOverlay.classList.remove("celebrate");ui.completeOverlay.classList.add("visible");\n    const content=document.getElementById("completeContent");if(content)content.scrollTop=0;\n    closeVerseButton.focus({preventScroll:true});\n  }\n  function refreshAdvanceControl() {');
 
-    completionReplace("    window.FaithWordsHarp?.play('complete');",
-      "    window.FaithWordsHarp?.play('complete');\n    openCompletionVerse();");
+    // Keep the existing Next-to-read flow for newly completed levels.
 
     const script = document.createElement('script');
     script.textContent = `${source}\n//# sourceURL=faithwords-runtime-v32.js`;
