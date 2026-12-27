@@ -77,3 +77,22 @@ body .special-mode-badge{top:var(--fw-mode-top,104px)!important}
 body.dark-ui .fw-leaderboard-table th{color:#c4d9df}
 body.dark-ui .fw-leaderboard-table :is(th,td){border-color:#536b78}
 body.dark-ui .fw-leaderboard-error{color:#ffbfc9}
+
+/* Next collection reward is a readable, noninteractive grayscale preview. */
+body .fw-cosmetic-grid .fw-cosmetic.fw-cosmetic-next:disabled,
+body.dark-ui .fw-cosmetic-grid .fw-cosmetic.fw-cosmetic-next:disabled{
+ background:#e1e0dc!important;color:#494843!important;border:1px dashed #9b9990!important;
+ opacity:1!important;cursor:default;box-shadow:none!important;outline:none!important;
+}
+body.dark-ui .fw-cosmetic-grid .fw-cosmetic.fw-cosmetic-next:disabled{
+ background:#41403c!important;color:#e3e1da!important;border-color:#8b8981!important;
+}
+.fw-cosmetic-next .fw-collection-locked{font-size:.65rem;font-weight:850;letter-spacing:.06em}
+.fw-cosmetic-next .fw-collection-requirement{font-weight:700;line-height:1.35}
+.fw-cosmetic-next .fw-collection-remaining{font-size:.7rem;line-height:1.3}
+.fw-cosmetic-next .fw-reward-bar{width:90%;height:6px;background:#c2c0b9!important}
+.fw-cosmetic-next .fw-reward-bar i{background:#77766d!important}
+body.dark-ui .fw-cosmetic-next .fw-reward-bar{background:#292825!important}
+body.dark-ui .fw-cosmetic-next .fw-reward-bar i{background:#a8a69b!important}
+.fw-collection-complete{color:#47762d!important;font-weight:800!important;font-size:.8rem!important}
+body.dark-ui .fw-collection-complete{color:#b8d792!important}

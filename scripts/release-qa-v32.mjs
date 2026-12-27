@@ -243,6 +243,22 @@ check(rewardsCore.trophies.length>=50&&rewardsCore.ranks.length===9,'Expanded ac
 check(rewardsCore.classify('RIGHTEOUS',rewardLevels)==='Brilliant'&&rewardsCore.classify('GRACE',rewardLevels)==='Excellent','Long-word classification differentiates uncommon words');
 check(index.includes('reward-core-v60.js')&&index.indexOf('reward-core-v60.js')<index.indexOf('game-runtime-v3.js'),'Reward core loads before game');
 check(serviceWorker.includes('reward-core-v60.js')&&serviceWorker.includes('rewards-ui-v60.js'),'Reward experience works offline');
+const collectionSource=read('rewards-ui-v60.js');
+const collectionScope={window:{}};
+vm.runInNewContext(read('reward-core-v60.js'),collectionScope);
+const collectionCore=collectionScope.window.FaithWordsRewardsCore;
+const collectionPicker=vm.runInNewContext(collectionSource.slice(collectionSource.indexOf('function collectionItems('),collectionSource.indexOf('function stylesPage('))+';collectionItems',{R:collectionCore});
+for(const type of ['wheel','landscape','sound','verse']){
+ for(let rank=0;rank<collectionCore.ranks.length;rank++){
+  const all=collectionCore.cosmetics.filter(c=>c.type===type);
+  const items=collectionPicker(type,rank);
+  const locked=items.filter(c=>c.rank>rank);
+  const next=all.find(c=>c.rank>rank);
+  check(items.filter(c=>c.rank<=rank).length===all.filter(c=>c.rank<=rank).length&&locked.length===(next?1:0)&&(!next||locked[0].id===next.id),'Collection '+type+' rank '+rank+' shows earned items and only next reward');
+ }
+}
+check(collectionSource.includes('remaining.toLocaleString()')&&collectionSource.includes('targetXP.toLocaleString()')&&collectionSource.includes('tile.disabled=!unlocked'),'Locked rewards show precise XP requirements and cannot equip');
+
 
 
 check(generatedRuntime.includes('boardClearedAt: raw.boardClearedAt') && generatedRuntime.includes('clearLevel()'), 'Explicit board clear is separate from completion history');

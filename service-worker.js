@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v82-map-medals';
+const CACHE_NAME = 'faithwords-v83-next-collection';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -34,7 +34,7 @@ const APP_SHELL = [
   './audio-settings-v12.js',
   './harp-audio-v58.js?v=74',
   './longword-fanfare-v59.css?v=65',
-  './rewards-v60.css?v=73',
+  './rewards-v60.css?v=83',
   './night-theme-v64.css?v=67',
   './clear-level-v66.css',
   './menu-skins-v68.css',
@@ -47,7 +47,7 @@ const APP_SHELL = [
   './grand-prize-certificate-v74.svg',
   './grand-prize-trophy-v74.svg',
   './reward-core-v60.js?v=76',
-  './rewards-ui-v60.js?v=81',
+  './rewards-ui-v60.js?v=83',
   './levels-v12.js',
   './levels-tuning-v13.js',
   './levels-extra-v37.js?v=37',
