@@ -1,0 +1,28 @@
+/* KJV source: https://github.com/aruljohn/Bible-kjv (book JSON, public-domain translation). */
+window.FaithWordsKJV=Object.assign(window.FaithWordsKJV||{}, {
+  "Hebrews 11:1": "Now faith is the substance of things hoped for, the evidence of things not seen.",
+  "Ephesians 2:8": "For by grace are ye saved through faith; and that not of yourselves: it is the gift of God:",
+  "1 Samuel 16:13": "Then Samuel took the horn of oil, and anointed him in the midst of his brethren: and the Spirit of the LORD came upon David from that day forward. So Samuel rose up, and went to Ramah.",
+  "Galatians 5:22-23": "But the fruit of the Spirit is love, joy, peace, longsuffering, gentleness, goodness, faith, Meekness, temperance: against such there is no law.",
+  "2 Timothy 3:16": "All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness:",
+  "Lamentations 3:22-23": "It is of the LORD’s mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.",
+  "Judges 2:16": "Nevertheless the LORD raised up judges, which delivered them out of the hand of those that spoiled them.",
+  "Hebrews 13:16": "But to do good and to communicate forget not: for with such sacrifices God is well pleased.",
+  "1 Samuel 17:45": "Then said David to the Philistine, Thou comest to me with a sword, and with a spear, and with a shield: but I come to thee in the name of the LORD of hosts, the God of the armies of Israel, whom thou hast defied.",
+  "Mark 4:39": "And he arose, and rebuked the wind, and said unto the sea, Peace, be still. And the wind ceased, and there was a great calm.",
+  "Luke 15:6": "And when he cometh home, he calleth together his friends and neighbours, saying unto them, Rejoice with me; for I have found my sheep which was lost.",
+  "Acts 2:3": "And there appeared unto them cloven tongues like as of fire, and it sat upon each of them.",
+  "2 Timothy 1:6": "Wherefore I put thee in remembrance that thou stir up the gift of God, which is in thee by the putting on of my hands.",
+  "Ephesians 4:15": "But speaking the truth in love, may grow up into him in all things, which is the head, even Christ:",
+  "Luke 24:32": "And they said one to another, Did not our heart burn within us, while he talked with us by the way, and while he opened to us the scriptures?",
+  "Mark 12:42": "And there came a certain poor widow, and she threw in two mites, which make a farthing.",
+  "Acts 1:9": "And when he had spoken these things, while they beheld, he was taken up; and a cloud received him out of their sight.",
+  "Luke 5:2": "And saw two ships standing by the lake: but the fishermen were gone out of them, and were washing their nets.",
+  "Acts 1:8": "But ye shall receive power, after that the Holy Ghost is come upon you: and ye shall be witnesses unto me both in Jerusalem, and in all Judaea, and in Samaria, and unto the uttermost part of the earth.",
+  "Luke 24:6": "He is not here, but is risen: remember how he spake unto you when he was yet in Galilee,",
+  "Luke 14:16": "Then said he unto him, A certain man made a great supper, and bade many:",
+  "Galatians 5:22–23": "But the fruit of the Spirit is love, joy, peace, longsuffering, gentleness, goodness, faith, Meekness, temperance: against such there is no law.",
+  "Hebrews 10:24": "And let us consider one another to provoke unto love and to good works:",
+  "Galatians 6:9": "And let us not be weary in well doing: for in due season we shall reap, if we faint not.",
+  "Hebrews 12:1": "Wherefore seeing we also are compassed about with so great a cloud of witnesses, let us lay aside every weight, and the sin which doth so easily beset us, and let us run with patience the race that is set before us,"
+});
