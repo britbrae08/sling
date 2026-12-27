@@ -18,7 +18,7 @@ body #levelNavigation #completionNextButton:disabled,body.dark-ui #levelNavigati
  background:#888780!important;color:#fff!important;border-color:#77766e!important;
  box-shadow:0 2px 0 #66655e!important;opacity:1!important;cursor:default;
 }
-body #levelNavigation #previousLevelButton{background:var(--fw-raised,#fff)!important;color:var(--fw-text,#302f2c)!important;border-color:var(--fw-edge,#b9b7ae)!important;box-shadow:var(--fw-shadow,0 2px 0 #b9b7ae)!important}
+/* Both enabled controls use the same green treatment; only locked Next is gray. */
 body #levelNavigation button:focus-visible{outline:3px solid #b8d792!important;outline-offset:2px!important}
 @media(max-width:650px){
  :root{--fw-wheel-bottom:calc(max(10px,env(safe-area-inset-bottom)) + 54px)!important}
