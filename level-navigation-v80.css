@@ -1,26 +1,35 @@
-/* Always-visible journey controls. Reserve a small strip below the wheel on
-   phones so neither button can intercept letter swipes. Wide screens use the
-   existing bottom-right area beside the wheel. */
-#levelNavigation{
- position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));
- z-index:25;display:flex;flex-direction:row;align-items:center;gap:6px;
- pointer-events:auto;touch-action:manipulation;
-}
-body #levelNavigation button,body.dark-ui #levelNavigation button{
- box-sizing:border-box;width:auto!important;min-width:72px;min-height:44px;
- margin:0!important;padding:8px 12px!important;border:1px solid var(--fw-green-dark,#315322)!important;
+/* Two stacks beside the wheel; no extra bottom strip. */
+:root{--fw-side-width:64px;--fw-side-gap:6px;--fw-control-height:44px;--fw-side-inset:6px}
+body .wheel-zone{--fw-wheel-size:min(300px,calc(100vw - 2 * (var(--fw-side-width) + var(--fw-side-inset) + var(--fw-side-gap))));bottom:var(--fw-wheel-bottom)!important}
+@media(max-height:780px){body .wheel-zone{--fw-wheel-size:min(270px,calc(100vw - 2 * (var(--fw-side-width) + var(--fw-side-inset) + var(--fw-side-gap))))}}
+@media(max-height:690px){body .wheel-zone{--fw-wheel-size:min(244px,calc(100vw - 2 * (var(--fw-side-width) + var(--fw-side-inset) + var(--fw-side-gap))))}}
+@media(max-width:350px){:root{--fw-side-width:58px;--fw-side-gap:3px;--fw-side-inset:4px}}
+body .wheel-zone #letterWheel{width:var(--fw-wheel-size)!important;height:var(--fw-wheel-size)!important;flex:0 0 var(--fw-wheel-size)!important;container-type:inline-size}
+body #letterWheel:not(.dense-rack) .letter-btn{--fw-side-letter:clamp(38px,23cqw,70px);width:var(--fw-side-letter)!important;height:var(--fw-side-letter)!important;margin:calc(-.5 * var(--fw-side-letter)) 0 0 calc(-.5 * var(--fw-side-letter))!important;font-size:clamp(1rem,8cqw,1.58rem)!important}
+body #letterWheel.dense-rack .letter-btn{--dense-letter:clamp(29px,17cqw,56px)}
+body .wheel-zone #levelNavigation{position:absolute!important;inset:auto var(--fw-side-inset) 0 auto!important;display:flex;flex-direction:column;gap:var(--fw-side-gap);width:var(--fw-side-width);z-index:20;pointer-events:auto;touch-action:manipulation}
+body .wheel-zone :is(#clearLevelButton,#statsButton,#hintButton,#shuffleButton,#previousLevelButton,#completionNextButton),
+body.dark-ui .wheel-zone :is(#clearLevelButton,#statsButton,#hintButton,#shuffleButton,#previousLevelButton,#completionNextButton){
+ box-sizing:border-box;width:var(--fw-side-width)!important;min-width:0!important;max-width:none!important;
+ height:var(--fw-control-height)!important;min-height:var(--fw-control-height)!important;max-height:none!important;
+ margin:0!important;padding:5px 2px!important;border:1px solid var(--fw-green-dark,#315322)!important;
  border-radius:8px!important;background:var(--fw-green,#47762d)!important;color:#fff!important;
- font:800 13px/1.2 system-ui,sans-serif!important;white-space:nowrap;
+ font:800 clamp(10px,3vw,13px)/1.15 system-ui,sans-serif!important;white-space:nowrap;
  box-shadow:0 3px 0 var(--fw-green-dark,#315322)!important;cursor:pointer;
- text-shadow:none!important;touch-action:manipulation;
+ text-shadow:none!important;touch-action:manipulation;pointer-events:auto!important;transform:none!important;
 }
-body #levelNavigation #completionNextButton:disabled,body.dark-ui #levelNavigation #completionNextButton:disabled{
+body .wheel-zone>#clearLevelButton.fw-board-clear{position:absolute!important;left:var(--fw-side-inset)!important;right:auto!important;top:0!important;bottom:auto!important}
+body .wheel-zone>#statsButton{position:absolute!important;left:var(--fw-side-inset)!important;top:calc(var(--fw-control-height) + var(--fw-side-gap))!important;bottom:auto!important}
+body .wheel-zone>#hintButton{position:absolute!important;right:var(--fw-side-inset)!important;left:auto!important;top:0!important;bottom:auto!important}
+body .wheel-zone>#hintButton #hintCostLabel{color:inherit!important}
+body .wheel-zone>#shuffleButton.shuffle-side{position:absolute!important;left:var(--fw-side-inset)!important;right:auto!important;top:auto!important;bottom:0!important;display:grid!important;place-items:center!important}
+body .wheel-zone>#shuffleButton svg{stroke:#fff!important;color:#fff!important}
+body .wheel-zone #levelNavigation button{position:static!important;flex:0 0 auto}
+body .wheel-zone :is(#clearLevelButton,#statsButton,#completionNextButton):disabled,
+body.dark-ui .wheel-zone :is(#clearLevelButton,#statsButton,#completionNextButton):disabled{
  background:#888780!important;color:#fff!important;border-color:#77766e!important;
  box-shadow:0 2px 0 #66655e!important;opacity:1!important;cursor:default;
 }
-/* Both enabled controls use the same green treatment; only locked Next is gray. */
-body #levelNavigation button:focus-visible{outline:3px solid #b8d792!important;outline-offset:2px!important}
-@media(max-width:650px){
- :root{--fw-wheel-bottom:calc(max(10px,env(safe-area-inset-bottom)) + 54px)!important}
- #levelNavigation{right:max(10px,env(safe-area-inset-right))}
-}
+body .scene>.puzzle-toolbar{grid-template-columns:max-content 1fr!important}
+body:has(#clearLevelButton:not([hidden])) .word-readout-wrap{width:min(100vw,520px)!important}
+body .wheel-zone button:focus-visible{outline:3px solid #b8d792!important;outline-offset:2px!important}

@@ -48,7 +48,7 @@
   <link rel="stylesheet" href="experience-v32.css?v=52" />
   <link rel="stylesheet" href="experience-utils-v32.css?v=52" />
   <link rel="stylesheet" href="hud-v33.css?v=34" />
-<style>#audioMenu .faithwords-menu-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}#audioMenu .faithwords-menu-links a{display:block;width:100%;box-sizing:border-box}#googleAccountStatus{overflow-wrap:anywhere}#googleRenewButton{display:block;margin-top:8px;white-space:normal;min-height:44px;font-size:12px}#googleRenewButton[hidden]{display:none!important}</style><link rel="stylesheet" href="menu-v40.css"><link rel="stylesheet" href="wheel-feedback-v47.css"><link rel="stylesheet" href="journey-map-v48.css?v=57"><link rel="stylesheet" href="motion-v51.css?v=52"><link rel="stylesheet" href="expanded-wheel-v56.css"><link rel="stylesheet" href="longword-fanfare-v59.css?v=65"><link rel="stylesheet" href="rewards-v60.css?v=73"><link rel="stylesheet" href="night-theme-v64.css?v=67"><link rel="stylesheet" href="clear-level-v66.css"><link rel="stylesheet" href="menu-skins-v68.css"><link rel="stylesheet" href="completion-fit-v69.css?v=78"><link rel="stylesheet" href="header-v70.css"><link rel="stylesheet" href="grand-prize-v74.css"><link rel="stylesheet" href="about-faithwords-v75.css"><link rel="stylesheet" href="boardgame-style-v79.css"><link rel="stylesheet" href="level-navigation-v80.css"></head>
+<style>#audioMenu .faithwords-menu-links{display:flex;flex-direction:column;align-items:stretch;gap:12px}#audioMenu .faithwords-menu-links a{display:block;width:100%;box-sizing:border-box}#googleAccountStatus{overflow-wrap:anywhere}#googleRenewButton{display:block;margin-top:8px;white-space:normal;min-height:44px;font-size:12px}#googleRenewButton[hidden]{display:none!important}</style><link rel="stylesheet" href="menu-v40.css"><link rel="stylesheet" href="wheel-feedback-v47.css"><link rel="stylesheet" href="journey-map-v48.css?v=57"><link rel="stylesheet" href="motion-v51.css?v=52"><link rel="stylesheet" href="expanded-wheel-v56.css"><link rel="stylesheet" href="longword-fanfare-v59.css?v=65"><link rel="stylesheet" href="rewards-v60.css?v=73"><link rel="stylesheet" href="night-theme-v64.css?v=67"><link rel="stylesheet" href="clear-level-v66.css"><link rel="stylesheet" href="menu-skins-v68.css"><link rel="stylesheet" href="completion-fit-v69.css?v=78"><link rel="stylesheet" href="header-v70.css"><link rel="stylesheet" href="grand-prize-v74.css"><link rel="stylesheet" href="about-faithwords-v75.css"><link rel="stylesheet" href="boardgame-style-v79.css"><link rel="stylesheet" href="level-navigation-v80.css?v=81"></head>
 <body class="world-1">
   <main class="app-shell" aria-label="FaithWords game">
     <header class="topbar">
@@ -146,9 +146,6 @@
             <span id="levelLabel" class="level-label">LEVEL 1</span>
           </button>
           <span id="wordProgress">0 / 2 words</span>
-          <button id="hintButton" class="soft-button hint-button" type="button" aria-label="Use hint">
-            💡 HINT <span id="hintCostLabel">3</span>
-          </button>
         </div>
       </div>
 
@@ -162,7 +159,15 @@
         </div>
 
         <div class="wheel-zone">
-          <button id="clearLevelButton" class="fw-board-clear" type="button" aria-haspopup="dialog" aria-controls="clearLevelDialog" hidden>Clear</button>
+          <button id="clearLevelButton" class="fw-board-clear" type="button" aria-haspopup="dialog" aria-controls="clearLevelDialog" disabled>Clear</button>
+          <button id="statsButton" type="button" aria-label="Level stats" aria-haspopup="dialog" aria-controls="completeOverlay" disabled>Stats</button>
+          <button id="hintButton" class="soft-button hint-button" type="button" aria-label="Use hint">
+            💡 HINT <span id="hintCostLabel">3</span>
+          </button>
+          <nav id="levelNavigation" class="fw-level-navigation" aria-label="Journey level navigation">
+            <button id="completionNextButton" class="primary-button" type="button" aria-label="Next level (complete this level first)" disabled>Next</button>
+            <button id="previousLevelButton" type="button" aria-label="Previous level">Previous</button>
+          </nav>
           <button id="shuffleButton" class="round-action shuffle-side" type="button" aria-label="Scramble letters" title="Scramble letters">
             <svg class="shuffle-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 7h2.8c4.6 0 5.2 10 10 10H20M17 14l3 3-3 3M4 17h2.8c4.6 0 5.2-10 10-10H20M17 4l3 3-3 3" />
@@ -178,10 +183,6 @@
       </section>
     </section>
 
-    <nav id="levelNavigation" class="fw-level-navigation" aria-label="Journey level navigation">
-      <button id="previousLevelButton" type="button" aria-label="Previous level">Previous</button>
-      <button id="completionNextButton" class="primary-button" type="button" aria-label="Next level (complete this level first)" disabled>Next</button>
-    </nav>
 
     <!-- Hidden compatibility hooks for older cached game scripts. -->
     <section id="startOverlay" hidden aria-hidden="true" style="display:none!important">
@@ -237,7 +238,7 @@
   <script src="journey-map-v48.js?v=61"></script>
   <script src="motion-v51.js?v=52"></script>
   <script src="reward-core-v60.js?v=76"></script>
-  <script src="game-runtime-v3.js?v=80"></script>
+  <script src="game-runtime-v3.js?v=81"></script>
   <script src="gesture-trace-v36.js?v=36"></script>
   <script src="kjv-passages-a-v78.js"></script>
   <script src="kjv-passages-b-v78.js"></script>
@@ -248,7 +249,7 @@
   <script src="word-feedback-v10.js?v=65"></script>
   <script src="mix-animation-v11.js?v=52"></script>
   <script src="board-pan-v13.js?v=72"></script>
-  <script src="rewards-ui-v60.js?v=74"></script>
+  <script src="rewards-ui-v60.js?v=81"></script>
   <script src="account-sync-v13.js?v=71"></script>
   <script src="hud-v33.js?v=35"></script>
   <script>

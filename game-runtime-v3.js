@@ -808,6 +808,17 @@
     // The legacy generated style applies only to the former standalone button.
     completionReplace('#completionNextButton{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:25;width:auto!important;min-width:72px;min-height:44px;padding:10px 14px!important;margin:0!important;font-size:14px!important;line-height:1.15!important;box-shadow:0 4px 16px #0004}#completionNextButton[hidden]{display:none!important}','');
 
+    // First completion opens automatically; replay and navigation never open it.
+    completionReplace("    window.FaithWordsHarp?.play('complete');\n    openCompletionVerse();","    window.FaithWordsHarp?.play('complete');\n    if(!wasCompleted)openCompletionVerse();");
+    completionReplace('      loadLevel(index);\n      showSavedReview();\n      return true;','      loadLevel(index);\n      return true;');
+    completionReplace('    loadLevel(target);showSavedReview();return true;','    loadLevel(target);return true;');
+    completionReplace('    completionNext.disabled = !save.completed[levelIndex];','    completionNext.disabled = !save.completed[levelIndex];\n    statsButton.disabled = !save.completed[levelIndex];');
+    completionReplace('  const previousLevel=document.getElementById("previousLevelButton");','  const previousLevel=document.getElementById("previousLevelButton");\n  const statsButton=document.getElementById("statsButton");\n  statsButton.addEventListener("click",()=>{if(!save.completed[levelIndex])return;if(ui.completeOverlay.classList.contains("visible"))closeCompletionVerse();else showSavedReview();});');
+    completionReplace('    if(!save.completed[levelIndex]||(window.FaithWordsSessionMode||"normal")!=="normal")return;\n    const level=currentLevel(),record=save.rewards?.latestCompletion?.[levelIndex];','    if(!save.completed[levelIndex])return;\n    const mode=window.FaithWordsSessionMode||"normal",level=currentLevel(),record=mode==="normal"?save.rewards?.latestCompletion?.[levelIndex]:null;');
+    completionReplace('mode:"normal",review:true,legacy:!record,bestStars:save.rewards?.stars?.[levelIndex]||0','mode,review:true,legacy:!record,bestStars:mode==="normal"?(save.rewards?.stars?.[levelIndex]||0):0');
+    completionReplace("  closeVerseButton.textContent = 'Close';","  closeVerseButton.textContent = 'Close Stats';");
+    completionReplace('    completionNext.focus({preventScroll:true});','    statsButton.focus({preventScroll:true});');
+
     const script = document.createElement('script');
     script.textContent = `${source}\n//# sourceURL=faithwords-runtime-v32.js`;
     document.head.appendChild(script);

@@ -252,7 +252,6 @@ function friendsPage(){
  if(leaderboard.offset>0)controls.append(button('Previous',()=>loadLeaderboard('list',{offset:Math.max(0,leaderboard.offset-100)})));
  if(leaderboard.more)controls.append(button('Next',()=>loadLeaderboard('list',{offset:leaderboard.offset+100})));
  p.append(controls);
- if(leaderboard.name)p.append(button('Hide my entry',()=>{if(window.confirm('Remove your name and points from the shared leaderboard? Your game progress will stay saved.'))loadLeaderboard('hide')}));
  body.append(p);
 }
 function render(){
@@ -273,7 +272,7 @@ function installBoardClear(){
  }
  function update(){
   const index=eligible();
-  clear.hidden=index===null;
+  clear.hidden=false;clear.disabled=index===null;
   if(popup.open&&target!==index)popup.close();
  }
  clear.addEventListener('click',()=>{
