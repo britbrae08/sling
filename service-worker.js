@@ -1,4 +1,4 @@
-const CACHE_NAME = 'faithwords-v86-open-journey';
+const CACHE_NAME = 'faithwords-v86.1-open-journey';
 const APP_SHELL = [
   './levels-extra-v41.js',
   './levels-extra-v56.js',
@@ -59,13 +59,13 @@ const APP_SHELL = [
   './kjv-passages-a-v78.js',
   './kjv-passages-b-v78.js',
   './kjv-passages-c-v78.js',
-  './experience-v32.js?v=86',
+  './experience-v32.js?v=86.1',
   './game-v3.js',
   './hint-reward-v8.js?v=52',
   './word-feedback-v10.js?v=65',
   './mix-animation-v11.js?v=52',
   './board-pan-v13.js?v=72',
-  './account-sync-v13.js?v=71',
+  './account-sync-v13.js?v=86.1',
   './hud-v33.js?v=35',
   './manifest.webmanifest',
   './icon.svg',
